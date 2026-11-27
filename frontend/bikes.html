@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Available Bikes - RBike</title>
+    
+    <!-- Importing modern fonts from Google -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- Linking our CSS file -->
+    <link rel="stylesheet" href="style.css?v=1.1">
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <a href="index.html" class="logo">R<span>Bike</span></a>
+        <input type="checkbox" id="nav-toggle" class="nav-toggle-check">
+        <label for="nav-toggle" class="nav-toggle-label">
+            <span></span>
+            <span></span>
+            <span></span>
+        </label>
+        <div class="nav-links">
+            <a href="index.html#features">How it Works</a>
+            <a href="bikes.html" style="color: white;">Find a Bike</a>
+        </div>
+        <a id="login-btn" href="auth.html" class="btn">Login / Signup</a>
+    </nav>
+
+    <!-- Page Header -->
+    <header class="page-header">
+        <h1>Our Fleet. Ready to Ride.</h1>
+        <p>Explore a collection of high-performance bikes customized for any journey.</p>
+    </header>
+
+    <!-- Category Filters -->
+    <div class="filters-bar">
+        <button class="filter-btn active">All Bikes</button>
+        <button class="filter-btn">City Cruisers</button>
+        <button class="filter-btn">Mountain</button>
+        <button class="filter-btn">Electric (e-Bikes)</button>
+        <button class="filter-btn">Road</button>
+    </div>
+
+    <!-- Bike Listing Grid -->
+    <div class="bike-grid" id="bike-grid">
+        <!-- populated by bikes.js -->
+    </div>
+
+    <!-- Bike Detail Modal -->
+    <div id="bike-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div class="modal-body">
+                <div class="modal-image-side">
+                    <img id="modal-bike-image" src="" alt="Bike Image">
+                </div>
+                <div class="modal-info-side">
+                    <div id="modal-bike-category" class="bike-tag">Category</div>
+                    <h2 id="modal-bike-title">Bike Title</h2>
+                    <p id="modal-bike-location" class="bike-location-tag" style="color: var(--primary); font-size: 0.9rem; margin-bottom: 0.5rem; font-weight: 600;">Location: ---</p>
+                    <p id="modal-bike-specs" class="modal-specs">Specs go here</p>
+                    
+                    <div class="owner-card">
+                        <h4>Owner Information</h4>
+                        <p id="modal-owner-name">Name</p>
+                        <p id="modal-owner-contact">Contact</p>
+                        <p id="modal-owner-address" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.3rem; display: none;"></p>
+                    </div>
+
+                    <div class="pricing-selector">
+                        <h4>Select Rental Plan</h4>
+                        <div class="pricing-grid">
+                            <label class="pricing-item">
+                                <input type="radio" name="pricingType" value="hourly" checked>
+                                <div class="pricing-box">
+                                    <span class="p-label">Hourly</span>
+                                    <span class="p-price" id="p-hourly">₹0.00</span>
+                                </div>
+                            </label>
+                            <label class="pricing-item">
+                                <input type="radio" name="pricingType" value="daily">
+                                <div class="pricing-box">
+                                    <span class="p-label">Daily</span>
+                                    <span class="p-price" id="p-daily">₹0.00</span>
+                                </div>
+                            </label>
+                            <label class="pricing-item">
+                                <input type="radio" name="pricingType" value="weekly">
+                                <div class="pricing-box">
+                                    <span class="p-label">Weekly</span>
+                                    <span class="p-price" id="p-weekly">₹0.00</span>
+                                </div>
+                            </label>
+                            <label class="pricing-item">
+                                <input type="radio" name="pricingType" value="monthly">
+                                <div class="pricing-box">
+                                    <span class="p-label">Monthly</span>
+                                    <span class="p-price" id="p-monthly">₹0.00</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="duration-input">
+                        <label>Enter Duration</label>
+                        <input type="number" id="modal-duration" value="1" min="1">
+                    </div>
+
+                    <!-- Policy Summary Box -->
+                    <div class="policy-box">
+                        <h5>Booking Policy Summary</h5>
+                        <ul>
+                            <li><strong>Verification:</strong> Valid Driving License & Aadhaar ID required.</li>
+                            <li><strong>Damage:</strong> You are 100% responsible for damages or traffic fines.</li>
+                            <li><strong>Photos:</strong> Mandatory photos before & after rental.</li>
+                            <li><strong>Restrictions:</strong> No subleasing or reckless driving.</li>
+                        </ul>
+                    </div>
+
+                    <!-- Policy Acceptance Checkbox -->
+                    <div class="checkbox-group" style="margin-top: 1rem;">
+                        <input type="checkbox" id="booking-policy-checkbox">
+                        <label for="booking-policy-checkbox">I agree to the <a href="terms-user.html" target="_blank">Privacy Policy & User Terms</a></label>
+                    </div>
+
+                    <button id="modal-book-btn" class="btn auth-btn">Book This Bike</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2026 RBike Platform. All rights reserved.</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="bikes.js"></script>
+</body>
+</html>

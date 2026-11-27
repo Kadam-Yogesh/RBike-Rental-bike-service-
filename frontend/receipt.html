@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Agreement - RBike</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary: #FF5E00;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --bg-light: #f8fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            padding: 40px 20px;
+            color: var(--text-dark);
+        }
+
+        .receipt-container {
+            width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 50px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            position: relative;
+        }
+
+        /* Header Section */
+        .receipt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 30px;
+            margin-bottom: 40px;
+        }
+
+        .brand-section h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            color: var(--text-dark);
+        }
+
+        .brand-section h1 span {
+            color: var(--primary);
+        }
+
+        .brand-section p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .booking-meta {
+            text-align: right;
+        }
+
+        .booking-meta h2 {
+            font-size: 1.2rem;
+            color: var(--text-dark);
+            margin-bottom: 5px;
+        }
+
+        .booking-meta p {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        /* Content Sections */
+        .section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary);
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 5px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .info-group {
+            margin-bottom: 20px;
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            margin-bottom: 3px;
+        }
+
+        .info-value {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-dark);
+            word-break: break-word;
+        }
+
+        /* Invoice Table */
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 40px;
+        }
+
+        .invoice-table th {
+            text-align: left;
+            background: var(--bg-light);
+            padding: 12px 15px;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            border-bottom: 2px solid var(--border);
+        }
+
+        .invoice-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
+
+        .total-row {
+            background: var(--bg-light);
+            font-weight: 700;
+        }
+
+        .total-row td {
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        /* Terms Section */
+        .terms-section {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            line-height: 1.6;
+            margin-bottom: 50px;
+            padding: 20px;
+            background: var(--bg-light);
+            border-radius: 8px;
+        }
+
+        .terms-section h3 {
+            color: var(--text-dark);
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+
+        .terms-section ul {
+            padding-left: 18px;
+        }
+
+        /* Signature Section */
+        .signature-section {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 60px;
+        }
+
+        .signature-box {
+            width: 250px;
+            text-align: center;
+        }
+
+        .signature-line {
+            border-top: 1px solid var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .signature-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .section-block {
+            page-break-inside: avoid;
+            margin-bottom: 30px;
+        }
+
+        /* Action Buttons */
+        .actions {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .download-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 94, 0, 0.3);
+            transition: 0.3s;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            background: #E05300;
+        }
+
+        .download-btn.loading {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 800px) {
+            body {
+                padding: 10px;
+            }
+            .receipt-container {
+                width: 100%;
+                padding: 20px;
+                border-radius: 8px;
+            }
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            .meta {
+                text-align: left;
+            }
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            .signature-section {
+                flex-direction: column;
+                align-items: center;
+                gap: 30px;
+            }
+            .signature-box {
+                width: 100%;
+                max-width: 280px;
+            }
+            .actions {
+                position: relative;
+                bottom: auto;
+                right: auto;
+                margin-top: 30px;
+                justify-content: center;
+            }
+        }
+
+        @media print {
+            .actions { display: none; }
+            body { background: white; padding: 0; }
+            .receipt-container { box-shadow: none; width: 100%; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="receipt-content" class="receipt-container">
+        <!-- Header -->
+        <header class="receipt-header section-block">
+            <div class="brand-section">
+                <h1>R<span>Bike</span> Rentals</h1>
+                <p>Ride Smart, Ride Safe — Verified Peer-to-Peer Rentals</p>
+            </div>
+            <div class="booking-meta">
+                <h2>RENTAL AGREEMENT</h2>
+                <p>Booking ID: <span id="r-booking-id">#---</span></p>
+                <p>Date: <span id="r-date">---</span></p>
+                <div id="r-status-pill" style="margin-top: 8px; font-weight: 700; text-transform: uppercase; color: var(--primary); font-size: 0.8rem;"></div>
+            </div>
+        </header>
+
+        <div class="section-block">
+            <div class="grid">
+                <!-- User Details -->
+                <div>
+                    <h3 class="section-title">Renter Details</h3>
+                    <div class="info-group">
+                        <div class="info-label">Full Name</div>
+                        <div class="info-value" id="r-user-name">---</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label">Phone & Email</div>
+                        <div class="info-value" id="r-user-contact">---</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label">Driving License Number</div>
+                        <div class="info-value" id="r-user-license">---</div>
+                    </div>
+                </div>
+
+                <!-- Owner Details -->
+                <div>
+                    <h3 class="section-title">Owner Details</h3>
+                    <div class="info-group">
+                        <div class="info-label">Owner Name</div>
+                        <div class="info-value" id="r-owner-name">---</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label">Contact Number</div>
+                        <div class="info-value" id="r-owner-phone">---</div>
+                    </div>
+                    <div class="info-group">
+                        <div class="info-label">Pickup Address</div>
+                        <div class="info-value" id="r-owner-address">---</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bike Details -->
+        <div class="section-block">
+            <h3 class="section-title">Vehicle Information</h3>
+            <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap: 15px;">
+                <div class="info-group">
+                    <div class="info-label">Vehicle Name</div>
+                    <div class="info-value" id="r-bike-title">---</div>
+                </div>
+                <div class="info-group">
+                    <div class="info-label">Model / Year</div>
+                    <div class="info-value" id="r-bike-model">---</div>
+                </div>
+                <div class="info-group">
+                    <div class="info-label">Vehicle Number</div>
+                    <div class="info-value" id="r-bike-number">---</div>
+                </div>
+                <div class="info-group">
+                    <div class="info-label">Pickup Location</div>
+                    <div class="info-value" id="r-bike-location">---</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Invoice Table -->
+        <div class="section-block">
+            <h3 class="section-title">Payment Summary</h3>
+            <table class="invoice-table">
+                <thead>
+                    <tr>
+                        <th>Description</th>
+                        <th>Plan Type</th>
+                        <th>Duration</th>
+                        <th>Unit Price</th>
+                        <th style="text-align: right;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="r-inv-desc">Rental Charge</td>
+                        <td id="r-inv-type" style="text-transform: capitalize;">---</td>
+                        <td id="r-inv-duration">---</td>
+                        <td id="r-inv-unit">---</td>
+                        <td id="r-inv-total" style="text-align: right;">---</td>
+                    </tr>
+                    <tr class="total-row">
+                        <td colspan="4" style="text-align: right;">Final Total (Inc. Taxes)</td>
+                        <td id="r-grand-total" style="text-align: right;">---</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Terms -->
+        <div class="section-block">
+            <div class="terms-section">
+                <h3>Terms & Conditions</h3>
+                <ul>
+                    <li>The User is solely responsible for any damages, fines, or accidents during the rental period.</li>
+                    <li>Late return charges will apply at 1.5x the hourly rate for every hour exceeded.</li>
+                    <li>The vehicle must be operated only by the registered user with a valid license.</li>
+                    <li>Users must upload high-quality photos of the bike before and after the ride to document condition.</li>
+                    <li>Owners must ensure the bike is in roadworthy condition and has valid insurance.</li>
+                    <li>RBike platform acts as a marketplace and is not liable for personal disputes between parties.</li>
+                </ul>
+                <p style="margin-top: 15px; font-weight: 500; color: var(--text-dark);">
+                    This document serves as a legal rental agreement between the bike owner and the user. Both parties agree to follow the terms and conditions mentioned above.
+                </p>
+            </div>
+        </div>
+
+        <!-- Signatures -->
+        <div class="section-block">
+            <div class="signature-section">
+                <div class="signature-box">
+                    <div class="signature-line"></div>
+                    <div class="signature-label">User Signature</div>
+                    <div style="font-size: 0.7rem; color: var(--text-light);" id="r-sign-date-user">Date: ---</div>
+                </div>
+                <div class="signature-box">
+                    <div class="signature-line"></div>
+                    <div class="signature-label">Owner Signature / Stamp</div>
+                    <div style="font-size: 0.7rem; color: var(--text-light);" id="r-sign-date-owner">Date: ---</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button id="main-download-btn" class="download-btn" onclick="downloadPDF()">Download Agreement PDF</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const API_BASE_URL = window.location.origin;
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const bookingId = urlParams.get('id');
+            const user = JSON.parse(localStorage.getItem('user'));
+
+            if (!bookingId || !user) {
+                window.location.href = 'auth.html';
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/bookings/${bookingId}`, {
+                    headers: {
+                        'Authorization': `Bearer ${user.token}`
+                    }
+                });
+                
+                const booking = await res.json();
+                if (!res.ok) throw new Error(booking.message);
+
+                // Basic Metadata
+                document.getElementById('r-booking-id').innerText = '#' + booking._id.slice(-8).toUpperCase();
+                document.getElementById('r-date').innerText = new Date(booking.bookingDate).toLocaleDateString('en-IN', {
+                    day: '2-digit', month: 'long', year: 'numeric'
+                });
+                document.getElementById('r-status-pill').innerText = booking.status;
+
+                // Renter Details
+                document.getElementById('r-user-name').innerText = booking.user ? booking.user.fullname : 'N/A';
+                document.getElementById('r-user-contact').innerText = booking.user ? `${booking.user.phone} | ${booking.user.email}` : 'N/A';
+                document.getElementById('r-user-license').innerText = booking.licenseNumber || 'N/A';
+
+                // Real World Logic: Use snapshots IF they exist, otherwise fallback to populated bike/owner (for old bookings)
+                const bike = booking.bike || {};
+                const owner = bike.owner || {};
+
+                document.getElementById('r-owner-name').innerText = booking.ownerName || owner.fullname || 'N/A';
+                document.getElementById('r-owner-phone').innerText = booking.ownerPhone || owner.phone || 'N/A';
+                document.getElementById('r-owner-address').innerText = booking.ownerAddress || owner.address || 'N/A';
+
+                document.getElementById('r-bike-title').innerText = booking.bikeTitle || bike.title || 'N/A';
+                document.getElementById('r-bike-model').innerText = booking.bikeModel || bike.model || 'N/A';
+                document.getElementById('r-bike-number').innerText = booking.bikeNumber || bike.bikeNumber || 'N/A';
+                document.getElementById('r-bike-location').innerText = booking.bikeLocation || bike.location || 'N/A';
+
+                // Payment Summary with safety checks
+                const pType = booking.pricingType || 'hourly';
+                const duration = booking.duration || 1;
+                const total = booking.totalPrice || 0;
+
+                const durationText = `${duration} ${pType.replace('ly', '')}(s)`;
+                document.getElementById('r-inv-type').innerText = pType;
+                document.getElementById('r-inv-duration').innerText = durationText;
+                
+                const unitPrice = total / duration;
+                document.getElementById('r-inv-unit').innerText = `₹${unitPrice.toLocaleString('en-IN')}`;
+                document.getElementById('r-inv-total').innerText = `₹${total.toLocaleString('en-IN')}`;
+                document.getElementById('r-grand-total').innerText = `₹${total.toLocaleString('en-IN')}`;
+
+                const signDate = new Date(booking.bookingDate).toLocaleDateString();
+                document.getElementById('r-sign-date-user').innerText = `Date: ${signDate}`;
+                document.getElementById('r-sign-date-owner').innerText = `Date: ${signDate}`;
+
+            } catch (error) {
+                console.error('Agreement Load Error:', error);
+                alert('Failed to load agreement details. Please refresh.');
+            }
+        });
+
+        async function downloadPDF() {
+            const element = document.getElementById('receipt-content');
+            const bookingId = document.getElementById('r-booking-id').innerText.replace('#', '');
+            const btn = document.getElementById('main-download-btn');
+            
+            btn.innerText = 'Preparing Document...';
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            // Proper real-world PDF options for A4 printing
+            const opt = {
+                margin: [0.5, 0.5],
+                filename: `Agreement_${bookingId}.pdf`,
+                image: { type: 'jpeg', quality: 1 },
+                html2canvas: { 
+                    scale: 2, 
+                    useCORS: true, 
+                    letterRendering: true,
+                    windowWidth: 800 // Matches container width exactly
+                },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: 'css', avoid: '.section-block' }
+            };
+
+            try {
+                // Ensure styles are perfect for the PDF capture
+                const originalShadow = element.style.boxShadow;
+                const originalBorder = element.style.borderRadius;
+                element.style.boxShadow = 'none';
+                element.style.borderRadius = '0';
+
+                await html2pdf().set(opt).from(element).save();
+
+                element.style.boxShadow = originalShadow;
+                element.style.borderRadius = originalBorder;
+            } catch (err) {
+                console.error('PDF Error:', err);
+                alert('Agreement generation failed. Please try again.');
+            } finally {
+                btn.innerText = 'Download Agreement PDF';
+                btn.classList.remove('loading');
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

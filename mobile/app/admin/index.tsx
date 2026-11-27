@@ -1,0 +1,32 @@
+import { router } from 'expo-router';
+import { View } from 'react-native';
+import { Page, Txt, Card, DataState, MenuItem, Button, Notice, Section } from '@/components/ui';
+import { DashboardHeader, DashboardMetric } from '@/components/dashboard';
+import { useData } from '@/hooks/useData';
+import { api } from '@/services/api';
+import { useSession } from '@/store/session';
+import { money } from '@/utils/format';
+export default function AdminDashboard() {
+  const { user, preview } = useSession(); const allowed = user?.role === 'admin' || preview === 'admin';
+  const query = useData('admin-stats', api.adminStats, allowed);
+  if (!allowed) return <Page title="Administrator access"><Notice warning>Sign in with an administrator account. This role cannot be selected during registration.</Notice><Button title="Sign in" onPress={() => router.push('/auth')} /></Page>;
+  const stats = query.data;
+  return <Page back={false}><DashboardHeader role="Admin" subtitle="Platform Overview" />
+    <DataState query={query}><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+      <DashboardMetric title="Users" value={stats?.users || 0} icon="users" onPress={() => router.push('/feature/admin-users')} />
+      <DashboardMetric title="Approved bikes" value={stats?.bikes || 0} icon="key" onPress={() => router.push('/admin/queue?kind=bikes')} />
+      <DashboardMetric title="Rides" value={stats?.rides || 0} icon="navigation" onPress={() => router.push('/feature/admin-rides')} />
+      <DashboardMetric title="Pending" value={(stats?.pendingBookings || 0) + (stats?.pendingBikes || 0) + (stats?.pendingJoins || 0) + (stats?.pendingOwners || 0)} icon="clock" onPress={() => router.push('/admin/queue?kind=bookings')} />
+    </View></DataState>
+    <Section title="Management" /><Card style={{ gap: 0 }}>
+      <MenuItem icon="user-check" title="Owner Applications" onPress={() => router.push('/admin/queue?kind=owners')} />
+      <MenuItem icon="file-text" title="Document & Bike Verification" subtitle="Review submitted bike listings" onPress={() => router.push('/admin/queue?kind=bikes')} />
+      <MenuItem icon="calendar" title="Manage Bookings" onPress={() => router.push('/admin/queue?kind=bookings')} />
+      <MenuItem icon="check-square" title="Final Ride Approvals" onPress={() => router.push('/admin/queue?kind=requests')} />
+      <MenuItem icon="credit-card" title="Payments & Refunds" subtitle="Provider setup required" onPress={() => router.push('/feature/admin-payments')} />
+      <MenuItem icon="award" title="Subscriptions" subtitle="Not enabled yet" onPress={() => router.push('/feature/admin-subscriptions')} />
+    </Card>
+    <Section title="Payment Overview" /><DataState query={query}><Card><Txt size={15}>Captured payments · all time</Txt><Txt size={34} weight="display">{money(stats?.revenue || 0)}</Txt><Txt size={14}>Verified captured payments only; unpaid bookings are excluded.</Txt><Txt size={15}>{stats?.bookings || 0} total bookings</Txt></Card></DataState>
+    <Card style={{ gap: 0 }}><MenuItem icon="bar-chart-2" title="Reports & Analytics" onPress={() => router.push('/feature/admin-reports')} /><MenuItem icon="settings" title="Platform Settings" onPress={() => router.push('/feature/admin-settings')} /><MenuItem icon="home" title="Customer Home" onPress={() => router.replace('/')} /></Card>
+  </Page>;
+}

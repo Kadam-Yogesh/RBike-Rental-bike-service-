@@ -1,0 +1,441 @@
+document.addEventListener('DOMContentLoaded', () => {
+    const user = JSON.parse(localStorage.getItem('user'));
+    if (!user || user.role !== 'admin') { window.location.href = 'index.html'; return; }
+
+    loadStats();
+    loadRides();
+    loadJoinApprovals();
+});
+
+function showSection(section) {
+    document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.menu-item').forEach(b => b.classList.remove('active'));
+    
+    const targetSection = document.getElementById(`${section}-section`);
+    if (targetSection) {
+        targetSection.classList.add('active');
+        // Update menu active state
+        document.querySelectorAll('.menu-item').forEach(btn => {
+            if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(section)) {
+                btn.classList.add('active');
+            }
+        });
+    }
+    
+    if (section === 'overview') loadStats();
+    if (section === 'bookings') loadBookings();
+    if (section === 'pending-bikes') loadPendingBikes();
+    if (section === 'bikes') loadInventory();
+    if (section === 'users') loadUsers();
+    if (section === 'rides') loadRides();
+    if (section === 'join-approvals') loadJoinApprovals();
+}
+
+async function loadStats() {
+    const user = JSON.parse(localStorage.getItem('user'));
+    try {
+        const res = await fetch('/api/admin/stats', { headers: { 'Authorization': `Bearer ${user.token}` } });
+        const stats = await res.json();
+        
+        // Update badges
+        updateBadge('badge-pending', stats.pendingBookings || 0);
+        updateBadge('badge-pending-bikes', stats.pendingBikes || 0);
+        updateBadge('badge-pending-joins', stats.pendingJoins || 0);
+        
+        // Update dashboard stats if they exist
+        if (document.getElementById('stat-users')) document.getElementById('stat-users').innerText = stats.users;
+        if (document.getElementById('stat-bikes')) document.getElementById('stat-bikes').innerText = stats.bikes;
+        if (document.getElementById('stat-pending-joins')) document.getElementById('stat-pending-joins').innerText = stats.pendingJoins;
+        
+        // Update Total Revenue with INR formatting
+        if (document.getElementById('stat-revenue')) {
+            const revenue = stats.revenue || 0;
+            document.getElementById('stat-revenue').innerText = `₹${revenue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+    } catch (err) { console.error(err); }
+}
+
+function updateBadge(id, count) {
+    const badge = document.getElementById(id);
+    if (!badge) return;
+    if (count > 0) {
+        badge.innerText = count;
+        badge.style.display = 'inline-block';
+    } else {
+        badge.style.display = 'none';
+    }
+}
+
+// --- Booking Queue Management ---
+
+async function loadBookings() {
+    const user = JSON.parse(localStorage.getItem('user'));
+    try {
+        const res = await fetch('/api/admin/bookings', { headers: { 'Authorization': `Bearer ${user.token}` } });
+        const bookings = await res.json();
+        const list = document.getElementById('bookings-list');
+        if (!list) return;
+
+        if (!bookings || bookings.length === 0) {
+            list.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:2rem; color:#94a3b8;">No bookings found.</td></tr>';
+            return;
+        }
+
+        list.innerHTML = bookings.map(b => `
+            <tr>
+                <td>
+                    <div style="font-weight:600">${b.user ? b.user.fullname : 'Deleted User'}</div>
+                    <div style="font-size:0.75rem; color:#94a3b8">${b.user ? b.user.phone : ''}</div>
+                </td>
+                <td>
+                    <div style="font-weight:600">${b.bikeTitle || (b.bike ? b.bike.title : 'N/A')}</div>
+                    <div style="font-size:0.75rem; color:#94a3b8">#${b.bikeNumber || (b.bike ? b.bike.bikeNumber : 'N/A')}</div>
+                </td>
+                <td>
+                    <div style="font-weight:600">${b.duration} ${b.pricingType}(s)</div>
+                    <div style="font-size:0.75rem; color:#10b981; font-weight:600">₹${b.totalPrice ? b.totalPrice.toLocaleString('en-IN') : '0'}</div>
+                </td>
+                <td>
+                    <span class="status-pill status-${b.status}">${b.status}</span>
+                </td>
+                <td>
+                    ${b.status === 'pending' ? `
+                        <div style="display:flex; gap:5px;">
+                            <button class="btn-action btn-approve" onclick="handleBookingAction('${b._id}', 'approve')">Approve</button>
+                            <button class="btn-action btn-reject" onclick="handleBookingAction('${b._id}', 'reject')">Reject</button>
+                        </div>
+                    ` : '<span style="font-size:0.85rem; color:#94a3b8;">No Action</span>'}
+                </td>
+            </tr>
+        `).join('');
+    } catch (err) { console.error(err); }
+}
+
+async function handleBookingAction(id, action) {
+    const user = JSON.parse(localStorage.getItem('user'));
+    try {
+        const res = await fetch(`/api/admin/bookings/${id}/${action}`, {
+            method: 'PUT',
+            headers: { 'Authorization': `Bearer ${user.token}` }
+        });
+        const data = await res.json();
+        if (res.ok) {
+            alert(data.message || `Booking ${action}d successfully!`);
+            loadBookings();
+            loadStats();
+        } else {
+            alert(`❌ Error: ${data.message || 'Action failed'}`);
+        }
+    } catch (err) {
+        console.error(err);
+        alert('❌ Network error. Please check your connection.');
+    }
+}
+
+// --- Bike Fleet Management ---
+
+async function loadPendingBikes() {
+    const user = JSON.parse(localStorage.getItem('user'));
+    try {
+        const res = await fetch('/api/admin/bikes', { headers: { 'Authorization': `Bearer ${user.token}` } });
+        const bikes = await res.json();
+        const list = document.getElementById('pending-bikes-list');
+        if (!list) return;
+
+        const pendingBikes = bikes.filter(b => b.status === 'pending');
+
+        if (pendingBikes.length === 0) {
+            list.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:2rem; color:#94a3b8;">No pending bike submissions.</td></tr>';
+            return;
+        }
+
+        list.innerHTML = `
+            <thead>
+                <tr>
+                    <th style="text-align:left; padding: 1.2rem; background: rgba(255,255,255,0.05); color:#94a3b8; font-size:0.85rem; text-transform:uppercase;">Bike</th>
+                    <th style="text-align:left; padding: 1.2rem; background: rgba(255,255,255,0.05); color:#94a3b8; font-size:0.85rem; text-transform:uppercase;">Owner</th>
+                    <th style="text-align:left; padding: 1.2rem; background: rgba(255,255,255,0.05); color:#94a3b8; font-size:0.85rem; text-transform:uppercase;">Details</th>
+                    <th style="text-align:left; padding: 1.2rem; background: rgba(255,255,255,0.05); color:#94a3b8; font-size:0.85rem; text-transform:uppercase;">Pricing</th>
+                    <th style="text-align:left; padding: 1.2rem; background: rgba(255,255,255,0.05); color:#94a3b8; font-size:0.85rem; text-transform:uppercase;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            ` + pendingBikes.map(bike => `
+                <tr>
+                    <td>
+                        <div style="font-weight:600">${bike.title}</div>
+                        <div style="font-size:0.75rem; color:#94a3b8">${bike.category} (${bike.model})</div>
+                    </td>
+                    <td>
+                        <div style="font-weight:600">${bike.owner ? bike.owner.fullname : 'N/A'}</div>
+                        <div style="font-size:0.75rem; color:#94a3b8">${bike.owner ? bike.owner.phone : ''}</div>
+                    </td>
+                    <td>
+                        <div>#${bike.bikeNumber}</div>
+                        <div style="font-size:0.75rem; color:#94a3b8">${bike.location}</div>
+                    </td>
+                    <td>
+                        <div style="font-size:0.85rem;">Hr: ₹${bike.pricing.hourly} | Day: ₹${bike.pricing.daily}</div>
+                        <div style="font-size:0.75rem; color:#94a3b8">Wk: ₹${bike.pricing.weekly} | Mo: ₹${bike.pricing.monthly}</div>
+                    </td>
+                    <td>
+                        <div style="display:flex; gap:5px;">
+                            <button class="btn-action btn-approve" onclick="handleBikeAction('${bike._id}', 'approve')">Approve</button>
+                            <button class="btn-action btn-reject" onclick="handleBikeAction('${bike._id}', 'reject')">Reject</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('') + '</tbody>';
+    } catch (err) { console.error(err); }
+}
+
+async function loadInventory() {
+    const user = JSON.parse(localStorage.getItem('user'));
+    try {
+        const res = await fetch('/api/admin/bikes', { headers: { 'Authorization': `Bearer ${user.token}` } });
+        const bikes = await res.json();
+        const list = document.getElementById('bikes-list');
+        if (!list) return;
+
+        // Display all approved or rejected bikes
+        const inventoryBikes = bikes.filter(b => b.status !== 'pending');
+
+        if (inventoryBikes.length === 0) {
+            list.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:2rem; color:#94a3b8;">No bikes in inventory.</td></tr>';
+            return;
+        }
+
+        list.innerHTML = `
+            <thead>
+                <tr>
+                    <th style="text-align:left; padding: 1.2rem; background: rgba(255,255,255,0.05); color:#94a3b8; font-size:0.85rem; text-transform:uppercase;">Bike</th>
+                    <th style="text-align:left; padding: 1.2rem; background: rgba(255,255,255,0.05); color:#94a3b8; font-size:0.85rem; text-transform:uppercase;">Owner</th>
+                    <th style="text-align:left; padding: 1.2rem; background: rgba(255,255,255,0.05); color:#94a3b8; font-size:0.85rem; text-transform:uppercase;">Details</th>
+                    <th style="text-align:left; padding: 1.2rem; background: rgba(255,255,255,0.05); color:#94a3b8; font-size:0.85rem; text-transform:uppercase;">Status</th>
+                    <th style="text-align:left; padding: 1.2rem; background: rgba(255,255,255,0.05); color:#94a3b8; font-size:0.85rem; text-transform:uppercase;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            ` + inventoryBikes.map(bike => `
+                <tr>
+                    <td>
+                        <div style="font-weight:600">${bike.title}</div>
+                        <div style="font-size:0.75rem; color:#94a3b8">${bike.category} (${bike.model})</div>
+                    </td>
+                    <td>
+                        <div style="font-weight:600">${bike.owner ? bike.owner.fullname : 'N/A'}</div>
+                        <div style="font-size:0.75rem; color:#94a3b8">${bike.owner ? bike.owner.phone : ''}</div>
+                    </td>
+                    <td>
+                        <div>#${bike.bikeNumber}</div>
+                        <div style="font-size:0.75rem; color:#94a3b8">${bike.location}</div>
+                    </td>
+                    <td>
+                        <span class="status-pill status-${bike.status}">${bike.status}</span>
+                    </td>
+                    <td>
+                        <button class="btn-action btn-delete" onclick="handleDeleteBike('${bike._id}')">Delete</button>
+                    </td>
+                </tr>
+            `).join('') + '</tbody>';
+    } catch (err) { console.error(err); }
+}
+
+async function handleBikeAction(id, action) {
+    const user = JSON.parse(localStorage.getItem('user'));
+    try {
+        const res = await fetch(`/api/admin/bikes/${id}/${action}`, {
+            method: 'PUT',
+            headers: { 'Authorization': `Bearer ${user.token}` }
+        });
+        const data = await res.json();
+        if (res.ok) {
+            alert(data.message || `Bike ${action}d successfully!`);
+            loadPendingBikes();
+            loadStats();
+        } else {
+            alert(`❌ Error: ${data.message || 'Action failed'}`);
+        }
+    } catch (err) {
+        console.error(err);
+        alert('❌ Network error. Please check your connection.');
+    }
+}
+
+async function handleDeleteBike(id) {
+    if (!confirm('Are you sure you want to delete this bike permanently from the fleet?')) return;
+    const user = JSON.parse(localStorage.getItem('user'));
+    try {
+        const res = await fetch(`/api/admin/bikes/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${user.token}` }
+        });
+        const data = await res.json();
+        if (res.ok) {
+            alert(data.message || 'Bike deleted successfully!');
+            loadInventory();
+            loadStats();
+        } else {
+            alert(`❌ Error: ${data.message || 'Delete failed'}`);
+        }
+    } catch (err) {
+        console.error(err);
+        alert('❌ Network error. Please check your connection.');
+    }
+}
+
+// --- User Management ---
+
+async function loadUsers() {
+    const user = JSON.parse(localStorage.getItem('user'));
+    try {
+        const res = await fetch('/api/admin/users', { headers: { 'Authorization': `Bearer ${user.token}` } });
+        const users = await res.json();
+        const list = document.getElementById('users-list');
+        if (!list) return;
+
+        if (users.length === 0) {
+            list.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:2rem; color:#94a3b8;">No users found.</td></tr>';
+            return;
+        }
+
+        list.innerHTML = `
+            <thead>
+                <tr>
+                    <th style="text-align:left; padding: 1.2rem; background: rgba(255,255,255,0.05); color:#94a3b8; font-size:0.85rem; text-transform:uppercase;">Name</th>
+                    <th style="text-align:left; padding: 1.2rem; background: rgba(255,255,255,0.05); color:#94a3b8; font-size:0.85rem; text-transform:uppercase;">Email & Phone</th>
+                    <th style="text-align:left; padding: 1.2rem; background: rgba(255,255,255,0.05); color:#94a3b8; font-size:0.85rem; text-transform:uppercase;">Role</th>
+                    <th style="text-align:left; padding: 1.2rem; background: rgba(255,255,255,0.05); color:#94a3b8; font-size:0.85rem; text-transform:uppercase;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            ` + users.map(u => {
+                const currentUser = JSON.parse(localStorage.getItem('user'));
+                const isSelf = currentUser && currentUser.email === u.email;
+                return `
+                    <tr>
+                        <td><div style="font-weight:600">${u.fullname}</div></td>
+                        <td>
+                            <div>${u.email}</div>
+                            <div style="font-size:0.75rem; color:#94a3b8">${u.phone}</div>
+                        </td>
+                        <td>
+                            <span class="status-pill" style="background: ${u.role === 'admin' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(59, 130, 246, 0.1)'}; color: ${u.role === 'admin' ? '#ef4444' : '#3b82f6'};">
+                                ${u.role}
+                            </span>
+                        </td>
+                        <td>
+                            ${isSelf ? '<span style="font-size:0.85rem; color:#94a3b8;">Current Admin</span>' : `<button class="btn-action btn-delete" onclick="handleDeleteUser('${u._id}')">Delete</button>`}
+                        </td>
+                    </tr>
+                `;
+            }).join('') + '</tbody>';
+    } catch (err) { console.error(err); }
+}
+
+async function handleDeleteUser(id) {
+    if (!confirm('Are you sure you want to delete this user permanently? This cannot be undone.')) return;
+    const user = JSON.parse(localStorage.getItem('user'));
+    try {
+        const res = await fetch(`/api/admin/users/${id}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${user.token}` }
+        });
+        const data = await res.json();
+        if (res.ok) {
+            alert(data.message || 'User deleted successfully!');
+            loadUsers();
+            loadStats();
+        } else {
+            alert(`❌ Error: ${data.message || 'Delete failed'}`);
+        }
+    } catch (err) {
+        console.error(err);
+        alert('❌ Network error. Please check your connection.');
+    }
+}
+
+// --- Ride Sharing & Approvals ---
+
+async function loadJoinApprovals() {
+    const user = JSON.parse(localStorage.getItem('user'));
+    try {
+        const res = await fetch('/api/admin/requests/driver-approved', {
+            headers: { 'Authorization': `Bearer ${user.token}` }
+        });
+        const requests = await res.json();
+        const list = document.getElementById('join-approvals-list');
+        if (!list) return;
+        
+        if (!requests || requests.length === 0) {
+            list.innerHTML = '<tr><td colspan="5" style="text-align:center; padding:2rem; color:#94a3b8;">No requests waiting for final approval.</td></tr>';
+            return;
+        }
+
+        list.innerHTML = requests.map(req => `
+            <tr>
+                <td>
+                    <div style="font-weight:600">${req.passenger ? req.passenger.fullname : 'Unknown'}</div>
+                    <div style="font-size:0.75rem; color:#94a3b8">${req.passenger ? req.passenger.phone : ''}</div>
+                </td>
+                <td>${req.driver ? req.driver.fullname : 'Unknown'}</td>
+                <td>
+                    <div style="font-weight:600">${req.ride ? req.ride.from : 'N/A'} &rarr; ${req.ride ? req.ride.to : 'N/A'}</div>
+                    <div style="font-size:0.75rem; color:#94a3b8">${req.ride ? new Date(req.ride.date).toLocaleDateString() : ''}</div>
+                </td>
+                <td>${req.seatsRequested} Seat(s)</td>
+                <td>
+                    <div style="display:flex; gap:5px;">
+                        <button class="btn-action btn-approve" onclick="handleAdminApproval('${req._id}', 'approve')">Final Approve</button>
+                        <button class="btn-action btn-reject" onclick="handleAdminApproval('${req._id}', 'reject')">Reject</button>
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    } catch (err) { console.error(err); }
+}
+
+async function handleAdminApproval(id, action) {
+    const user = JSON.parse(localStorage.getItem('user'));
+    try {
+        const res = await fetch(`/api/admin/requests/${id}/${action}`, {
+            method: 'PUT',
+            headers: { 'Authorization': `Bearer ${user.token}` }
+        });
+        
+        const data = await res.json();
+        
+        if (res.ok) {
+            alert(data.message || `Request ${action}d successfully!`);
+            loadJoinApprovals();
+            loadStats();
+        } else {
+            alert(`❌ Error: ${data.message || 'Approval failed'}`);
+        }
+    } catch (err) { 
+        console.error(err); 
+        alert('❌ Network error. Please check your connection.');
+    }
+}
+
+async function loadRides() {
+    const user = JSON.parse(localStorage.getItem('user'));
+    try {
+        const res = await fetch('/api/admin/rides', { headers: { 'Authorization': `Bearer ${user.token}` } });
+        const rides = await res.json();
+        const list = document.getElementById('rides-list');
+        if (!list) return;
+
+        list.innerHTML = rides.map(r => `
+            <tr>
+                <td>${r.driver ? r.driver.fullname : 'N/A'}</td>
+                <td>${r.from} &rarr; ${r.to}</td>
+                <td>${new Date(r.date).toLocaleDateString()}</td>
+                <td>${r.passengers ? r.passengers.length : 0} passengers</td>
+                <td><span class="status-pill status-${r.status}">${r.status}</span></td>
+            </tr>
+        `).join('');
+    } catch (err) {}
+}
+
+function logout() { localStorage.removeItem('user'); window.location.href = 'index.html'; }

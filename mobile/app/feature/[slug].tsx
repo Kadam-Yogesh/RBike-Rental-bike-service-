@@ -1,0 +1,44 @@
+import { useLocalSearchParams } from 'expo-router';
+import { Page, Notice, Empty } from '@/components/ui';
+import { featureScreens } from '@/constants/screens';
+import { useSession } from '@/store/session';
+import { OwnerApplication, OfferRide, RequestList, Inventory, PublishedRides, Earnings, Community } from '@/features/ConnectedFeatures';
+import { InstantRide, Captain, RentalFilters } from '@/features/MobilityFeatures';
+import { Subscriptions, PaymentMethod, Payments, Refund, Settlements, AdminCommerce } from '@/features/CommerceFeatures';
+import { Location, PersonalInfo, DocumentStatus, Notifications, Recovery, Safety, TrustedContacts, Support, Terms, Settings, Agreement } from '@/features/AccountFeatures';
+function Content({ slug }: { slug: string }) {
+  if (slug === 'location') return <Location />;
+  if (slug === 'rental-filters') return <RentalFilters />;
+  if (slug === 'agreement') return <Agreement />;
+  if (['instant-ride','captain-matching','trip','ride-otp','ride-complete'].includes(slug)) return <InstantRide stage={slug} />;
+  if (slug === 'captain') return <Captain />;
+  if (slug === 'offer-ride') return <OfferRide />;
+  if (slug === 'my-requests') return <RequestList />;
+  if (slug === 'incoming-requests') return <RequestList incoming />;
+  if (slug === 'my-rides') return <PublishedRides />;
+  if (slug === 'my-bikes') return <Inventory />;
+  if (slug === 'owner-application') return <OwnerApplication />;
+  if (slug === 'earnings') return <Earnings />;
+  if (slug === 'settlements') return <Settlements />;
+  if (slug === 'verification') return <DocumentStatus vehicle />;
+  if (slug === 'subscriptions') return <Subscriptions />;
+  if (slug === 'plan-details') return <Subscriptions detail />;
+  if (slug === 'payment-method') return <PaymentMethod />;
+  if (slug === 'payments' || slug === 'admin-payments') return <Payments admin={slug.startsWith('admin-')} />;
+  if (slug === 'refund') return <Refund />;
+  if (slug === 'personal-info') return <PersonalInfo />;
+  if (slug === 'my-documents') return <DocumentStatus />;
+  if (slug === 'notifications' || slug === 'notification-settings') return <Notifications preferences={slug.endsWith('settings')} />;
+  if (slug === 'settings') return <Settings />;
+  if (['forgot-password','reset-password','otp'].includes(slug)) return <Recovery slug={slug} />;
+  if (slug === 'safety') return <Safety />;
+  if (slug === 'trusted-contacts') return <TrustedContacts />;
+  if (slug === 'support' || slug === 'support-ticket') return <Support ticket={slug.endsWith('ticket')} />;
+  if (slug === 'terms') return <Terms />;
+  if (slug === 'admin-users') return <Community />;
+  if (slug === 'admin-rides') return <PublishedRides admin />;
+  if (['admin-subscriptions','admin-reports','service-areas','admin-settings'].includes(slug)) return <AdminCommerce slug={slug} />;
+  if (slug === 'audit-logs') return <Empty title="Audit viewer not connected" body="Owner review attempts are recorded by the backend. The searchable administrator audit viewer and wider audit coverage remain to be implemented." icon="clipboard" />;
+  return <Empty title="Screen not found" />;
+}
+export default function Feature() { const { slug } = useLocalSearchParams<{ slug: string }>(); const screen = featureScreens.find(s => s.slug === slug); const { user, preview } = useSession(); const adminOnly = screen?.group === 'Administration'; return <Page title={screen?.title || 'Not found'} subtitle={screen?.subtitle}>{adminOnly && user?.role !== 'admin' && preview !== 'admin' ? <Notice warning>Administrator access is required.</Notice> : <Content key={slug} slug={slug} />}</Page>; }

@@ -1,0 +1,33 @@
+import { router } from 'expo-router';
+import { View } from 'react-native';
+import { Page, Txt, Card, Button, Section, MenuItem, DataState, Notice } from '@/components/ui';
+import { DashboardHeader, DashboardMetric } from '@/components/dashboard';
+import { BookingCard } from '@/components/domain';
+import { useData } from '@/hooks/useData';
+import { api } from '@/services/api';
+import { useSession } from '@/store/session';
+import { money, getPersona } from '@/utils/format';
+export default function OwnerDashboard() {
+  const { user, preview } = useSession();
+  const allowed = preview === 'owner' || getPersona(user) === 'owner' || user?.role === 'admin';
+  const query = useData('owner-overview', api.overview, allowed);
+  const rides = useData('offered', api.offered, allowed);
+  if (!allowed) return <Page title="Become an RBiKe Partner"><Notice>Apply for owner access. An administrator reviews your application before you can manage listings.</Notice><Button title="Apply to become an owner" onPress={() => router.push('/feature/owner-application')} /></Page>;
+  return <Page back={false}><DashboardHeader role="Partner" subtitle="Bike Owner Dashboard" />
+    <DataState query={query}>
+      <Card style={{ backgroundColor: '#06732B', borderColor: '#06732B', paddingVertical: 28 }}><Txt size={16} color="#DCFCE7" >Approved rental value</Txt><Txt size={44} weight="display" color="#FFFFFF">{money(query.data?.grossRevenue || 0)}</Txt><Txt size={14} color="#DCFCE7">All time · gross booking value</Txt><Txt size={14} color="#DCFCE7">Payment collection and payouts are not connected.</Txt></Card>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+        <DashboardMetric title="My Bikes" value={query.data?.bikes.length || 0} icon="key" onPress={() => router.push('/feature/my-bikes')} />
+        <DashboardMetric title="Bookings" value={query.data?.bookings.length || 0} icon="calendar" />
+        <DashboardMetric title="Pending" value={query.data?.bookings.filter(b => b.status === 'pending').length || 0} icon="clock" />
+        <DashboardMetric title="Approved Bikes" value={query.data?.approvedBikes || 0} icon="check-circle" onPress={() => router.push('/feature/my-bikes')} />
+      </View>
+    </DataState>
+    <Button title="Add New Bike" icon="plus" onPress={() => router.push('/owner/add-bike')} />
+    <Button title="Post a Shared Ride" icon="navigation" variant="secondary" onPress={() => router.push('/feature/offer-ride')} />
+    <Section title="Recent Bookings" />
+    <DataState query={query} empty={query.data?.bookings.length === 0}>{query.data?.bookings.slice(0, 3).map(b => <BookingCard key={b._id} booking={b} />)}</DataState>
+    <Section title="Your Business" /><Card><MenuItem icon="key" title="Manage My Bikes" onPress={() => router.push('/feature/my-bikes')} /><MenuItem icon="navigation" title="My Shared Rides" subtitle={rides.isSuccess ? `${rides.data.length} published offers` : 'View your ride offers'} onPress={() => router.push('/feature/my-rides')} /><MenuItem icon="users" title="Passenger Requests" onPress={() => router.push('/feature/incoming-requests')} /><MenuItem icon="bar-chart-2" title="Earnings Breakdown" onPress={() => router.push('/feature/earnings')} /><MenuItem icon="user" title="Customer Home" onPress={() => router.replace('/')} /></Card>
+  </Page>;
+}
+

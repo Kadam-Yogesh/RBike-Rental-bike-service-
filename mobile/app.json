@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "RBiKe",
+    "slug": "rbike-mobile",
+    "scheme": "rbike",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "com.rbike.mobile" },
+    "android": { "package": "com.rbike.mobile" },
+    "web": { "bundler": "metro", "output": "single", "name": "RBiKe — Rent. Ride. Share. Earn." },
+    "plugins": ["expo-router", "expo-secure-store", "expo-font", ["expo-image-picker", { "photosPermission": "Choose a document image for your rental application.", "cameraPermission": "Take a document image for your rental application.", "microphonePermission": false }]],
+    "experiments": { "typedRoutes": true }
+  }
+}

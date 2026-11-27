@@ -1,0 +1,324 @@
+// ride-sharing.js
+
+document.addEventListener('DOMContentLoaded', () => {
+    initApp();
+    
+    // Global Listeners
+    document.getElementById('searchRideForm').addEventListener('submit', handleSearch);
+    document.getElementById('offerRideForm').addEventListener('submit', handleOfferRide);
+    document.getElementById('confirmJoinBtn').addEventListener('click', handleJoinConfirm);
+});
+
+async function initApp() {
+    const userData = localStorage.getItem('user');
+    const user = userData ? JSON.parse(userData) : null;
+    
+    if (user) {
+        document.getElementById('loginBtn').style.display = 'none';
+        document.getElementById('logoutBtn').style.display = 'block';
+    }
+
+    // Default Load
+    fetchRides();
+}
+
+function switchTab(tabId) {
+    // UI Update
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+
+    document.querySelectorAll('.rs-section').forEach(s => s.classList.remove('active'));
+    document.getElementById(`${tabId}-section`).classList.add('active');
+
+    // Data Load
+    if (tabId === 'passenger') fetchPassengerDashboard();
+    if (tabId === 'driver') fetchDriverDashboard();
+    if (tabId === 'find') fetchRides();
+}
+
+function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = `toast show ${type}`;
+    setTimeout(() => { toast.className = toast.className.replace('show', ''); }, 3000);
+}
+
+// --- API Helpers ---
+
+const API_URL = '/api/rides';
+const getHeaders = () => {
+    const user = JSON.parse(localStorage.getItem('user'));
+    return {
+        'Content-Type': 'application/json',
+        'Authorization': user ? `Bearer ${user.token}` : ''
+    };
+};
+
+// --- Passenger Logic ---
+
+async function fetchRides(query = '') {
+    const list = document.getElementById('ridesList');
+    list.innerHTML = '<p>Loading rides...</p>';
+
+    try {
+        const res = await fetch(`${API_URL}${query}`, { headers: getHeaders() });
+        const data = await res.json();
+        
+        if (data.success) {
+            if (data.rides.length === 0) {
+                list.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">No rides found.</p>';
+                return;
+            }
+            list.innerHTML = data.rides.map(r => createRideCard(r)).join('');
+        }
+    } catch (err) {
+        showToast('Error loading rides', 'error');
+    }
+}
+
+function createRideCard(r) {
+    return `
+        <div class="glass-card">
+            <div style="display:flex; justify-content:space-between; margin-bottom:1rem;">
+                <span style="font-size:0.8rem; color:var(--rs-primary); font-weight:700;">${r.seatsAvailable} SEATS LEFT</span>
+                <span style="font-size:0.8rem; color:var(--rs-text-muted);">${new Date(r.date).toLocaleDateString()}</span>
+            </div>
+            <h3 style="margin:0;">${r.from} &rarr; ${r.to}</h3>
+            <p style="color:var(--rs-text-muted); font-size:0.9rem; margin:10px 0;">
+                <i class="fas fa-clock"></i> ${r.time} | <i class="fas fa-motorcycle"></i> ${r.bikeDetails.model}
+            </p>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.5rem;">
+                <div>
+                    <p style="margin:0; font-size:0.8rem; color:var(--rs-text-muted);">Driver</p>
+                    <p style="margin:0; font-weight:600;">${r.driver.fullname}</p>
+                </div>
+                <div style="text-align:right;">
+                    <p style="margin:0; font-size:1.2rem; font-weight:700; color:var(--rs-primary);">₹${r.pricePerSeat}</p>
+                    <p style="margin:0; font-size:0.7rem; color:var(--rs-text-muted);">per seat</p>
+                </div>
+            </div>
+            <button class="btn-premium" style="margin-top:1.5rem;" onclick="openJoinModal('${r._id}', '${r.from}', '${r.to}', '${r.date}', '${r.time}', ${r.seatsAvailable})">
+                Request to Join
+            </button>
+        </div>
+    `;
+}
+
+async function fetchPassengerDashboard() {
+    const list = document.getElementById('passengerRequestsList');
+    try {
+        const res = await fetch(`${API_URL}/my-requests`, { headers: getHeaders() });
+        const data = await res.json();
+        
+        if (data.success) {
+            if (data.requests.length === 0) {
+                list.innerHTML = '<p>You haven\'t made any join requests yet.</p>';
+                return;
+            }
+            list.innerHTML = data.requests.map(req => `
+                <div class="glass-card">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                        <span class="status-badge status-${req.status}">${req.status}</span>
+                        <span style="font-size:0.8rem; color:var(--rs-text-muted);">${new Date(req.createdAt).toLocaleDateString()}</span>
+                    </div>
+                    <h4>${req.ride.from} &rarr; ${req.ride.to}</h4>
+                    <p style="font-size:0.85rem; color:var(--rs-text-muted);"><i class="fas fa-user"></i> Driver: ${req.ride.driver.fullname}</p>
+                    <p style="font-size:0.85rem; color:var(--rs-text-muted);"><i class="fas fa-chair"></i> Seats Requested: ${req.seatsRequested}</p>
+                    <div style="border-top: 1px solid var(--rs-border); margin-top:15px; padding-top:10px;">
+                        ${req.status === 'approved' ? `
+                            <p style="font-size:0.85rem;"><i class="fas fa-phone"></i> ${req.ride.driver.phone}</p>
+                            <a href="https://wa.me/${req.ride.driver.phone}?text=Hi, my join request for the ride from ${req.ride.from} to ${req.ride.to} was approved!" target="_blank" class="btn-whatsapp">
+                                <i class="fab fa-whatsapp"></i> Chat with Driver
+                            </a>
+                        ` : '<p style="font-size:0.8rem; font-style:italic;">Contact details hidden until approval</p>'}
+                    </div>
+                </div>
+            `).join('');
+        }
+    } catch (err) {
+        showToast('Error loading dashboard', 'error');
+    }
+}
+
+// --- Driver Logic ---
+
+async function fetchDriverDashboard() {
+    try {
+        // 1. Fetch Stats
+        const resEarnings = await fetch(`${API_URL}/earnings`, { headers: getHeaders() });
+        const earnData = await resEarnings.json();
+        if (earnData.success) {
+            document.getElementById('driver-total-earnings').innerText = `₹${earnData.summary.totalEarnings}`;
+            document.getElementById('driver-total-passengers').innerText = earnData.summary.totalPassengers;
+            document.getElementById('driver-active-rides').innerText = earnData.summary.rideCount;
+        }
+
+        // 2. Fetch Incoming Requests
+        const resRequests = await fetch(`${API_URL}/incoming-requests`, { headers: getHeaders() });
+        const reqData = await resRequests.json();
+        const reqList = document.getElementById('incomingRequestsList');
+        if (reqData.success) {
+            if (reqData.requests.length === 0) {
+                reqList.innerHTML = '<p style="color:var(--rs-text-muted);">No requests yet.</p>';
+            } else {
+                reqList.innerHTML = reqData.requests.map(req => {
+                    const isProcessed = req.status !== 'pending';
+                    return `
+                        <div class="glass-card" style="margin-bottom:1rem; border-left: 4px solid ${req.status === 'pending' ? '#f59e0b' : '#10b981'};">
+                            <div style="display:flex; justify-content:space-between; align-items:center;">
+                                <div>
+                                    <div style="display:flex; align-items:center; gap:10px;">
+                                        <p style="margin:0; font-weight:600;">${req.passenger.fullname}</p>
+                                        <span class="status-badge status-${req.status.replace('_', '-')}">${req.status.replace('_', ' ')}</span>
+                                    </div>
+                                    <p style="margin:2px 0; font-size:0.8rem; color:var(--rs-text-muted);">${req.ride.from} &rarr; ${req.ride.to}</p>
+                                    <p style="margin:0; font-size:0.8rem; color:var(--rs-primary); font-weight:700;">${req.seatsRequested} Seat(s) Requested</p>
+                                </div>
+                                <div style="display:flex; gap:10px;">
+                                    ${!isProcessed ? `
+                                        <button class="btn-outline" style="background:#10b981; border:none; padding:5px 15px;" onclick="manageRequest('${req._id}', 'approved')">Approve</button>
+                                        <button class="btn-outline" style="background:#ef4444; border:none; padding:5px 15px;" onclick="manageRequest('${req._id}', 'rejected')">Reject</button>
+                                    ` : `
+                                        <span style="font-size:0.75rem; color:var(--rs-text-muted);">
+                                            ${req.status === 'driver_approved' ? '<i class="fas fa-clock"></i> Waiting for Admin' : '<i class="fas fa-check-circle"></i> Completed'}
+                                        </span>
+                                    `}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // 3. Fetch History
+        const resHistory = await fetch(`${API_URL}/my-offered`, { headers: getHeaders() });
+        const histData = await resHistory.json();
+        const histList = document.getElementById('offeredRidesList');
+        if (histData.success) {
+            histList.innerHTML = histData.rides.map(r => `
+                <div class="glass-card" style="margin-bottom:1rem; border-left: 4px solid var(--rs-primary);">
+                    <div style="display:flex; justify-content:space-between;">
+                        <span style="font-size:0.7rem; color:var(--rs-text-muted);">${new Date(r.date).toLocaleDateString()}</span>
+                        <span class="status-badge" style="background:rgba(255,255,255,0.05);">${r.status}</span>
+                    </div>
+                    <p style="margin:5px 0; font-weight:600; font-size:0.9rem;">${r.from} &rarr; ${r.to}</p>
+                    <div style="display:flex; justify-content:space-between; margin-top:10px;">
+                        <span style="font-size:0.8rem; color:var(--rs-text-muted);">${r.passengers.length} Passengers</span>
+                        <span style="font-size:0.9rem; font-weight:700; color:#10b981;">₹${r.totalEarnings}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+    } catch (err) {
+        showToast('Error loading driver dashboard', 'error');
+    }
+}
+
+async function manageRequest(requestId, status) {
+    try {
+        const res = await fetch(`${API_URL}/requests/${requestId}`, {
+            method: 'PUT',
+            headers: getHeaders(),
+            body: JSON.stringify({ status })
+        });
+        const data = await res.json();
+        if (data.success) {
+            showToast(`Request ${status} successfully`);
+            fetchDriverDashboard();
+        }
+    } catch (err) {
+        showToast('Error updating request', 'error');
+    }
+}
+
+// --- Offer Ride ---
+
+async function handleOfferRide(e) {
+    e.preventDefault();
+    const payload = {
+        from: document.getElementById('offerFrom').value,
+        to: document.getElementById('offerTo').value,
+        date: document.getElementById('offerDate').value,
+        time: document.getElementById('offerTime').value,
+        seats: Number(document.getElementById('offerSeats').value),
+        pricePerSeat: Number(document.getElementById('offerPrice').value)
+    };
+
+    try {
+        const res = await fetch(API_URL, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+            showToast('Ride published successfully!');
+            document.getElementById('offerRideForm').reset();
+            switchTab('driver');
+        } else {
+            showToast(data.message, 'error');
+        }
+    } catch (err) {
+        showToast('Server error', 'error');
+    }
+}
+
+// --- Join Flow ---
+
+let currentRideId = null;
+
+function openJoinModal(id, from, to, date, time, maxSeats) {
+    currentRideId = id;
+    document.getElementById('modalRoute').innerText = `${from} to ${to}`;
+    document.getElementById('modalDateTime').innerText = `${new Date(date).toLocaleDateString()} at ${time}`;
+    document.getElementById('joinSeats').max = maxSeats;
+    document.getElementById('joinModal').style.display = 'flex';
+}
+
+function closeModal() {
+    document.getElementById('joinModal').style.display = 'none';
+}
+
+async function handleJoinConfirm() {
+    const seats = document.getElementById('joinSeats').value;
+    try {
+        const res = await fetch(`${API_URL}/${currentRideId}/request`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify({ seatsRequested: Number(seats) })
+        });
+        const data = await res.json();
+        if (data.success) {
+            showToast('Request sent to driver!');
+            closeModal();
+            fetchRides();
+        } else {
+            showToast(data.message, 'error');
+        }
+    } catch (err) {
+        showToast('Error sending request', 'error');
+    }
+}
+
+// --- Search ---
+
+function handleSearch(e) {
+    e.preventDefault();
+    const from = document.getElementById('searchFrom').value;
+    const to = document.getElementById('searchTo').value;
+    const date = document.getElementById('searchDate').value;
+
+    let q = '?';
+    if (from) q += `from=${from}&`;
+    if (to) q += `to=${to}&`;
+    if (date) q += `date=${date}&`;
+
+    fetchRides(q);
+}
+
+function logout() {
+    localStorage.removeItem('user');
+    window.location.href = 'index.html';
+}

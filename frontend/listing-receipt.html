@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bike Listing Agreement - RBike</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary: #FF5E00;
+            --text-dark: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --bg-light: #f8fafc;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #f1f5f9;
+            padding: 40px 20px;
+            color: var(--text-dark);
+        }
+
+        .receipt-container {
+            width: 790px; /* Optimal for A4 with margins */
+            margin: 0 auto;
+            background: white;
+            padding: 50px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border-radius: 12px;
+            position: relative;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 30px;
+            margin-bottom: 30px;
+        }
+
+        .brand h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.2rem;
+            color: var(--text-dark);
+        }
+
+        .brand h1 span {
+            color: var(--primary);
+        }
+
+        .meta {
+            text-align: right;
+        }
+
+        .meta h2 {
+            font-size: 1.1rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section-block {
+            page-break-inside: avoid;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 5px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+        }
+
+        .info-item {
+            margin-bottom: 10px;
+        }
+
+        .label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-light);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .value {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .terms-box {
+            background: var(--bg-light);
+            padding: 25px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: var(--text-light);
+            margin-top: 20px;
+        }
+
+        .terms-box h3 {
+            color: var(--text-dark);
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .terms-box ul {
+            padding-left: 20px;
+        }
+
+        .signature-area {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 50px;
+        }
+
+        .sig-box {
+            width: 250px;
+            text-align: center;
+        }
+
+        .sig-line {
+            border-top: 1px solid var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .actions {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 30px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(255, 94, 0, 0.3);
+            transition: 0.3s;
+        }
+
+        .btn:hover { transform: translateY(-2px); }
+
+        @media (max-width: 800px) {
+            body {
+                padding: 10px;
+            }
+            .receipt-container {
+                width: 100%;
+                padding: 20px;
+                border-radius: 8px;
+            }
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            .meta {
+                text-align: left;
+            }
+            .info-grid {
+                grid-template-columns: 1fr !important;
+                gap: 15px;
+            }
+            .signature-area {
+                flex-direction: column;
+                align-items: center;
+                gap: 30px;
+            }
+            .sig-box {
+                width: 100%;
+                max-width: 250px;
+            }
+            .actions {
+                position: relative;
+                bottom: auto;
+                right: auto;
+                margin-top: 30px;
+                justify-content: center;
+            }
+        }
+
+        @media print {
+            .actions { display: none; }
+            body { background: white; padding: 0; }
+            .receipt-container { box-shadow: none; border: none; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="receipt-content" class="receipt-container">
+        <div class="header section-block">
+            <div class="brand">
+                <h1>R<span>Bike</span> Partners</h1>
+                <p>Digital Asset Management & Monetization</p>
+            </div>
+            <div class="meta">
+                <h2>Listing Agreement</h2>
+                <p>Reference: <span id="bike-id">#---</span></p>
+                <p>Submitted: <span id="submit-date">---</span></p>
+            </div>
+        </div>
+
+        <div class="section-block">
+            <h3 class="section-title">Owner Information</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="label">Legal Name</div>
+                    <div class="value" id="owner-name">---</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Contact Details</div>
+                    <div class="value" id="owner-contact">---</div>
+                </div>
+                <div class="info-item" style="grid-column: span 2;">
+                    <div class="label">Registered Address</div>
+                    <div class="value" id="owner-address">---</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-block">
+            <h3 class="section-title">Vehicle Specifications</h3>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="label">Vehicle Title</div>
+                    <div class="value" id="bike-title">---</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">License Plate Number</div>
+                    <div class="value" id="bike-number">---</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Model / Edition</div>
+                    <div class="value" id="bike-model">---</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Category</div>
+                    <div class="value" id="bike-category">---</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Pickup Location</div>
+                    <div class="value" id="bike-location">---</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-block">
+            <h3 class="section-title">Agreed Pricing (in ₹)</h3>
+            <div class="info-grid" style="grid-template-columns: repeat(4, 1fr);">
+                <div class="info-item">
+                    <div class="label">Hourly</div>
+                    <div class="value" id="price-h">0</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Daily</div>
+                    <div class="value" id="price-d">0</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Weekly</div>
+                    <div class="value" id="price-w">0</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Monthly</div>
+                    <div class="value" id="price-m">0</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="terms-box section-block">
+            <h3>Standard Partner Terms</h3>
+            <ul>
+                <li>The owner certifies that the vehicle information provided is accurate and they are the legal owner.</li>
+                <li>The vehicle must have valid insurance and registration documents at all times.</li>
+                <li>The owner is responsible for regular maintenance and ensuring roadworthy condition.</li>
+                <li>RBike platform takes a commission as per the agreed service level agreement.</li>
+                <li>Final approval is subject to manual verification by the RBike Admin team.</li>
+            </ul>
+        </div>
+
+        <div class="signature-area section-block">
+            <div class="sig-box">
+                <div class="sig-line"></div>
+                <p>Owner's Digital Signature</p>
+            </div>
+            <div class="sig-box">
+                <div class="sig-line"></div>
+                <p>RBike Representative</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button id="download-btn" class="btn" onclick="downloadPDF()">Download E-Receipt</button>
+        <a href="dashboard.html" class="btn" style="background: var(--text-dark);">Go to Dashboard</a>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const API_BASE_URL = window.location.origin;
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const bikeId = urlParams.get('id');
+            const user = JSON.parse(localStorage.getItem('user'));
+
+            if (!bikeId || !user) {
+                window.location.href = 'auth.html';
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/bikes/${bikeId}`, {
+                    headers: { 'Authorization': `Bearer ${user.token}` }
+                });
+                const bike = await res.json();
+                if (!res.ok) throw new Error(bike.message);
+
+                document.getElementById('bike-id').innerText = '#' + bike._id.slice(-8).toUpperCase();
+                document.getElementById('submit-date').innerText = new Date(bike.createdAt).toLocaleDateString('en-IN', {
+                    day: '2-digit', month: 'long', year: 'numeric'
+                });
+                
+                document.getElementById('owner-name').innerText = bike.owner.fullname;
+                document.getElementById('owner-contact').innerText = `${bike.owner.phone} | ${bike.owner.email}`;
+                document.getElementById('owner-address').innerText = bike.owner.address || 'N/A';
+
+                document.getElementById('bike-title').innerText = bike.title;
+                document.getElementById('bike-number').innerText = bike.bikeNumber;
+                document.getElementById('bike-model').innerText = bike.model;
+                document.getElementById('bike-category').innerText = bike.category;
+                document.getElementById('bike-location').innerText = bike.location || 'N/A';
+
+                document.getElementById('price-h').innerText = bike.pricing.hourly;
+                document.getElementById('price-d').innerText = bike.pricing.daily;
+                document.getElementById('price-w').innerText = bike.pricing.weekly;
+                document.getElementById('price-m').innerText = bike.pricing.monthly;
+
+            } catch (err) {
+                console.error(err);
+                alert('Error loading listing details');
+            }
+        });
+
+        async function downloadPDF() {
+            const element = document.getElementById('receipt-content');
+            const btn = document.getElementById('download-btn');
+            btn.innerText = 'Generating PDF...';
+            btn.disabled = true;
+
+            const opt = {
+                margin: [0.4, 0.4],
+                filename: 'RBike_Listing_Agreement.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { 
+                    scale: 2, 
+                    useCORS: true, 
+                    letterRendering: true,
+                    windowWidth: 800 // Matches container width for perfect fit
+                },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
+                pagebreak: { mode: 'css', avoid: '.section-block' }
+            };
+
+            try {
+                // Formatting fixes for PDF capture
+                const originalShadow = element.style.boxShadow;
+                element.style.boxShadow = 'none';
+
+                await html2pdf().set(opt).from(element).save();
+
+                element.style.boxShadow = originalShadow;
+            } catch (err) {
+                console.error('PDF Error:', err);
+                alert('Agreement generation failed.');
+            } finally {
+                btn.innerText = 'Download E-Receipt';
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>

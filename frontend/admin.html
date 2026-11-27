@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RBike Admin Panel</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+    <style>
+        :root {
+            --admin-sidebar-width: 260px;
+            --admin-bg: #0f172a;
+            --admin-card-bg: rgba(30, 41, 59, 0.7);
+            --admin-primary: #ff5722;
+        }
+
+        body {
+            background-color: var(--admin-bg);
+            margin: 0;
+            display: flex;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: var(--admin-sidebar-width);
+            height: 100vh;
+            background: #1e293b;
+            position: fixed;
+            left: 0;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid rgba(255,255,255,0.1);
+            z-index: 100;
+        }
+
+        .sidebar-brand {
+            padding: 2rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .sidebar-brand span { color: var(--admin-primary); }
+
+        .sidebar-menu {
+            flex: 1;
+            padding: 1rem;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-size: 1rem;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background: rgba(255, 87, 34, 0.1);
+            color: white;
+        }
+
+        .menu-item.active {
+            background: var(--admin-primary);
+            color: white;
+        }
+
+        .sidebar-footer {
+            padding: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--admin-sidebar-width);
+            flex: 1;
+            padding: 2rem;
+            min-height: 100vh;
+            color: white;
+        }
+
+        .top-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--admin-card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stat-label { color: #94a3b8; font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .stat-value { font-size: 2rem; font-weight: 700; font-family: 'Outfit', sans-serif; }
+
+        .admin-section { display: none; animation: fadeIn 0.4s ease; }
+        .admin-section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tables & Elements */
+        .content-card {
+            background: var(--admin-card-bg);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .admin-table th {
+            text-align: left;
+            padding: 1.2rem;
+            background: rgba(255,255,255,0.05);
+            color: #94a3b8;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .admin-table td {
+            padding: 1.2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .status-pill {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-pending { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+        .status-approved { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .status-rejected { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+
+        .btn-action {
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border: none;
+            margin-left: 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .btn-approve { background: #10b981; color: white; }
+        .btn-reject { background: #ef4444; color: white; }
+        .btn-delete { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; }
+
+        .add-btn {
+            background: var(--admin-primary);
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .badge {
+            background: #ef4444;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 10px;
+            display: none;
+        }
+
+        /* --- Sidebar Toggle (Checkbox Hack) --- */
+        .sidebar-toggle-check {
+            display: none;
+        }
+
+        .sidebar-toggle-btn {
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 24px;
+            height: 18px;
+            cursor: pointer;
+            z-index: 1010;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(30, 41, 59, 0.9);
+            padding: 12px;
+            border-radius: 8px;
+            box-sizing: content-box;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-toggle-btn span {
+            display: block;
+            height: 3px;
+            width: 100%;
+            background-color: white;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar-toggle-btn {
+                display: flex;
+            }
+
+            /* Hamburger close state */
+            .sidebar-toggle-check:checked ~ .sidebar-toggle-btn span:nth-child(1) {
+                transform: translateY(7.5px) rotate(45deg);
+            }
+            .sidebar-toggle-check:checked ~ .sidebar-toggle-btn span:nth-child(2) {
+                opacity: 0;
+            }
+            .sidebar-toggle-check:checked ~ .sidebar-toggle-btn span:nth-child(3) {
+                transform: translateY(-7.5px) rotate(-45deg);
+            }
+
+            .sidebar {
+                left: -260px;
+                transition: left 0.3s ease;
+            }
+
+            .sidebar-toggle-check:checked ~ .sidebar {
+                left: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1.5rem;
+                padding-top: 5.5rem; /* Space for the floating button */
+            }
+
+            .top-stats {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 580px) {
+            .top-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-value {
+                font-size: 1.6rem;
+            }
+
+            /* Enable horizontal scroll on tables to prevent breaking page width */
+            .content-card {
+                overflow-x: auto;
+            }
+
+            .admin-table {
+                min-width: 600px; /* Force minimum width to scroll nicely */
+            }
+            
+            .admin-table th, .admin-table td {
+                padding: 0.8rem;
+                font-size: 0.85rem;
+            }
+
+            .btn-action {
+                padding: 0.3rem 0.6rem;
+                font-size: 0.75rem;
+                margin-left: 0.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle-check">
+    <label for="sidebar-toggle" class="sidebar-toggle-btn">
+        <span></span>
+        <span></span>
+        <span></span>
+    </label>
+
+    <div class="sidebar">
+        <a href="index.html" class="sidebar-brand">R<span>Bike</span> Admin</a>
+        <div class="sidebar-menu">
+            <button class="menu-item active" onclick="showSection('overview')">Dashboard Overview</button>
+            <button class="menu-item" onclick="showSection('bookings')">Bookings Queue <span id="badge-pending" class="badge">0</span></button>
+            <button class="menu-item" onclick="showSection('pending-bikes')">Bike Submissions <span id="badge-pending-bikes" class="badge">0</span></button>
+            <button class="menu-item" onclick="showSection('rides')">Ride Sharing Center</button>
+            <button class="menu-item" onclick="showSection('join-approvals')">Join Approvals <span id="badge-pending-joins" class="badge">0</span></button>
+            <button class="menu-item" onclick="showSection('bikes')">Inventory (Bikes)</button>
+            <button class="menu-item" onclick="showSection('users')">User Management</button>
+        </div>
+        <div class="sidebar-footer">
+            <button onclick="logout()" class="menu-item" style="color: #ef4444; opacity: 0.7;">Sign Out</button>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-stats">
+            <div class="stat-card">
+                <div class="stat-label">Total Users</div>
+                <div class="stat-value" id="stat-users">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Bikes</div>
+                <div class="stat-value" id="stat-bikes">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Pending Joins</div>
+                <div class="stat-value" id="stat-pending-joins" style="color: #ff5722;">0</div>
+            </div>
+            <div class="stat-card" style="border-color: #10b981;">
+                <div class="stat-label" style="color: #10b981;">Total Revenue</div>
+                <div class="stat-value" id="stat-revenue" style="color: #10b981;">₹0.00</div>
+            </div>
+        </div>
+
+        <section id="overview-section" class="admin-section active">
+            <h2>System Overview</h2>
+            <p style="color: #94a3b8;">Welcome to the control center.</p>
+        </section>
+
+        <section id="bookings-section" class="admin-section">
+            <h2>Bookings Queue</h2>
+            <div class="content-card">
+                <table class="admin-table">
+                    <thead>
+                        <tr><th>User</th><th>Bike</th><th>Duration</th><th>Status</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="bookings-list"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="rides-section" class="admin-section">
+            <h2>Ride Sharing Center</h2>
+            <p style="color: #94a3b8;">Monitor all active ride offers across the platform.</p>
+            <div class="content-card">
+                <table class="admin-table">
+                    <thead>
+                        <tr><th>Driver</th><th>Route</th><th>Date</th><th>Passengers</th><th>Status</th></tr>
+                    </thead>
+                    <tbody id="rides-list"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="join-approvals-section" class="admin-section">
+            <h2>Passenger Join Approvals</h2>
+            <p style="color: #94a3b8;">Final approval for requests accepted by drivers.</p>
+            <div class="content-card">
+                <table class="admin-table">
+                    <thead>
+                        <tr><th>Passenger</th><th>Driver</th><th>Route</th><th>Seats</th><th>Action</th></tr>
+                    </thead>
+                    <tbody id="join-approvals-list"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="bikes-section" class="admin-section">
+            <h2>Bike Inventory</h2>
+            <div class="content-card">
+                <table class="admin-table">
+                    <tbody id="bikes-list"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="users-section" class="admin-section">
+            <h2>User Management</h2>
+            <div class="content-card">
+                <table class="admin-table">
+                    <tbody id="users-list"></tbody>
+                </table>
+            </div>
+        </section>
+        
+        <section id="pending-bikes-section" class="admin-section">
+            <h2>Pending Bikes</h2>
+            <div class="content-card">
+                <table class="admin-table">
+                    <tbody id="pending-bikes-list"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

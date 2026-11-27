@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Booking Details - RBike</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .details-container {
+            max-width: 600px;
+            margin: 120px auto 50px;
+            padding: 3rem;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+        }
+
+        .details-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .details-header h1 {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .file-input-group {
+            margin-bottom: 2rem;
+            background: rgba(0,0,0,0.2);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px dashed rgba(255,255,255,0.1);
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .file-input-group:hover {
+            border-color: var(--primary);
+            background: rgba(255, 94, 0, 0.05);
+        }
+
+        .file-input-group label {
+            display: block;
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .file-input-group input[type="file"] {
+            display: none;
+        }
+
+        .file-preview {
+            max-width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .custom-file-btn {
+            background: rgba(255,255,255,0.1);
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.9rem;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        /* Success Modal */
+        #success-modal {
+            display: none;
+        }
+
+        .success-box {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            color: #4CAF50;
+            margin-bottom: 1rem;
+        }
+
+        .whatsapp-btn {
+            background: #25D366 !important;
+            border-color: #25D366 !important;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .details-container {
+                margin: 90px auto 30px;
+                padding: 1.5rem;
+                border-radius: 16px;
+                width: 95%;
+            }
+            .details-header h1 {
+                font-size: 1.6rem;
+            }
+            .file-input-group {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <a href="index.html" class="logo">R<span>Bike</span></a>
+        <input type="checkbox" id="nav-toggle" class="nav-toggle-check">
+        <label for="nav-toggle" class="nav-toggle-label">
+            <span></span>
+            <span></span>
+            <span></span>
+        </label>
+        <div class="nav-links">
+            <a href="bikes.html">Find a Bike</a>
+        </div>
+        <a id="login-btn" href="dashboard.html" class="btn" style="background: rgba(255, 255, 255, 0.1);">Dashboard</a>
+    </nav>
+
+    <div class="details-container">
+        <div class="details-header">
+            <h1>Complete Your Booking</h1>
+            <p>Please upload required documents to proceed</p>
+        </div>
+
+        <form id="booking-details-form">
+            <div class="input-group">
+                <label>Driving License Number</label>
+                <input type="text" id="licenseNumber" placeholder="ABC123456789" required>
+            </div>
+
+            <div class="input-group">
+                <label>Phone Number (for owner contact)</label>
+                <input type="tel" id="phoneNumber" placeholder="1234567890" required>
+            </div>
+
+            <!-- License Photo -->
+            <div class="file-input-group">
+                <label for="licenseImageInput">
+                    <span>Driving License Photo</span>
+                    <div class="custom-file-btn">Choose Image</div>
+                </label>
+                <input type="file" id="licenseImageInput" accept="image/*" required onchange="previewImage(this, 'license-preview')">
+                <img id="license-preview" class="file-preview" src="#" alt="Preview">
+            </div>
+
+            <!-- Aadhaar Photo -->
+            <div class="file-input-group">
+                <label for="aadhaarImageInput">
+                    <span>Aadhaar Card Photo</span>
+                    <div class="custom-file-btn">Choose Image</div>
+                </label>
+                <input type="file" id="aadhaarImageInput" accept="image/*" required onchange="previewImage(this, 'aadhaar-preview')">
+                <img id="aadhaar-preview" class="file-preview" src="#" alt="Preview">
+            </div>
+
+            <button type="submit" class="btn auth-btn" style="width: 100%;">Create Booking & Verify Docs</button>
+        </form>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="success-modal" class="modal-overlay">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="success-box">
+                <div class="success-icon">✓</div>
+                <h2>Booking Created!</h2>
+                <p id="booking-summary">Your booking for [Bike Name] has been sent for approval.</p>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 1rem;">
+                    Status: <span style="color: var(--primary);">Pending Approval</span>
+                </p>
+                
+                <div id="owner-contact-area">
+                    <p style="margin-top: 2rem;">Now, you can contact the bike owner directly:</p>
+                    <button id="whatsapp-btn" class="btn auth-btn whatsapp-btn">
+                        Contact Owner via WhatsApp
+                    </button>
+                    
+                    <a id="download-receipt-btn" href="#" class="btn" style="margin-top: 1rem; width: 100%; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2);">
+                        📄 Download Rental Agreement
+                    </a>
+                </div>
+
+                <a href="dashboard.html" class="btn-outline btn" style="margin-top: 1rem; width: 100%;">Go to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function previewImage(input, previewId) {
+            const preview = document.getElementById(previewId);
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    preview.style.display = 'block';
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+    <script src="booking-details.js"></script>
+</body>
+</html>
