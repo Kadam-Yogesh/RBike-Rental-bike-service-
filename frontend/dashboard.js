@@ -8,6 +8,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const user = JSON.parse(userData);
+    if (user.role === 'admin') { location.replace('admin.html'); return; }
+    if (user.accountType === 'owner' || ['pending', 'approved'].includes(user.ownerStatus)) { location.replace('partner.html'); return; }
     
     // Set UI Elements
     document.getElementById('user-name-display').innerText = user.fullname.split(' ')[0];

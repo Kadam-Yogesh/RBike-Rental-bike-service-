@@ -1,200 +1,46 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login / Register - RBike</title>
-    
-    <!-- Importing modern fonts from Google -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
-    
-    <!-- Linking our CSS file -->
-    <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose Your Portal - RBike</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Outfit:wght@500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="portal.css">
 </head>
-<body>
-
-    <!-- Navigation -->
-    <nav id="navbar">
-        <a href="index.html" class="logo">R<span>Bike</span></a>
-        <input type="checkbox" id="nav-toggle" class="nav-toggle-check">
-        <label for="nav-toggle" class="nav-toggle-label">
-            <span></span>
-            <span></span>
-            <span></span>
-        </label>
-        <div class="nav-links">
-            <a href="index.html#features">How it Works</a>
-            <a href="bikes.html">Find a Bike</a>
+<body class="portal-page">
+    <nav class="portal-nav"><a href="index.html" class="logo">R<span>Bike</span></a><a href="index.html">← Back to home</a></nav>
+    <main class="portal-main">
+        <header class="portal-heading"><span class="portal-eyebrow">WELCOME TO RBIKE</span><h1>A space for every journey.</h1><p>Choose how you want to use RBike to get started.</p></header>
+        <div class="portal-selector" role="group" aria-label="Choose your portal">
+            <button class="portal-option role-user" type="button" data-portal="user" aria-pressed="false"><span class="role-icon" aria-hidden="true">↗</span><span><strong>User</strong><small>Find &amp; book your next ride</small></span><span class="option-check" aria-hidden="true">✓</span></button>
+            <button class="portal-option role-owner" type="button" data-portal="owner" aria-pressed="false"><span class="role-icon" aria-hidden="true">◎</span><span><strong>Bike Rider / Owner</strong><small>Add bikes &amp; manage rentals</small></span><span class="option-check" aria-hidden="true">✓</span></button>
+            <button class="portal-option role-admin" type="button" data-portal="admin" aria-pressed="false"><span class="role-icon" aria-hidden="true">▦</span><span><strong>Admin</strong><small>Manage &amp; review the platform</small></span><span class="option-check" aria-hidden="true">✓</span></button>
         </div>
-        <a id="login-btn" href="auth.html" class="btn" style="background: rgba(255, 255, 255, 0.1); color: white;">Login / Signup</a>
-    </nav>
-
-    <!-- Authentication Area -->
-    <div class="auth-container">
-        <div class="auth-box">
-             
-             <!-- Tabs to switch between Login and Register -->
-             <div class="auth-tabs">
-                 <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
-                 <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
-             </div>
-             
-             <!-- Login Form -->
-             <form id="login-form" class="auth-form active">
-                 <h2>Welcome Back</h2>
-                 <p>Login to your account to continue</p>
-                 
-
-                 
-                 <div class="input-group">
-                     <label>Email or Phone Number</label>
-                     <input type="text" id="login-identifier" placeholder="john@example.com or 1234567890" required>
-                 </div>
-                 <div class="input-group">
-                     <label>Password</label>
-                     <input type="password" id="login-password" placeholder="••••••••" required>
-                 </div>
-                 <button type="submit" class="btn auth-btn">Login</button>
-             </form>
-             
-             <!-- Register Form -->
-             <form id="register-form" class="auth-form">
-                 <h2>Create an Account</h2>
-                 <p>Join the RBike community</p>
-
-
-
-                 <div class="input-group">
-                     <label>Full Name</label>
-                     <input type="text" id="reg-name" placeholder="John Doe" required>
-                 </div>
-                 <div class="input-group">
-                     <label>Email Address</label>
-                     <input type="email" id="reg-email" placeholder="john@example.com" required>
-                 </div>
-                 <div class="input-group">
-                     <label>Phone Number</label>
-                     <input type="tel" id="reg-phone" placeholder="1234567890" required>
-                 </div>
-                 <div class="input-group">
-                     <label>Address <span style="color: var(--text-muted); font-size: 0.8rem;">(optional)</span></label>
-                     <input type="text" id="reg-address" placeholder="e.g. 123, MG Road, Mumbai, Maharashtra">
-                 </div>
-                 <div class="input-group">
-                     <label>Password</label>
-                     <input type="password" id="reg-password" placeholder="Create a strong password" required>
-                 </div>
-                 
-                 <!-- Terms and Conditions Checkbox -->
-                 <div class="checkbox-group">
-                     <input type="checkbox" id="terms-checkbox">
-                     <label for="terms-checkbox">I agree to the <a href="terms-user.html" target="_blank">Terms & Conditions</a></label>
-                 </div>
-
-                 <button type="submit" class="btn auth-btn">Register</button>
-             </form>
-             
-        </div>
-    </div>
-
-    <!-- JavaScript for Toggle -->
-    <script>
-        const API_BASE_URL = window.location.origin;
-
-        function switchAuthTab(tab) {
-            // Update tabs
-            document.querySelectorAll('.auth-tab').forEach(btn => btn.classList.remove('active'));
-            document.querySelectorAll('.auth-form').forEach(form => form.classList.remove('active'));
-
-            if(tab === 'login') {
-                document.querySelectorAll('.auth-tab')[0].classList.add('active');
-                document.getElementById('login-form').classList.add('active');
-            } else {
-                document.querySelectorAll('.auth-tab')[1].classList.add('active');
-                document.getElementById('register-form').classList.add('active');
-            }
-        }
-
-        // Handle Registration
-        document.getElementById('register-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            const fullname = document.getElementById('reg-name').value;
-            const email = document.getElementById('reg-email').value;
-            const phone = document.getElementById('reg-phone').value;
-            const password = document.getElementById('reg-password').value;
-            const address = document.getElementById('reg-address').value;
-            const termsChecked = document.getElementById('terms-checkbox').checked;
-
-            // --- BEST PRACTICE: Client-side validation ---
-            if (!termsChecked) {
-                alert('You must accept the Terms & Conditions to register.');
-                return;
-            }
-
-            try {
-                const response = await fetch(`${API_BASE_URL}/api/auth/register`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ 
-                        fullname, 
-                        email, 
-                        phone,
-                        address,
-                        password,
-                        termsAccepted: true
-                    })
-                });
-
-                const data = await response.json();
-
-                if (response.ok) {
-                    alert('Registration successful! Please login.');
-                    switchAuthTab('login');
-                } else {
-                    alert(data.message || 'Registration failed');
-                }
-            } catch (error) {
-                console.error('Error:', error);
-                alert('Something went wrong. Please try again.');
-            }
-        });
-
-        // Handle Login
-        document.getElementById('login-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            const identifier = document.getElementById('login-identifier').value;
-            const password = document.getElementById('login-password').value;
-
-            // Simple logic: if identifier contains '@', treat as email
-            const payload = identifier.includes('@') ? { email: identifier, password } : { phone: identifier, password };
-
-            try {
-                const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(payload)
-                });
-
-                const data = await response.json();
-
-                if (response.ok) {
-                    localStorage.setItem('user', JSON.stringify(data));
-                    alert('Login successful!');
-                    window.location.href = 'dashboard.html';
-                } else {
-                    alert(data.message || 'Login failed');
-                }
-            } catch (error) {
-                console.error('Error:', error);
-                alert('Something went wrong. Please try again.');
-            }
-        });
-    </script>
+        <section id="auth-workspace" class="portal-workspace" hidden aria-label="Account access">
+            <aside class="portal-story"><span id="portal-label" class="portal-eyebrow"></span><h2 id="portal-headline"></h2><p id="portal-description"></p><div class="journey-lines" aria-hidden="true"><span></span><span></span><span></span><b>R</b></div><ul id="portal-benefits"></ul><a href="auth.html" class="change-portal">← Choose a different portal</a></aside>
+            <div class="portal-form-panel">
+                <div class="auth-tabs" id="auth-tabs"><button type="button" class="auth-tab" data-mode="login">Login</button><button type="button" class="auth-tab" data-mode="register">Register</button></div>
+                <p id="auth-message" role="status" aria-live="polite" hidden></p>
+                <form id="login-form" class="auth-form">
+                    <h2 id="login-heading">Welcome back</h2><p id="login-description">Sign in to continue your journey.</p>
+                    <div class="input-group"><label for="login-identifier">Email or phone number</label><input id="login-identifier" autocomplete="username" required placeholder="you@example.com"></div>
+                    <div class="input-group"><label for="login-password">Password</label><input type="password" id="login-password" autocomplete="current-password" required placeholder="Enter your password"></div>
+                    <button type="submit" class="btn auth-btn">Login</button>
+                    <p id="admin-help" class="portal-note" hidden>Use your assigned administrator account. Contact the platform administrator if you need access.</p>
+                </form>
+                <form id="register-form" class="auth-form">
+                    <h2 id="register-heading">Create an account</h2><p id="registration-description"></p>
+                    <div class="input-group"><label for="reg-name">Full name</label><input id="reg-name" autocomplete="name" minlength="2" maxlength="100" required placeholder="Your full name"></div>
+                    <div class="input-group"><label for="reg-email">Email address</label><input type="email" id="reg-email" autocomplete="email" required placeholder="you@example.com"></div>
+                    <div class="input-group"><label for="reg-phone">Phone number</label><input type="tel" id="reg-phone" autocomplete="tel" pattern="[+]?[0-9]{10,15}" required placeholder="Your mobile number"></div>
+                    <div class="input-group"><label for="reg-address">Address <small>(optional)</small></label><input id="reg-address" autocomplete="street-address" placeholder="Street, city and state"></div>
+                    <div class="input-group"><label for="reg-password">Password</label><input type="password" id="reg-password" autocomplete="new-password" minlength="6" maxlength="128" required placeholder="At least 6 characters"></div>
+                    <div class="checkbox-group"><input type="checkbox" id="terms-checkbox" required><label for="terms-checkbox">I agree to the <a id="registration-terms" href="terms-user.html" target="_blank" rel="noopener">Terms &amp; Conditions</a></label></div>
+                    <button type="submit" class="btn auth-btn">Create account</button>
+                </form>
+            </div>
+        </section>
+        <p id="portal-intro" class="portal-footnote">Three dedicated spaces. One connected community.<br>Choose a portal above to register or sign in.</p>
+    </main>
+    <script src="auth.js"></script>
 </body>
 </html>

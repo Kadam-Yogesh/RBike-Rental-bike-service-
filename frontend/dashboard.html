@@ -232,14 +232,13 @@
                 <p>Manage your rides and quick-book available bikes.</p>
             </div>
             <div style="display:flex; gap:1rem; align-items:center;">
-                <a href="ride-sharing.html" class="btn" style="background:#ff4757; padding: 0.5rem 1.2rem; font-size: 0.9rem;">+ Offer Ride</a>
-                <a href="add-bike.html" class="btn" style="background:#10b981; padding: 0.5rem 1.2rem; font-size: 0.9rem;">+ Add My Bike</a>
+                <a href="bikes.html" class="btn" style="padding: 0.7rem 1.2rem; font-size: 0.9rem;">Find a bike →</a>
                 <button class="logout-btn" onclick="logout()">Logout</button>
             </div>
         </div>
 
 
-        <p><a href="account.html" class="btn">Edit Profile, Payments &amp; Cancellations</a> <a href="partner.html" class="btn">Partner Workspace</a></p><!-- Profile Summary Card -->
+        <p style="margin-bottom:24px"><a href="account.html" class="btn">My Profile &amp; Payments</a> <a href="ride-sharing.html" class="btn btn-outline">Find a shared ride</a></p><!-- Profile Summary Card -->
         <div style="background: rgba(255,94,0,0.05); border: 1px solid rgba(255,94,0,0.2); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; display: flex; align-items: center; gap: 1.5rem;">
             <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; flex-shrink: 0;" id="profile-avatar">R</div>
             <div>
@@ -255,8 +254,8 @@
             <div class="empty-state">Loading your bookings...</div>
         </div>
 
-        <h2 class="section-title">My Ride Sharing Offers</h2>
-        <div class="bookings-list" id="my-ride-offers-container">
+        <h2 class="section-title" hidden>My Ride Sharing Offers</h2>
+        <div class="bookings-list" id="my-ride-offers-container" hidden>
             <!-- Ride offers injected here -->
             <div class="empty-state">Loading your ride offers...</div>
         </div>

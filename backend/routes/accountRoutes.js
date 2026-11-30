@@ -2,7 +2,7 @@ const express = require('express');
 const User = require('../models/User');
 const Bike = require('../models/Bike');
 const Booking = require('../models/Booking');
-const { protect } = require('../middleware/authMiddleware');
+const { protect, approvedOwner } = require('../middleware/authMiddleware');
 const router = express.Router();
 router.use(protect);
 router.patch('/profile', async (req, res) => {
@@ -22,7 +22,7 @@ router.get('/owner', async (req, res) => {
     const bookings = await Booking.find({ bike: { $in: bikes.map(b => b._id) } }).select('-licenseImage -aadhaarImage -licenseNumber').populate('bike', 'title').populate('user', 'fullname').sort({ bookingDate: -1 });
     res.json({ bikes, bookings });
 });
-router.patch('/bikes/:id/availability', async (req, res) => {
+router.patch('/bikes/:id/availability', approvedOwner, async (req, res) => {
     if (typeof req.body.isAvailable !== 'boolean') return res.status(400).json({ message: 'Choose an availability status.' });
     const bike = await Bike.findOneAndUpdate({ _id: req.params.id, owner: req.user._id }, { $set: { isAvailable: req.body.isAvailable } }, { returnDocument: 'after' });
     if (!bike) return res.status(404).json({ message: 'Your bike listing was not found.' });

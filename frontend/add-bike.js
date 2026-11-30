@@ -7,6 +7,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const user = JSON.parse(userData);
+    if (user.role !== 'admin' && user.ownerStatus !== 'approved') {
+        location.replace('partner.html');
+        return;
+    }
     const form = document.getElementById('add-bike-form');
 
     const API_BASE_URL = window.location.origin;

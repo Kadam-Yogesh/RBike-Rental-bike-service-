@@ -13,6 +13,7 @@
 
     <!-- Linking our CSS file -->
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="portal.css">
 </head>
 
 <body>
@@ -31,20 +32,37 @@
             <a href="ride-sharing.html">Ride Sharing</a>
             <a href="subscriptions.html">Memberships</a>
             <a href="#features">How it Works</a>
-            <a href="partner.html">Become a Partner</a>
+            <a href="auth.html?role=owner&amp;mode=register">Become a Partner</a>
         </div>
         <a id="login-btn" href="auth.html" class="btn">Login / Signup</a>
     </nav>
 
     <!-- Hero Section -->
-    <header class="hero">
-        <h1>Affordable Mobility,<br>On Your Terms.</h1>
-        <p>A digital bike rental platform offering flexible hourly, daily, weekly, and monthly plans. Access nearby
-            bikes instantly or monetize your own idle vehicle.</p>
-        <div class="hero-buttons">
-            <a href="bikes.html" class="btn">Find a Bike</a>
-            <a href="#" class="btn btn-outline">List Your Bike</a>
+    <header class="welcome-hero">
+        <span class="portal-eyebrow">YOUR CITY. YOUR JOURNEY.</span>
+        <h1>One platform.<br><span>Choose your way to ride.</span></h1>
+        <p>Book your next journey, put your bike to work, or keep everything moving. Start with the space that fits you.</p>
+        <div class="role-cards" aria-label="Choose your account type">
+            <a class="role-card role-user" href="auth.html?role=user&amp;mode=register">
+                <span class="role-icon" aria-hidden="true">↗</span><span class="role-tag">FOR EVERYDAY EXPLORERS</span>
+                <h2>User</h2><p>A ride for wherever life takes you.</p>
+                <ul><li>Find and book nearby bikes</li><li>Join shared rides</li><li>Track bookings and payments</li></ul>
+                <span class="role-cta">Register as a user <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="role-card role-owner" href="auth.html?role=owner&amp;mode=register">
+                <span class="role-icon" aria-hidden="true">◎</span><span class="role-tag">FOR RIDERS &amp; BIKE OWNERS</span>
+                <h2>Bike Rider / Owner</h2><p>Your bike. A world of opportunity.</p>
+                <ul><li>Add bikes for rental</li><li>Manage listings and availability</li><li>See rental requests in one place</li></ul>
+                <span class="role-cta">Register as an owner <span aria-hidden="true">→</span></span>
+            </a>
+            <a class="role-card role-admin" href="auth.html?role=admin&amp;mode=login">
+                <span class="role-icon" aria-hidden="true">▦</span><span class="role-tag">FOR PLATFORM ADMINISTRATORS</span>
+                <h2>Admin</h2><p>Keep the whole community moving.</p>
+                <ul><li>Review owners and bike listings</li><li>Manage users and bookings</li><li>Monitor platform activity</li></ul>
+                <span class="role-cta">Sign in as admin <span aria-hidden="true">→</span></span>
+            </a>
         </div>
+        <p class="welcome-login">Already part of RBike? <a href="auth.html">Choose your portal &amp; sign in →</a></p>
     </header>
 
     <!-- What Makes Us Different / Features -->
@@ -89,7 +107,7 @@
                 <p><strong>For Bike Owners & Rental Shops:</strong> Turn your idle assets into passive income. Our
                     platform connects you instantly with verified renters in your area, handling all payments and
                     scheduling.</p>
-                <a href="#" class="btn">Learn More About Partnering</a>
+                <a href="auth.html?role=owner&amp;mode=register" class="btn">Learn More About Partnering</a>
             </div>
         </div>
     </section>

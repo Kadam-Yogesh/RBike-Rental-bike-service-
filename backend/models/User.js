@@ -30,6 +30,11 @@ const userSchema = new mongoose.Schema({
         required: [true, 'Password is required'],
         minlength: 6
     },
+    accountType: {
+        type: String,
+        enum: ['user', 'owner'],
+        default: 'user'
+    },
     role: {
         type: String,
         enum: ['user', 'admin'],

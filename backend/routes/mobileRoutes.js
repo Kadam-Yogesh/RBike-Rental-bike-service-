@@ -9,14 +9,14 @@ const { documentPath, imageMime } = require('../services/documentValidation');
 const router = express.Router();
 router.use(protect);
 router.get('/me', (req, res) => {
-    const { _id, fullname, email, phone, address, role, ownerStatus } = req.user;
-    res.json({ _id, fullname, email, phone, address, role, ownerStatus: ownerStatus || 'none' });
+    const { _id, fullname, email, phone, address, role, ownerStatus, accountType } = req.user;
+    res.json({ _id, fullname, email, phone, address, role, accountType: accountType || 'user', ownerStatus: ownerStatus || 'none' });
 });
 router.post('/owner/application', async (req, res) => {
     const { businessName, city, experience = '' } = req.body;
     if (typeof businessName !== 'string' || businessName.trim().length < 2 || businessName.length > 100 || typeof city !== 'string' || city.trim().length < 2 || city.length > 100 || typeof experience !== 'string' || experience.length > 1000) return res.status(400).json({ message: 'Enter a business name, city and a short experience description.' });
     if (['pending', 'approved'].includes(req.user.ownerStatus)) return res.status(409).json({ message: 'You already have an active owner application or approved owner access.' });
-    const user = await User.findOneAndUpdate({ _id: req.user._id, ownerStatus: { $nin: ['pending', 'approved'] } }, { $set: { ownerStatus: 'pending', ownerApplication: { businessName: businessName.trim(), city: city.trim(), experience: experience.trim(), appliedAt: new Date() } } }, { new: true, runValidators: true });
+    const user = await User.findOneAndUpdate({ _id: req.user._id, ownerStatus: { $nin: ['pending', 'approved'] } }, { $set: { accountType: 'owner', ownerStatus: 'pending', ownerApplication: { businessName: businessName.trim(), city: city.trim(), experience: experience.trim(), appliedAt: new Date() } } }, { new: true, runValidators: true });
     if (!user) return res.status(409).json({ message: 'Application already submitted.' });
     res.status(201).json({ message: 'Owner application submitted for administrator review.', ownerStatus: 'pending' });
 });

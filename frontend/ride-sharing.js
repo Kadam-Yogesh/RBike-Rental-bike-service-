@@ -12,6 +12,9 @@ document.addEventListener('DOMContentLoaded', () => {
 async function initApp() {
     const userData = localStorage.getItem('user');
     const user = userData ? JSON.parse(userData) : null;
+    document.querySelectorAll('[data-owner-action]').forEach(button => {
+        button.hidden = !(user && (user.accountType === 'owner' || user.ownerStatus === 'approved' || user.role === 'admin'));
+    });
     
     if (user) {
         document.getElementById('loginBtn').style.display = 'none';

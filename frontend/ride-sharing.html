@@ -404,8 +404,8 @@
         <div class="rs-tabs">
             <button class="tab-btn active" onclick="switchTab('find')"><i class="fas fa-search"></i> Find a Ride</button>
             <button class="tab-btn" onclick="switchTab('passenger')"><i class="fas fa-user"></i> Passenger Dashboard</button>
-            <button class="tab-btn" onclick="switchTab('driver')"><i class="fas fa-motorcycle"></i> Driver Dashboard</button>
-            <button class="tab-btn" onclick="switchTab('offer')" style="background: rgba(255, 87, 34, 0.15); color: var(--rs-primary);"><i class="fas fa-plus"></i> Offer a Ride</button>
+            <button class="tab-btn" data-owner-action hidden onclick="switchTab('driver')"><i class="fas fa-motorcycle"></i> Driver Dashboard</button>
+            <button class="tab-btn" data-owner-action hidden onclick="switchTab('offer')" style="background: rgba(255, 87, 34, 0.15); color: var(--rs-primary);"><i class="fas fa-plus"></i> Offer a Ride</button>
         </div>
 
         <!-- Section: Find Rides -->

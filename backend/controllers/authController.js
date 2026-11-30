@@ -13,7 +13,10 @@ const generateToken = (id) => {
 // @access  Public
 exports.register = async (req, res) => {
     try {
-        const { fullname, phone, password, termsAccepted, address } = req.body;
+        const { fullname, phone, password, termsAccepted, address, accountType = 'user' } = req.body;
+        if (!['user', 'owner'].includes(accountType)) {
+            return res.status(400).json({ message: 'Choose to register as a user or bike owner.' });
+        }
         const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
         if (typeof fullname !== 'string' || fullname.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof phone !== 'string' || !/^\+?[0-9]{10,15}$/.test(phone.trim()) || typeof password !== 'string' || password.length < 6 || password.length > 128 || (address !== undefined && typeof address !== 'string')) {
             return res.status(400).json({ message: 'Enter a valid name, email, phone number and password (6–128 characters).' });
@@ -40,6 +43,7 @@ exports.register = async (req, res) => {
             phone: phone.trim(),
             address: address || '',
             password,
+            accountType,
             termsAccepted: true,
             acceptedAt: new Date()
         });
@@ -50,6 +54,7 @@ exports.register = async (req, res) => {
                 fullname: user.fullname,
                 email: user.email,
                 role: user.role,
+                accountType: user.accountType || 'user',
                 ownerStatus: user.ownerStatus || 'none',
                 token: generateToken(user._id)
             });
@@ -68,7 +73,12 @@ exports.register = async (req, res) => {
 // @access  Public
 exports.login = async (req, res) => {
     try {
-        const { email, phone, password } = req.body;
+        const { password, portal } = req.body;
+        const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+        const phone = typeof req.body.phone === 'string' ? req.body.phone.trim() : '';
+        if ((portal !== undefined && !['user', 'owner', 'admin'].includes(portal)) || typeof password !== 'string') {
+            return res.status(400).json({ message: 'Choose a valid portal and enter your password.' });
+        }
 
         // Find user by email or phone
         let query = {};
@@ -79,6 +89,11 @@ exports.login = async (req, res) => {
         const user = await User.findOne(query);
 
         if (user && (await user.comparePassword(password))) {
+            const accountPortal = user.role === 'admin' ? 'admin'
+                : user.accountType === 'owner' || user.ownerStatus === 'approved' || user.ownerStatus === 'pending' ? 'owner' : 'user';
+            if (portal !== undefined && portal !== accountPortal) {
+                return res.status(403).json({ message: `This account belongs to the ${accountPortal === 'owner' ? 'bike rider / owner' : accountPortal} portal. Please choose that option to sign in.`, portal: accountPortal });
+            }
             res.json({
                 _id: user._id,
                 fullname: user.fullname,
@@ -86,6 +101,7 @@ exports.login = async (req, res) => {
                 phone: user.phone,
                 address: user.address || '',
                 role: user.role,
+                accountType: user.accountType || 'user',
                 ownerStatus: user.ownerStatus || 'none',
                 token: generateToken(user._id)
             });

@@ -22,7 +22,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const userData = JSON.parse(user);
         loginBtn.innerText = "Dashboard";
         // Route to the correct dashboard based on role
-        loginBtn.href = userData.role === 'admin' ? "admin.html" : "dashboard.html";
+        loginBtn.href = userData.role === 'admin' ? "admin.html"
+            : userData.accountType === 'owner' || ['pending', 'approved'].includes(userData.ownerStatus) ? "partner.html" : "dashboard.html";
         loginBtn.style.background = "rgba(255, 87, 34, 0.2)";
         loginBtn.style.color = "#ff5722";
     }

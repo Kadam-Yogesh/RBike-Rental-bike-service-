@@ -12,6 +12,7 @@ export default function AdminDashboard() {
   if (!allowed) return <Page title="Administrator access"><Notice warning>Sign in with an administrator account. This role cannot be selected during registration.</Notice><Button title="Sign in" onPress={() => router.push('/auth')} /></Page>;
   const stats = query.data;
   return <Page back={false}><DashboardHeader role="Admin" subtitle="Platform Overview" />
+    <Card style={{ backgroundColor: '#292042', borderColor: '#443264', padding: 24 }}><Txt size={11} weight="bold" color="#C4B5FD">PLATFORM CONTROL CENTER</Txt><Txt size={28} weight="display" color="#FFFFFF">Keep the community moving.</Txt><Txt color="#D1C8E7">Review owners and bikes, manage bookings and look after your users.</Txt></Card>
     <DataState query={query}><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
       <DashboardMetric title="Users" value={stats?.users || 0} icon="users" onPress={() => router.push('/feature/admin-users')} />
       <DashboardMetric title="Approved bikes" value={stats?.bikes || 0} icon="key" onPress={() => router.push('/admin/queue?kind=bikes')} />
@@ -27,6 +28,6 @@ export default function AdminDashboard() {
       <MenuItem icon="award" title="Subscriptions" subtitle="Not enabled yet" onPress={() => router.push('/feature/admin-subscriptions')} />
     </Card>
     <Section title="Payment Overview" /><DataState query={query}><Card><Txt size={15}>Captured payments · all time</Txt><Txt size={34} weight="display">{money(stats?.revenue || 0)}</Txt><Txt size={14}>Verified captured payments only; unpaid bookings are excluded.</Txt><Txt size={15}>{stats?.bookings || 0} total bookings</Txt></Card></DataState>
-    <Card style={{ gap: 0 }}><MenuItem icon="bar-chart-2" title="Reports & Analytics" onPress={() => router.push('/feature/admin-reports')} /><MenuItem icon="settings" title="Platform Settings" onPress={() => router.push('/feature/admin-settings')} /><MenuItem icon="home" title="Customer Home" onPress={() => router.replace('/')} /></Card>
+    <Card style={{ gap: 0 }}><MenuItem icon="bar-chart-2" title="Reports & Analytics" onPress={() => router.push('/feature/admin-reports')} /><MenuItem icon="settings" title="Platform Settings" onPress={() => router.push('/feature/admin-settings')} /><MenuItem icon="user" title="My account" onPress={() => router.push('/profile')} /></Card>
   </Page>;
 }

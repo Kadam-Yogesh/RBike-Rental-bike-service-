@@ -291,9 +291,24 @@
                 margin-left: 0.2rem;
             }
         }
+        :root { --admin-primary: #9270ed; --admin-bg: #10111b; }
+        .sidebar { background: #191a2a; }
+        .stat-card, .content-card { border-radius: 16px; }
+        .admin-welcome { margin: 8px 0 30px; }
+        .admin-welcome > span { font-size: 10px; letter-spacing: .16em; color: #bca6fb; font-weight: 700; }
+        .admin-welcome h1 { font-size: 32px; letter-spacing: -.03em; margin: 10px 0; }
+        .admin-welcome p { color: #9498b0; line-height: 1.7; }
+        .admin-shortcuts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; }
+        .admin-shortcuts button { padding: 24px; text-align: left; color: #fff; border: 1px solid #3c345a; border-radius: 16px; background: linear-gradient(130deg, #9270ed18, #1b1d2d); cursor: pointer; }
+        .admin-shortcuts strong, .admin-shortcuts span { display: block; }
+        .admin-shortcuts span { font-size: 12px; color: #a6abc0; margin-top: 14px; line-height: 1.7; }
+        .owner-review-card { padding: 22px 0; border-bottom: 1px solid #ffffff15; }
+        .owner-review-card p { color: #a6abc0; margin: 10px 0; font-size: 14px; overflow-wrap: anywhere; }
+        .owner-review-card button { margin: 12px 12px 0 0; }
+        @media (max-width: 900px) { .admin-shortcuts { grid-template-columns: 1fr; } }
     </style>
 </head>
-<body><p style="padding:16px"><a href="partner.html">Review Owner Applications</a></p>
+<body>
 
     <input type="checkbox" id="sidebar-toggle" class="sidebar-toggle-check">
     <label for="sidebar-toggle" class="sidebar-toggle-btn">
@@ -306,6 +321,7 @@
         <a href="index.html" class="sidebar-brand">R<span>Bike</span> Admin</a>
         <div class="sidebar-menu">
             <button class="menu-item active" onclick="showSection('overview')">Dashboard Overview</button>
+            <button class="menu-item" onclick="showSection('owners')">Owner Applications</button>
             <button class="menu-item" onclick="showSection('bookings')">Bookings Queue <span id="badge-pending" class="badge">0</span></button>
             <button class="menu-item" onclick="showSection('pending-bikes')">Bike Submissions <span id="badge-pending-bikes" class="badge">0</span></button>
             <button class="menu-item" onclick="showSection('rides')">Ride Sharing Center</button>
@@ -320,6 +336,7 @@
     </div>
 
     <div class="main-content">
+        <header class="admin-welcome"><span>PLATFORM CONTROL CENTER</span><h1>Admin workspace</h1><p>Review applications, manage your community and keep every journey on track.</p></header>
         <div class="top-stats">
             <div class="stat-card">
                 <div class="stat-label">Total Users</div>
@@ -342,7 +359,9 @@
         <section id="overview-section" class="admin-section active">
             <h2>System Overview</h2>
             <p style="color: #94a3b8;">Welcome to the control center.</p>
+            <div class="admin-shortcuts"><button onclick="showSection('owners')"><strong>Owner applications →</strong><span>Review new partners joining the platform</span></button><button onclick="showSection('pending-bikes')"><strong>Bike submissions →</strong><span>Check listings before they go live</span></button><button onclick="showSection('bookings')"><strong>Booking queue →</strong><span>Manage rental approvals</span></button></div>
         </section>
+        <section id="owners-section" class="admin-section"><h2>Owner Applications</h2><p style="color:#94a3b8">Review a partner before granting access to add bikes.</p><p id="owner-review-message" role="status"></p><div id="owner-applications" class="content-card">Loading applications…</div></section>
 
         <section id="bookings-section" class="admin-section">
             <h2>Bookings Queue</h2>
@@ -411,5 +430,6 @@
     </div>
 
     <script src="admin.js"></script>
+    <script src="owner-review.js"></script>
 </body>
 </html>

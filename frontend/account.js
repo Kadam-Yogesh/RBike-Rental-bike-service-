@@ -1,6 +1,6 @@
 'use strict';
 const session = JSON.parse(localStorage.getItem('user') || 'null');
-if (!session?.token) location.replace('auth.html');
+if (!session?.token) location.replace(document.getElementById('application') ? 'auth.html?role=owner&mode=login' : 'auth.html?role=user&mode=login');
 const message = document.getElementById('message');
 async function request(path, method = 'GET', body) {
     const response = await fetch(path, { method, headers: { Authorization: `Bearer ${session.token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
@@ -35,6 +35,9 @@ async function bookings() {
 async function owner() {
     const root = document.getElementById('bikes'); if (!root) return;
     const overview = await request('/api/account/owner'); root.replaceChildren();
+    for (const [id, count] of [['owner-bike-count', overview.bikes.length], ['owner-available-count', overview.bikes.filter(b => b.isAvailable && b.status === 'approved').length], ['owner-booking-count', overview.bookings.length]]) {
+        if (document.getElementById(id)) document.getElementById(id).textContent = count;
+    }
     if (!overview.bikes.length) text(root, 'p', 'No bikes submitted yet.');
     for (const bike of overview.bikes) {
         const row = item(root); text(row, 'h3', bike.title); text(row, 'p', `${bike.status} · ${bike.location} · ₹${bike.pricing.daily}/day`);
@@ -48,6 +51,7 @@ async function owner() {
 async function start() {
     if (!session?.token) return;
     const me = await request('/api/mobile/me');
+    localStorage.setItem('user', JSON.stringify({ ...session, ...me }));
     const profile = document.getElementById('profile');
     if (profile) {
         for (const key of ['fullname', 'email', 'phone', 'address']) profile.elements[key].value = me[key] || '';
@@ -59,18 +63,19 @@ async function start() {
     }
     const application = document.getElementById('application');
     if (application) {
-        document.getElementById('owner-status').textContent = `Application status: ${me.ownerStatus}`;
+        if (me.role === 'admin') { location.replace('admin.html'); return; }
+        if (me.accountType !== 'owner' && !['pending', 'approved', 'rejected'].includes(me.ownerStatus)) { location.replace('auth.html?role=owner&mode=register'); return; }
+        const approved = me.ownerStatus === 'approved';
+        if (document.getElementById('partner-name')) document.getElementById('partner-name').textContent = me.fullname.split(' ')[0];
+        if (document.getElementById('add-bike-action')) document.getElementById('add-bike-action').hidden = !approved;
+        if (document.getElementById('owner-onboarding')) document.getElementById('owner-onboarding').hidden = approved;
+        document.getElementById('owner-status').textContent = ({ none: 'Start your application', pending: 'Under review', approved: 'Approved owner', rejected: 'Application needs attention' })[me.ownerStatus || 'none'];
+        if (document.getElementById('owner-status-detail')) document.getElementById('owner-status-detail').textContent = me.ownerStatus === 'pending' ? 'Your application is with our admin team. Once approved, you can add your bikes here.' : me.ownerStatus === 'rejected' ? 'Your previous application was not approved. Update your details and submit again.' : 'Tell us about yourself and your city. Once approved, you can start adding bikes.';
         application.hidden = ['pending', 'approved'].includes(me.ownerStatus);
         application.onsubmit = async event => { event.preventDefault(); const button = application.querySelector('button'); button.disabled = true; try { await request('/api/mobile/owner/application', 'POST', Object.fromEntries(new FormData(application))); message.textContent = 'Application submitted for review.'; await start(); } catch (e) { message.textContent = e.message; } finally { button.disabled = false; } };
         await owner();
-        if (me.role === 'admin') {
-            document.getElementById('admin-review').hidden = false;
-            const root = document.getElementById('applications'); root.replaceChildren();
-            for (const user of await request('/api/mobile/admin/owner-applications')) {
-                const row = item(root); text(row, 'h3', user.fullname); text(row, 'p', `${user.ownerApplication?.businessName || ''} · ${user.ownerApplication?.city || ''}`);
-                for (const decision of ['approved', 'rejected']) action(row, decision === 'approved' ? 'Approve owner' : 'Reject owner', async () => { const reason = decision === 'rejected' ? prompt('Reason for rejection:') : ''; if (decision === 'rejected' && !reason?.trim()) return; await request(`/api/mobile/admin/owner-applications/${user._id}`, 'PUT', { decision, reason }); await start(); });
-            }
-        }
+
     }
 }
 start().catch(e => { message.textContent = e.message; });
+document.getElementById('partner-logout')?.addEventListener('click', () => { localStorage.removeItem('user'); location.assign('auth.html'); });

@@ -7,12 +7,14 @@ import { useSession, previewAllowed } from '@/store/session';
 import { useData } from '@/hooks/useData';
 import { api } from '@/services/api';
 import { getPersona, money } from '@/utils/format';
+import { RoleWelcome } from '@/components/RoleWelcome';
 
 export default function Home() {
   const c = useTheme(); const { user, preview, city } = useSession(); const persona = preview || getPersona(user);
-  const bikes = useData('bikes', api.bikes);
+  const bikes = useData('bikes', api.bikes, Boolean(user || preview));
   const available = bikes.data?.filter(b => b.isAvailable && b.status === 'approved') || [];
   const dailyPrices = available.map(b => b.pricing.daily).filter(p => Number.isFinite(p) && p > 0);
+  if (!user && !preview) return <Page back={false}><Txt size={32} weight="display">RBiKe.</Txt><RoleWelcome /></Page>;
   return <Page back={false}>
     <DashboardHeader />
     <Pressable accessibilityRole="button" onPress={() => router.push('/feature/location')}><Row style={{ gap: 7 }}><Icon name="map-pin" size={18} color={c.primary} /><Txt size={15} weight="semibold">{city}</Txt><Icon name="chevron-down" size={16} /></Row></Pressable>

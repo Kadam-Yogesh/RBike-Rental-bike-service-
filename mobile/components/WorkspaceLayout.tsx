@@ -1,9 +1,15 @@
-import { Slot, router, usePathname, type Href } from 'expo-router';
+import { Slot, Redirect, router, usePathname, type Href } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, Txt, useTheme, type IconName } from './ui';
+import { useSession } from '@/store/session';
+import { getPersona } from '@/utils/format';
 export function WorkspaceLayout({ admin = false }: { admin?: boolean }) {
   const c = useTheme(); const path = usePathname(); const insets = useSafeAreaInsets();
+  const { user, preview } = useSession();
+  if (!user && !preview) return <Redirect href={{ pathname: '/auth', params: { role: admin ? 'admin' : 'owner', mode: 'login' } }} />;
+  if (admin && (preview || getPersona(user)) !== 'admin') return <Redirect href="/" />;
+  if (!admin && preview !== 'owner' && user?.accountType !== 'owner' && !['pending', 'approved', 'rejected'].includes(user?.ownerStatus || '') && user?.role !== 'admin') return <Redirect href="/" />;
   const tabs: { title: string; href: Href; icon: IconName }[] = admin ? [
     { title: 'Home', href: '/admin', icon: 'home' },
     { title: 'Verify', href: '/admin/queue?kind=bikes', icon: 'shield' },

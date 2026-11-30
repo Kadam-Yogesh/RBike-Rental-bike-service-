@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     const user = JSON.parse(localStorage.getItem('user'));
-    if (!user || user.role !== 'admin') { window.location.href = 'index.html'; return; }
+    if (!user || user.role !== 'admin') { window.location.href = 'auth.html?role=admin&mode=login'; return; }
 
     loadStats();
     loadRides();
@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function showSection(section) {
+    document.getElementById('sidebar-toggle').checked = false;
     document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
     document.querySelectorAll('.menu-item').forEach(b => b.classList.remove('active'));
     
@@ -23,6 +24,7 @@ function showSection(section) {
     }
     
     if (section === 'overview') loadStats();
+    if (section === 'owners') loadOwnerApplications();
     if (section === 'bookings') loadBookings();
     if (section === 'pending-bikes') loadPendingBikes();
     if (section === 'bikes') loadInventory();

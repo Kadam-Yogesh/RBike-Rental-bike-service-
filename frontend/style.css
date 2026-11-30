@@ -1,4 +1,5 @@
 /* --- Global Variables & Resets --- */
+[hidden] { display: none !important; }
 :root {
     --primary: #FF5E00;
     /* Vibrant energetic orange */
@@ -698,8 +699,17 @@ footer {
 }
 
 .radio-label input {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
 }
+
+.account-type-group { border: 0; padding: 0; margin: 0; min-width: 0; }
+.account-type-group legend { margin-bottom: 0.75rem; color: var(--text-muted); }
+.account-type-group .user-type-selector { margin-bottom: 0.75rem; }
+.account-type-group p { font-size: 0.85rem; }
+.radio-label input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 3px; }
 
 .radio-label span {
     display: block;
