@@ -21,12 +21,16 @@ app.get('/api/health', (req, res) => {
 const webDirectory = process.env.SERVE_MOBILE_WEB === 'true'
     ? path.join(__dirname, '../mobile/dist') : path.join(__dirname, '../frontend');
 app.use(express.static(webDirectory, { index: 'index.html' }));
+app.use('/bike-photos', express.static(path.join(__dirname, '../uploads/bikes'), { dotfiles: 'deny', index: false, setHeaders: res => res.setHeader('X-Content-Type-Options', 'nosniff') }));
+app.use('/api/account', require('./routes/accountRoutes'));
+app.use('/api/bike-photos', require('./routes/photoRoutes'));
 // Identity uploads are not served as public static files.
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/bikes', require('./routes/bikeRoutes'));
 app.use('/api/bookings', require('./routes/bookingRoutes'));
 app.use('/api/rides', require('./routes/rideRoutes'));
 app.use('/api/payments', require('./routes/paymentRoutes'));
+app.use('/api/subscriptions', require('./routes/subscriptionRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 app.use('/api/mobile', require('./routes/mobileRoutes'));
 app.use('/api', (req, res) => res.status(404).json({ message: 'API route not found.' }));

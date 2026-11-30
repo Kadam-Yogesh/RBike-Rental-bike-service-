@@ -75,6 +75,7 @@ async function fetchBookings(token) {
                         <p>Booked on: ${dateStr}</p>
                         <p>Plan: ${b.pricingType || 'Legacy'} (${b.duration || 1} ${b.pricingType ? (b.pricingType === 'hourly' ? 'hours' : b.pricingType.replace('ly', 's')) : 'units'})</p>
                         <p><strong>Total Price: ₹${(b.totalPrice || 0).toFixed(2)}</strong></p>
+                        ${b.discountAmount > 0 ? `<p>Membership savings: ₹${b.discountAmount.toFixed(2)} (${b.discountPercent}%)</p>` : ''}
                         <div style="margin-top: 1rem;">
                             <a href="receipt.html?id=${b._id}" class="btn" style="background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); padding: 0.4rem 0.8rem; font-size: 0.8rem; border-radius: 4px; color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">
                                 📄 Download Agreement

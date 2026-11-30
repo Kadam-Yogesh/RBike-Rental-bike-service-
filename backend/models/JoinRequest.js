@@ -26,6 +26,11 @@ const joinRequestSchema = new mongoose.Schema({
         enum: ['pending', 'driver_approved', 'approved', 'rejected'],
         default: 'pending'
     },
+    subtotal: Number,
+    totalPrice: Number,
+    discountAmount: { type: Number, default: 0 },
+    discountPercent: { type: Number, default: 0 },
+    subscription: { type: mongoose.Schema.Types.ObjectId, ref: 'Subscription' },
     driverApprovedAt: Date,
     adminApprovedAt: Date,
     message: String,

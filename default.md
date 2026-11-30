@@ -9,7 +9,7 @@ seeder.js
 
 No more data wiping: I removed all commands that were deleting your bikes and bookings. Your real data will now persist in the database even after server restarts.
 No dummy revenue: I removed the sample bookings. The "Total Revenue" will now start at ₹0.00 and will only increase when you, as the Admin, approve real bookings.
-Default Admin: The seeder now only checks if an admin exists. If not, it creates a default one (admin@rbike.com / password123) so you can log in and start managing your startup.
+Default Admin: The seeder now only checks if an admin exists. If not, it creates a default one (credentials supplied through ADMIN_EMAIL and ADMIN_PASSWORD) so you can log in and start managing your startup.
 2. Real Revenue Logic
 I updated the 
 

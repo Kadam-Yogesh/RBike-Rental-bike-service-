@@ -1,6 +1,6 @@
 # Razorpay and Google Maps setup
 
-The integration currently covers **rental booking payments** and **Google Maps route previews for shared rides**. Membership subscriptions, bike discovery maps, live tracking and payouts are not part of this setup.
+The integration currently covers **rental booking payments**, **prepaid monthly/yearly memberships** and **Google Maps route previews for shared rides**. Bike discovery maps, live tracking and payouts are not part of this setup.
 
 ## 1. Add Razorpay test credentials
 
@@ -92,7 +92,7 @@ Rebuild after changing native Maps keys or native modules. After changing mobile
 1. Sign in using a test account, submit a rental, then have an administrator approve it.
 2. On that approved booking, select **Pay securely with Razorpay**. Use the test payment methods shown in Razorpay's Test Mode documentation. No real money is charged.
 3. Confirm the booking shows payment captured only after backend verification; verify the Razorpay webhook delivery from a public HTTPS staging host.
-4. For Maps, publish a shared ride with valid origin and destination names, then open its route preview. Without a Routes API key, the text ride remains available but no Google route is shown.
+4. Purchase a rider membership before publishing a ride. For Maps, publish a shared ride with valid origin and destination names, then open its route preview. Without a Routes API key, the text ride remains available but no Google route is shown.
 5. Confirm the backend health endpoint reports `{"status":"ready"}`.
 
-Before going live, replace test keys with live keys, use HTTPS, restrict and rotate keys, configure the production webhook URL, monitor provider billing, and test refund/cancellation operations separately. This integration does not implement refunds, subscriptions, owner payouts, or payment reconciliation exports.
+Before going live, replace test keys with live keys, use HTTPS, restrict and rotate keys, configure the production webhook URL, monitor provider billing, and test refund/cancellation operations separately. This integration does not implement refunds, automatic recurring debits, owner payouts, or payment reconciliation exports.

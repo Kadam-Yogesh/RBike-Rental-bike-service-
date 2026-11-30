@@ -12,6 +12,15 @@ async function start() {
     }
     try {
         await mongoose.connect(process.env.MONGO_URI);
+        // Replace the legacy index which treated every membership as a null booking.
+        const Payment = require('./models/Payment');
+        const indexes = await Payment.collection.indexes().catch(error => {
+            if (error.codeName === 'NamespaceNotFound') return [];
+            throw error;
+        });
+        const legacy = indexes.find(index => index.name === 'booking_1_active_1');
+        if (legacy) await Payment.collection.dropIndex(legacy.name);
+        await Promise.all([Payment.createIndexes(), require('./models/Subscription').createIndexes()]);
         if (process.env.SEED_ADMIN === 'true') await seedData();
         app.listen(PORT, () => console.log(`RBiKe listening on http://localhost:${PORT}`));
     } catch (error) { console.error('Startup failed:', error.message); process.exitCode = 1; }

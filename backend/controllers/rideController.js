@@ -2,6 +2,8 @@ const Ride = require('../models/Ride');
 const JoinRequest = require('../models/JoinRequest');
 const Booking = require('../models/Booking');
 const { computeRideRoute } = require('../services/googleRoutes');
+const Subscription = require('../models/Subscription');
+const { passengerPrice, reserveRide } = require('../services/subscriptions');
 
 // --- Passenger APIs ---
 
@@ -36,9 +38,11 @@ exports.getRides = async (req, res) => {
 exports.requestToJoin = async (req, res) => {
     try {
         const { seatsRequested } = req.body;
+        if (!Number.isSafeInteger(seatsRequested) || seatsRequested < 1) return res.status(400).json({ message: 'Select a valid number of seats.' });
         const ride = await Ride.findById(req.params.id);
 
         if (!ride) return res.status(404).json({ message: 'Ride not found' });
+        if (ride.status !== 'open' || ride.adminStatus !== 'approved') return res.status(409).json({ message: 'This ride is unavailable.' });
         if (ride.driver.toString() === req.user._id.toString()) {
             return res.status(400).json({ message: 'You cannot join your own ride' });
         }
@@ -57,7 +61,8 @@ exports.requestToJoin = async (req, res) => {
             ride: ride._id,
             driver: ride.driver,
             passenger: req.user._id,
-            seatsRequested
+            seatsRequested,
+            ...await passengerPrice(req.user._id, seatsRequested * ride.pricePerSeat)
         });
 
         res.status(201).json({ success: true, request });
@@ -83,8 +88,11 @@ exports.getMyRequests = async (req, res) => {
 // --- Driver APIs ---
 
 exports.offerRide = async (req, res) => {
+    let allowance;
+    let published = false;
     try {
         const { from, to, date, time, seats, pricePerSeat } = req.body;
+        if (typeof from !== 'string' || !from.trim() || typeof to !== 'string' || !to.trim() || !Number.isFinite(Date.parse(date)) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) || !Number.isSafeInteger(seats) || seats !== 1 || !Number.isFinite(pricePerSeat) || pricePerSeat < 0) return res.status(400).json({ message: 'Provide a valid route, date, time, one passenger seat and fare.' });
 
         const activeBooking = await Booking.findOne({
             user: req.user._id,
@@ -99,6 +107,8 @@ exports.offerRide = async (req, res) => {
         }
 
         const route = await computeRideRoute(from, to);
+        allowance = await reserveRide(req.user._id);
+        if (!allowance) return res.status(403).json({ code: 'SUBSCRIPTION_REQUIRED', message: 'An active rider membership with remaining publishing credits is required. Visit Memberships to subscribe.' });
         const ride = await Ride.create({
             driver: req.user._id,
             bike: activeBooking.bike._id,
@@ -114,10 +124,12 @@ exports.offerRide = async (req, res) => {
             pricePerSeat,
             adminStatus: 'approved'
         });
-
+        published = true;
         res.status(201).json({ success: true, ride });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
+    } finally {
+        if (allowance && !published) await Subscription.updateOne({ _id: allowance._id, ridesUsed: { $gt: 0 } }, { $inc: { ridesUsed: -1 } });
     }
 };
 

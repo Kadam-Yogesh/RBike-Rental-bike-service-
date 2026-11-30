@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         try {
-            const response = await fetch(`${API_BASE_URL}/api/bikes/add`, {
+            const photo = document.getElementById("bikePhoto").files[0]; if (photo) { const data = new FormData(); data.append("photo", photo); const uploaded = await fetch("/api/bike-photos", { method: "POST", headers: { Authorization: `Bearer ${user.token}` }, body: data }); const result = await uploaded.json(); if (!uploaded.ok) throw Error(result.message); bikeData.imageUrl = result.imageUrl; } if (!bikeData.imageUrl) throw Error("Upload a bike photo or provide an HTTPS image URL."); const response = await fetch(`${API_BASE_URL}/api/bikes/add`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

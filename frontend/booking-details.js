@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function showSuccessModal(booking) {
-        document.getElementById('booking-summary').innerText = `Your booking for ${booking.bikeTitle} has been created.`;
+        document.getElementById('booking-summary').innerText = `Your booking for ${booking.bikeTitle} has been created. Total: ₹${booking.totalPrice.toFixed(2)}.${booking.discountAmount > 0 ? ` Membership savings: ₹${booking.discountAmount.toFixed(2)} (${booking.discountPercent}%).` : ''}`;
         
         const modal = document.getElementById('success-modal');
         modal.style.display = 'flex';

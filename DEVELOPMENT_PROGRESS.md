@@ -58,3 +58,17 @@ Live account/database and physical-device validation still require configuration
 - Standard backend tests (13), mobile tests (3) and TypeScript pass. No real customer data was seeded or replaced.
 
 - Customer dashboard now visually verified in Edge at 390px width. Lint completes with zero errors (20 existing warnings). Screenshot: mobile/dashboard-preview.png.
+
+## Remaining marketplace flows — 29 November 2026
+- Replaced the Partner placeholder with owner applications, owned inventory, availability controls, rental requests, and administrator owner reviews.
+- Added web account settings, profile persistence, pending unpaid cancellation, and Razorpay checkout/verification using the existing payment backend. Dashboard and admin pages link to the new flows.
+- Added authenticated bike-photo upload with image signature/type validation and a 5 MB limit. Only bike photos are publicly served; identity uploads remain private. Web and mobile listing forms support uploads.
+- Mobile now supports profile editing, pending cancellation, owner availability changes and server-hosted bike photos.
+- Removed the old scratch helper's hardcoded administrator password; bootstrap uses explicit environment credentials.
+- Verified 22 backend tests, 5 mobile tests, MongoDB ownership/cancellation/photo integration, and browser profile save/Partner navigation. Provider payment execution requires configured Razorpay credentials and webhook; no charge was made.
+- Cancellation of approved/paid bookings requires an agreed refund workflow and remains unavailable. Automated vehicle verification, instant taxi dispatch and production hosting configuration remain separate scope.
+
+## Memberships and deployment preparation - 30 November 2026
+- Added monthly/yearly rider publishing allowances and passenger booking discounts, editable plans, verified Razorpay membership checkout and web/mobile membership screens.
+- Verified 25 backend unit tests, isolated membership integration, browser flows, mobile TypeScript and web export. Real gateway credentials are still required for provider payment testing.
+- Included the root dependency lock file for reproducible Docker builds. Render deployment requires a hosted MongoDB connection and external upload storage for durable uploads on the free plan.

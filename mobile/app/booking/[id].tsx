@@ -91,6 +91,7 @@ export default function BookingDetails() {
                 <Txt weight="bold">Rental amount</Txt>
                 <Txt size={25} weight="bold" color={c.deep}>{money(query.data.totalPrice)}</Txt>
               </Row>
+              {Boolean(query.data.discountAmount) && <Row style={{ justifyContent: 'space-between' }}><Txt>Membership savings ({query.data.discountPercent}%)</Txt><Txt weight="bold">{money(query.data.discountAmount!)}</Txt></Row>}
             </Card>
             {query.data.status === 'approved' && query.data.paymentStatus !== 'paid' && !preview
               ? <Button title="Pay securely with Razorpay" icon="lock" busy={paying} onPress={() => void pay()} />
@@ -98,12 +99,13 @@ export default function BookingDetails() {
             {query.data.paymentStatus === 'paid' && <Notice>Payment has been captured for this booking.</Notice>}
             {paymentError ? <Notice warning>{paymentError}</Notice> : null}
             {paymentMessage ? <Notice>{paymentMessage}</Notice> : null}
+            {query.data.status === 'pending' && query.data.paymentStatus !== 'paid' && !preview && <Button title="Cancel pending booking" variant="danger" busy={paying} onPress={async () => { setPaying(true); try { await api.cancelBooking(id); setPaymentMessage('Booking cancelled.'); await cache.invalidateQueries(); } catch (error) { setPaymentError(errorMessage(error)); } finally { setPaying(false); } }} />}
             <Notice>
               {query.data.status === 'approved'
                 ? 'Your rental request has been approved. Payment is confirmed only after Razorpay verification.'
                 : 'The booking must be approved by an administrator before you can pay.'}
             </Notice>
-            <Unavailable title="Handover & return" body="Rental start OTP, cancellation and return inspection are separate services and are not enabled." />
+            <Unavailable title="Handover & return" body="Rental start OTP and return inspection are not enabled. Cancellation is available for pending unpaid bookings; contact the owner about approved or paid rentals." />
             <Button title="View agreement instructions" variant="secondary" onPress={() => router.push('/feature/agreement')} />
             <Button title="Get help with this booking" variant="ghost" onPress={() => router.push('/feature/support')} />
           </>}

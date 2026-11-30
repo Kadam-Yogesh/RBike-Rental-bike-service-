@@ -30,7 +30,7 @@ exports.addBike = async (req, res) => {
         if (['hourly', 'daily', 'weekly', 'monthly'].some(key => typeof pricing[key] !== 'number' || !Number.isFinite(pricing[key]) || pricing[key] <= 0)) {
             return res.status(400).json({ message: 'Each rental price must be a positive number.' });
         }
-        if (typeof imageUrl !== 'string' || !/^https:\/\//i.test(imageUrl)) {
+        if (typeof imageUrl !== 'string' || !(/^https:\/\//i.test(imageUrl) || /^\/bike-photos\/[a-f0-9-]+\.(jpg|png|webp)$/.test(imageUrl))) {
             return res.status(400).json({ message: 'Provide an HTTPS bike image URL.' });
         }
  

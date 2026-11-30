@@ -1,3 +1,4 @@
+import { API_URL } from '@/services/api';
 import { Pressable, View, Image } from 'react-native';
 import { router } from 'expo-router';
 import { Card, Icon, Row, Txt, useTheme, type IconName } from './ui';
@@ -18,5 +19,5 @@ export function ServiceTile({ title, subtitle, icon, onPress }: { title: string;
   const c = useTheme(); return <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ width: '47%', flexGrow: 1, padding: 18, minHeight: 124, backgroundColor: c.soft, borderRadius: 17, alignItems: 'center', justifyContent: 'center', gap: 4, opacity: pressed ? 0.7 : 1 })}><Icon name={icon} size={30} color={c.primary} /><Txt size={17} weight="bold">{title}</Txt><Txt size={14} color={c.muted} style={{ textAlign: 'center' }}>{subtitle}</Txt></Pressable>;
 }
 export function BikeListRow({ bike }: { bike: Bike }) {
-  const c = useTheme(); return <Card onPress={() => router.push(`/bike/${bike._id}`)} style={{ padding: 12, borderRadius: 18 }}><Row><View style={{ width: 105 }}>{bike.imageUrl ? <Image source={{ uri: bike.imageUrl }} accessibilityLabel={bike.title} style={{ height: 85, width: 105, borderRadius: 12 }} resizeMode="contain" /> : <VehicleArt compact />}</View><View style={{ flex: 1, gap: 3 }}><Txt size={16} weight="bold">{bike.title}</Txt><Txt size={14} color={c.muted}>{bike.location}</Txt><Txt size={18} weight="bold" color={c.deep}>{money(bike.pricing.daily)}<Txt size={14} color={c.muted}> / day</Txt></Txt></View><Icon name="chevron-right" size={20} /></Row></Card>;
+  const c = useTheme(); return <Card onPress={() => router.push(`/bike/${bike._id}`)} style={{ padding: 12, borderRadius: 18 }}><Row><View style={{ width: 105 }}>{bike.imageUrl ? <Image source={{ uri: bike.imageUrl.startsWith('/') ? API_URL + bike.imageUrl : bike.imageUrl }} accessibilityLabel={bike.title} style={{ height: 85, width: 105, borderRadius: 12 }} resizeMode="contain" /> : <VehicleArt compact />}</View><View style={{ flex: 1, gap: 3 }}><Txt size={16} weight="bold">{bike.title}</Txt><Txt size={14} color={c.muted}>{bike.location}</Txt><Txt size={18} weight="bold" color={c.deep}>{money(bike.pricing.daily)}<Txt size={14} color={c.muted}> / day</Txt></Txt></View><Icon name="chevron-right" size={20} /></Row></Card>;
 }

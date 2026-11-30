@@ -31,6 +31,10 @@ const bookingSchema = new mongoose.Schema({
         required: true,
         min: 1
     },
+    subtotal: Number,
+    discountAmount: { type: Number, default: 0 },
+    discountPercent: { type: Number, default: 0 },
+    subscription: { type: mongoose.Schema.Types.ObjectId, ref: 'Subscription' },
     totalPrice: {
         type: Number,
         required: true

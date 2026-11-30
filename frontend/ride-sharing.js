@@ -124,6 +124,7 @@ async function fetchPassengerDashboard() {
                     <h4>${req.ride.from} &rarr; ${req.ride.to}</h4>
                     <p style="font-size:0.85rem; color:var(--rs-text-muted);"><i class="fas fa-user"></i> Driver: ${req.ride.driver.fullname}</p>
                     <p style="font-size:0.85rem; color:var(--rs-text-muted);"><i class="fas fa-chair"></i> Seats Requested: ${req.seatsRequested}</p>
+                    ${req.totalPrice !== undefined ? `<p>Total contribution: ₹${req.totalPrice.toFixed(2)}${req.discountAmount > 0 ? ` · Membership savings ₹${req.discountAmount.toFixed(2)} (${req.discountPercent}%)` : ''}</p>` : ''}
                     <div style="border-top: 1px solid var(--rs-border); margin-top:15px; padding-top:10px;">
                         ${req.status === 'approved' ? `
                             <p style="font-size:0.85rem;"><i class="fas fa-phone"></i> ${req.ride.driver.phone}</p>

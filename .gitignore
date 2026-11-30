@@ -9,7 +9,7 @@ dist/
 build/
 .vscode/
 .idea/
-package-lock.json
+!/package-lock.json
 uploads/
 .expo/
 web-build/

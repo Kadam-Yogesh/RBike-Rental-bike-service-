@@ -3,6 +3,7 @@ const Payment = require('../models/Payment');
 const PaymentWebhookEvent = require('../models/PaymentWebhookEvent');
 const { getRazorpayClient, isRazorpayConfigured } = require('../services/razorpayClient');
 const { toPaise, verifyHmac } = require('../services/paymentSecurity');
+const { activateSubscription } = require('../services/subscriptions');
 
 function orderResponse(payment) {
     return {
@@ -16,11 +17,11 @@ function orderResponse(payment) {
 }
 
 async function markCaptured(payment, providerPayment) {
-    payment.paymentId = providerPayment.id;
-    payment.status = 'captured';
-    payment.active = false;
-    await payment.save();
-    await Booking.updateOne(
+    if (payment.subscription) {
+        await activateSubscription(payment, providerPayment);
+    }
+    await Payment.updateOne({ _id: payment._id }, { $set: { paymentId: providerPayment.id, status: 'captured', active: false } });
+    if (payment.booking) await Booking.updateOne(
         { _id: payment.booking, user: payment.user },
         { $set: { paymentStatus: 'paid' } }
     );
@@ -119,7 +120,7 @@ exports.verifyPayment = async (req, res) => {
             return res.status(400).json({ message: 'Payment signature is invalid.' });
         }
         if (payment.status === 'captured') {
-            await Booking.updateOne({ _id: payment.booking, user: payment.user }, { $set: { paymentStatus: 'paid' } });
+            await markCaptured(payment, { id: payment.paymentId });
             return res.json({ status: 'captured' });
         }
 
@@ -135,16 +136,13 @@ exports.verifyPayment = async (req, res) => {
             return res.json({ status: 'captured' });
         }
         if (providerPayment.status === 'failed') {
-            payment.status = 'failed';
-            payment.active = false;
-            payment.failureCode = providerPayment.error_code || undefined;
-            await payment.save();
+            await Payment.updateOne({ _id: payment._id, status: { $ne: 'captured' } }, { $set: { status: 'failed', active: Boolean(payment.subscription), failureCode: providerPayment.error_code } });
             return res.json({ status: 'failed' });
         }
 
-        payment.status = providerPayment.status === 'authorized' ? 'authorized' : 'created';
-        await payment.save();
-        return res.status(202).json({ status: payment.status, message: 'Payment is awaiting capture confirmation.' });
+        const status = providerPayment.status === 'authorized' ? 'authorized' : 'created';
+        await Payment.updateOne({ _id: payment._id, status: { $ne: 'captured' } }, { $set: { status } });
+        return res.status(202).json({ status, message: 'Payment is awaiting capture confirmation.' });
     } catch (error) {
         console.error('Payment verification failed:', error.name);
         return res.status(502).json({ message: 'Unable to verify payment with Razorpay. Please check the booking status shortly.' });
@@ -167,7 +165,8 @@ exports.getBookingPayment = async (req, res) => {
 exports.getMyPayments = async (req, res) => {
     try {
         const payments = await Payment.find({ user: req.user._id })
-            .select('booking amount currency status orderId paymentId createdAt updatedAt')
+            .select('booking amount currency status subscription orderId paymentId createdAt updatedAt')
+            .populate('subscription', 'name audience period status startsAt expiresAt')
             .populate('booking', 'bikeTitle bikeModel totalPrice pricingType duration status bookingDate')
             .sort({ createdAt: -1 })
             .limit(50);
@@ -181,7 +180,8 @@ exports.getMyPayments = async (req, res) => {
 exports.getAdminPayments = async (req, res) => {
     try {
         const payments = await Payment.find({})
-            .select('booking user amount currency status orderId paymentId failureCode createdAt updatedAt')
+            .select('booking subscription user amount currency status orderId paymentId failureCode createdAt updatedAt')
+            .populate('subscription', 'name audience period status startsAt expiresAt')
             .populate('booking', 'bikeTitle bikeModel totalPrice pricingType duration status bookingDate')
             .populate('user', 'fullname email')
             .sort({ createdAt: -1 })
@@ -221,17 +221,9 @@ exports.webhook = async (req, res) => {
         if (eventType === 'payment.captured') {
             await markCaptured(payment, entity);
         } else if (eventType === 'payment.authorized') {
-            if (payment.status !== 'captured') {
-                payment.paymentId = entity.id;
-                payment.status = 'authorized';
-                await payment.save();
-            }
+            await Payment.updateOne({ _id: payment._id, status: { $ne: 'captured' } }, { $set: { paymentId: entity.id, status: 'authorized' } });
         } else if (payment.status !== 'captured') {
-            payment.paymentId = entity.id;
-            payment.status = 'failed';
-            payment.active = false;
-            payment.failureCode = entity.error_code || undefined;
-            await payment.save();
+            await Payment.updateOne({ _id: payment._id, status: { $ne: 'captured' } }, { $set: { paymentId: entity.id, status: 'failed', active: Boolean(payment.subscription), failureCode: entity.error_code } });
         }
 
         try {

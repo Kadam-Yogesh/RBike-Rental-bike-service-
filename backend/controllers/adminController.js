@@ -48,7 +48,7 @@ exports.adminApproveRequest = async (req, res) => {
         // FINAL STEP: Update Ride
         ride.seatsAvailable -= request.seatsRequested;
         ride.passengers.push(request.passenger);
-        ride.totalEarnings = (ride.totalEarnings || 0) + (request.seatsRequested * ride.pricePerSeat);
+        ride.totalEarnings = (ride.totalEarnings || 0) + (request.totalPrice ?? request.seatsRequested * ride.pricePerSeat);
         
         if (ride.seatsAvailable === 0) ride.status = 'full';
         

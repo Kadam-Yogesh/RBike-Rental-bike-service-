@@ -1,5 +1,6 @@
 const Booking = require('../models/Booking');
 const Bike = require('../models/Bike');
+const { passengerPrice } = require('../services/subscriptions');
 
 // @desc    Create a new booking
 // @route   POST /api/bookings
@@ -33,6 +34,7 @@ exports.createBooking = async (req, res) => {
         // 3. SECURE PRICE CALCULATION
         const basePrice = bike.pricing[pricingType];
         const calculatedTotalPrice = basePrice * duration;
+        const price = await passengerPrice(req.user._id, calculatedTotalPrice);
 
         // 4. Create the booking
         const booking = await Booking.create({
@@ -40,7 +42,7 @@ exports.createBooking = async (req, res) => {
             bike: bikeId,
             pricingType,
             duration,
-            totalPrice: calculatedTotalPrice,
+            ...price,
             licenseNumber,
             phoneNumber,
             licenseImage: req.files.licenseImage[0].path,
