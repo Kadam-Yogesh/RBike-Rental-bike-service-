@@ -69,10 +69,22 @@ function updateBadge(id, count) {
     }
 }
 
+function showAdminState(id, message, error = false) {
+    const element = document.getElementById(id);
+    if (!element) return;
+    element.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:2rem; color:${error ? '#b45309' : '#718278'};">${message}</td></tr>`;
+}
+
+function portalName(user) {
+    if (user.role === 'admin') return 'Admin';
+    return user.accountType === 'owner' || ['approved', 'pending'].includes(user.ownerStatus) ? 'Partner' : 'Rider';
+}
+
 // --- Booking Queue Management ---
 
 async function loadBookings() {
     const user = JSON.parse(localStorage.getItem('user'));
+    showAdminState('bookings-list', 'Loading bookings...');
     try {
         const res = await fetch('/api/admin/bookings', { headers: { 'Authorization': `Bearer ${user.token}` } });
         const bookings = await res.json();
@@ -111,7 +123,7 @@ async function loadBookings() {
                 </td>
             </tr>
         `).join('');
-    } catch (err) { console.error(err); }
+    } catch (err) { console.error(err); showAdminState('bookings-list', 'Unable to load bookings. Please try again.', true); }
 }
 
 async function handleBookingAction(id, action) {
@@ -139,6 +151,7 @@ async function handleBookingAction(id, action) {
 
 async function loadPendingBikes() {
     const user = JSON.parse(localStorage.getItem('user'));
+    showAdminState('pending-bikes-list', 'Loading bike submissions...');
     try {
         const res = await fetch('/api/admin/bikes', { headers: { 'Authorization': `Bearer ${user.token}` } });
         const bikes = await res.json();
@@ -189,11 +202,12 @@ async function loadPendingBikes() {
                     </td>
                 </tr>
             `).join('') + '</tbody>';
-    } catch (err) { console.error(err); }
+    } catch (err) { console.error(err); showAdminState('pending-bikes-list', 'Unable to load bike submissions. Please try again.', true); }
 }
 
 async function loadInventory() {
     const user = JSON.parse(localStorage.getItem('user'));
+    showAdminState('bikes-list', 'Loading inventory...');
     try {
         const res = await fetch('/api/admin/bikes', { headers: { 'Authorization': `Bearer ${user.token}` } });
         const bikes = await res.json();
@@ -241,7 +255,7 @@ async function loadInventory() {
                     </td>
                 </tr>
             `).join('') + '</tbody>';
-    } catch (err) { console.error(err); }
+    } catch (err) { console.error(err); showAdminState('bikes-list', 'Unable to load inventory. Please try again.', true); }
 }
 
 async function handleBikeAction(id, action) {
@@ -291,6 +305,7 @@ async function handleDeleteBike(id) {
 
 async function loadUsers() {
     const user = JSON.parse(localStorage.getItem('user'));
+    showAdminState('users-list', 'Loading users...');
     try {
         const res = await fetch('/api/admin/users', { headers: { 'Authorization': `Bearer ${user.token}` } });
         const users = await res.json();
@@ -314,7 +329,7 @@ async function loadUsers() {
             <tbody>
             ` + users.map(u => {
                 const currentUser = JSON.parse(localStorage.getItem('user'));
-                const isSelf = currentUser && currentUser.email === u.email;
+                const isSelf = currentUser && currentUser._id === u._id;
                 return `
                     <tr>
                         <td><div style="font-weight:600">${u.fullname}</div></td>
@@ -324,7 +339,7 @@ async function loadUsers() {
                         </td>
                         <td>
                             <span class="status-pill" style="background: ${u.role === 'admin' ? 'rgba(239, 68, 68, 0.1)' : 'rgba(59, 130, 246, 0.1)'}; color: ${u.role === 'admin' ? '#ef4444' : '#3b82f6'};">
-                                ${u.role}
+                                ${portalName(u)}
                             </span>
                         </td>
                         <td>
@@ -333,7 +348,7 @@ async function loadUsers() {
                     </tr>
                 `;
             }).join('') + '</tbody>';
-    } catch (err) { console.error(err); }
+    } catch (err) { console.error(err); showAdminState('users-list', 'Unable to load users. Please try again.', true); }
 }
 
 async function handleDeleteUser(id) {
@@ -362,6 +377,7 @@ async function handleDeleteUser(id) {
 
 async function loadJoinApprovals() {
     const user = JSON.parse(localStorage.getItem('user'));
+    showAdminState('join-approvals-list', 'Loading join approvals...');
     try {
         const res = await fetch('/api/admin/requests/driver-approved', {
             headers: { 'Authorization': `Bearer ${user.token}` }
@@ -395,7 +411,7 @@ async function loadJoinApprovals() {
                 </td>
             </tr>
         `).join('');
-    } catch (err) { console.error(err); }
+    } catch (err) { console.error(err); showAdminState('join-approvals-list', 'Unable to load join approvals. Please try again.', true); }
 }
 
 async function handleAdminApproval(id, action) {
@@ -423,12 +439,14 @@ async function handleAdminApproval(id, action) {
 
 async function loadRides() {
     const user = JSON.parse(localStorage.getItem('user'));
+    showAdminState('rides-list', 'Loading rides...');
     try {
         const res = await fetch('/api/admin/rides', { headers: { 'Authorization': `Bearer ${user.token}` } });
         const rides = await res.json();
         const list = document.getElementById('rides-list');
         if (!list) return;
 
+        if (!rides.length) { showAdminState('rides-list', 'No shared rides found.'); return; }
         list.innerHTML = rides.map(r => `
             <tr>
                 <td>${r.driver ? r.driver.fullname : 'N/A'}</td>
@@ -438,7 +456,7 @@ async function loadRides() {
                 <td><span class="status-pill status-${r.status}">${r.status}</span></td>
             </tr>
         `).join('');
-    } catch (err) {}
+    } catch (err) { console.error(err); showAdminState('rides-list', 'Unable to load rides. Please try again.', true); }
 }
 
 function logout() { window.RBikeLogout ? window.RBikeLogout() : (localStorage.removeItem('user'), location.replace('index.html')); }

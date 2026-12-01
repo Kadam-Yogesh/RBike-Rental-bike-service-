@@ -96,18 +96,12 @@ exports.getStats = async (req, res) => {
         ]);
         const revenue = (capturedPayments[0]?.totalPaise || 0) / 100;
 
-        const stats = {
-            users: await User.countDocuments(),
-            rides: await Ride.countDocuments(),
-            pendingOwners: await User.countDocuments({ ownerStatus: 'pending' }),
-            bikes: await Bike.countDocuments({ status: 'approved' }),
-            bookings: await Booking.countDocuments(),
-            pendingBookings: await Booking.countDocuments({ status: 'pending' }),
-            pendingBikes: await Bike.countDocuments({ status: 'pending' }),
-            pendingRides: await Ride.countDocuments({ adminStatus: 'pending' }),
-            pendingJoins: await JoinRequest.countDocuments({ status: 'driver_approved' }),
-            revenue
-        };
+        const [users, rides, pendingOwners, bikes, bookings, pendingBookings, pendingBikes, pendingRides, pendingJoins] = await Promise.all([
+            User.countDocuments(), Ride.countDocuments(), User.countDocuments({ ownerStatus: 'pending' }),
+            Bike.countDocuments({ status: 'approved' }), Booking.countDocuments(), Booking.countDocuments({ status: 'pending' }),
+            Bike.countDocuments({ status: 'pending' }), Ride.countDocuments({ adminStatus: 'pending' }), JoinRequest.countDocuments({ status: 'driver_approved' })
+        ]);
+        const stats = { users, totalUsers: users, rides, pendingOwners, bikes, totalBikes: bikes, bookings, pendingBookings, pendingBikes, pendingRides, pendingJoins, revenue };
         res.json(stats);
     } catch (error) {
         res.status(500).json({ message: error.message });
