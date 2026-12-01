@@ -35,6 +35,7 @@ async function bookings() {
 }
 async function owner() {
     const root = document.getElementById('bikes'); if (!root) return;
+    root.replaceChildren(); text(root, 'p', 'Loading your bikes...');
     const overview = await request('/api/account/owner'); root.replaceChildren();
     for (const [id, count] of [['owner-bike-count', overview.bikes.length], ['owner-available-count', overview.bikes.filter(b => b.isAvailable && b.status === 'approved').length], ['owner-booking-count', overview.bookings.length]]) {
         if (document.getElementById(id)) document.getElementById(id).textContent = count;
@@ -47,7 +48,14 @@ async function owner() {
     }
     const list = document.getElementById('owner-bookings'); list.replaceChildren();
     if (!overview.bookings.length) text(list, 'p', 'Rental requests will appear here.');
-    for (const b of overview.bookings) { const row = item(list); text(row, 'h3', b.bike?.title || b.bikeTitle || 'Rental'); text(row, 'p', `${b.user?.fullname || 'Renter'} · ${b.status} · ₹${b.totalPrice}`); }
+    for (const b of overview.bookings) {
+        const row = item(list); text(row, 'h3', b.bike?.title || b.bikeTitle || 'Rental'); text(row, 'p', `${b.user?.fullname || 'Rider'} · ${b.status} · ₹${b.totalPrice}`);
+        if (b.user?.phone) text(row, 'p', `Rider contact: ${b.user.phone}`);
+        if (b.status === 'pending') {
+            action(row, 'Accept booking', async () => { await request(`/api/account/bookings/${b._id}/status`, 'PATCH', { status: 'approved' }); message.textContent = 'Booking accepted.'; await owner(); });
+            action(row, 'Reject booking', async () => { if (!confirm('Reject this booking request?')) return; await request(`/api/account/bookings/${b._id}/status`, 'PATCH', { status: 'rejected' }); message.textContent = 'Booking rejected.'; await owner(); });
+        }
+    }
 }
 async function start() {
     if (!session?.token) return;
@@ -65,12 +73,12 @@ async function start() {
     const application = document.getElementById('application');
     if (application) {
         if (me.role === 'admin') { location.replace('admin.html'); return; }
-        if (me.accountType !== 'owner' && !['pending', 'approved', 'rejected'].includes(me.ownerStatus)) { location.replace('auth.html?role=owner&mode=register'); return; }
+        if (me.accountType !== 'owner' && !['pending', 'approved', 'rejected'].includes(me.ownerStatus)) { location.replace('auth.html?role=partner&mode=register'); return; }
         const approved = me.ownerStatus === 'approved';
         if (document.getElementById('partner-name')) document.getElementById('partner-name').textContent = me.fullname.split(' ')[0];
         if (document.getElementById('add-bike-action')) document.getElementById('add-bike-action').hidden = !approved;
         if (document.getElementById('owner-onboarding')) document.getElementById('owner-onboarding').hidden = approved;
-        document.getElementById('owner-status').textContent = ({ none: 'Start your application', pending: 'Under review', approved: 'Approved owner', rejected: 'Application needs attention' })[me.ownerStatus || 'none'];
+        document.getElementById('owner-status').textContent = ({ none: 'Start your application', pending: 'Under review', approved: 'Approved partner', rejected: 'Application needs attention' })[me.ownerStatus || 'none'];
         if (document.getElementById('owner-status-detail')) document.getElementById('owner-status-detail').textContent = me.ownerStatus === 'pending' ? 'Your application is with our admin team. Once approved, you can add your bikes here.' : me.ownerStatus === 'rejected' ? 'Your previous application was not approved. Update your details and submit again.' : 'Tell us about yourself and your city. Once approved, you can start adding bikes.';
         application.hidden = ['pending', 'approved'].includes(me.ownerStatus);
         application.onsubmit = async event => { event.preventDefault(); const button = application.querySelector('button'); button.disabled = true; try { await request('/api/mobile/owner/application', 'POST', Object.fromEntries(new FormData(application))); message.textContent = 'Application submitted for review.'; await start(); } catch (e) { message.textContent = e.message; } finally { button.disabled = false; } };
@@ -78,5 +86,5 @@ async function start() {
 
     }
 }
-start().catch(e => { message.textContent = e.message; });
+start().catch(e => { message.textContent = e.message; document.getElementById('bikes')?.replaceChildren(Object.assign(document.createElement('p'), { textContent: 'Unable to load partner data. Please try again.' })); });
 document.getElementById('partner-logout')?.addEventListener('click', () => window.RBikeLogout ? window.RBikeLogout() : (localStorage.removeItem('user'), location.replace('index.html')));

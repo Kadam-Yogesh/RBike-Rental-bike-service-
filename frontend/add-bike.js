@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
             bikeNumber: document.getElementById('bikeNumber').value,
             model: document.getElementById('model').value,
             category: document.getElementById('category').value,
+            details: { transmission: document.getElementById('transmission').value },
             imageUrl: document.getElementById('imageUrl').value,
             location: document.getElementById('location').value,
             pricing: {

@@ -17,9 +17,18 @@ router.post('/bookings/:id/cancel', async (req, res) => {
     if (!booking) return res.status(409).json({ message: 'Only your own pending, unpaid bookings can be cancelled. Contact the owner for an approved or paid booking.' });
     res.json({ message: 'Booking cancelled.', booking });
 });
+router.patch('/bookings/:id/status', authorize('partner', 'admin'), async (req, res) => {
+    const { status } = req.body;
+    if (!['approved', 'rejected'].includes(status)) return res.status(400).json({ message: 'Choose approved or rejected.' });
+    const bikeIds = await Bike.find({ owner: req.user._id }).distinct('_id');
+    const filter = req.user.role === 'admin' ? { _id: req.params.id, status: 'pending' } : { _id: req.params.id, bike: { $in: bikeIds }, status: 'pending' };
+    const booking = await Booking.findOneAndUpdate(filter, { $set: { status } }, { new: true, runValidators: true }).populate('bike', 'title').populate('user', 'fullname phone');
+    if (!booking) return res.status(404).json({ message: 'Pending booking not found for your bikes.' });
+    res.json({ message: `Booking ${status}.`, booking });
+});
 router.get('/owner', authorize('partner', 'admin'), async (req, res) => {
     const bikes = await Bike.find({ owner: req.user._id }).sort({ createdAt: -1 });
-    const bookings = await Booking.find({ bike: { $in: bikes.map(b => b._id) } }).select('-licenseImage -aadhaarImage -licenseNumber').populate('bike', 'title').populate('user', 'fullname').sort({ bookingDate: -1 });
+    const bookings = await Booking.find({ bike: { $in: bikes.map(b => b._id) } }).select('-licenseImage -aadhaarImage -licenseNumber').populate('bike', 'title').populate('user', 'fullname phone').sort({ bookingDate: -1 });
     res.json({ bikes, bookings });
 });
 router.patch('/bikes/:id/availability', approvedOwner, async (req, res) => {
