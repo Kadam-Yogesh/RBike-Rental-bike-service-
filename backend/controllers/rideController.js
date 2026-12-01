@@ -10,25 +10,33 @@ const { passengerPrice, reserveRide } = require('../services/subscriptions');
 exports.getRides = async (req, res) => {
     try {
         const { from, to, date } = req.query;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
         let query = { 
             status: 'open', 
             adminStatus: 'approved',
-            seatsAvailable: { $gt: 0 }
+            seatsAvailable: { $gt: 0 },
+            date: { $gte: today }
         };
 
         if (from) query.from = { $regex: from, $options: 'i' };
         if (to) query.to = { $regex: to, $options: 'i' };
         if (date) {
             const searchDate = new Date(date);
+            if (!Number.isFinite(searchDate.getTime())) return res.status(400).json({ success: false, message: 'Enter a valid travel date.' });
+            const searchStart = new Date(searchDate);
+            const searchEnd = new Date(searchDate);
+            searchStart.setHours(0, 0, 0, 0);
+            searchEnd.setHours(23, 59, 59, 999);
             query.date = {
-                $gte: new Date(searchDate.setHours(0,0,0,0)),
-                $lte: new Date(searchDate.setHours(23,59,59,999))
+                $gte: new Date(Math.max(today.getTime(), searchStart.getTime())),
+                $lte: searchEnd
             };
         }
 
         if (req.user) query.driver = { $ne: req.user._id };
 
-        const rides = await Ride.find(query).populate('driver', 'fullname phone');
+        const rides = await Ride.find(query).populate('driver', 'fullname').sort({ date: 1, time: 1 });
         res.json({ success: true, rides });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
@@ -92,7 +100,11 @@ exports.offerRide = async (req, res) => {
     let published = false;
     try {
         const { from, to, date, time, seats, pricePerSeat } = req.body;
-        if (typeof from !== 'string' || !from.trim() || typeof to !== 'string' || !to.trim() || !Number.isFinite(Date.parse(date)) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) || !Number.isSafeInteger(seats) || seats !== 1 || !Number.isFinite(pricePerSeat) || pricePerSeat < 0) return res.status(400).json({ message: 'Provide a valid route, date, time, one passenger seat and fare.' });
+        if (typeof from !== 'string' || !from.trim() || typeof to !== 'string' || !to.trim() || typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) || !Number.isSafeInteger(seats) || seats !== 1 || !Number.isFinite(pricePerSeat) || pricePerSeat < 0) return res.status(400).json({ message: 'Provide a valid route, date, time, one passenger seat and fare.' });
+        const departureDate = new Date(date);
+        const firstBookableDay = new Date();
+        firstBookableDay.setHours(0, 0, 0, 0);
+        if (departureDate < firstBookableDay) return res.status(400).json({ message: 'The departure date must be today or later.' });
 
         const activeBooking = await Booking.findOne({
             user: req.user._id,
@@ -102,11 +114,17 @@ exports.offerRide = async (req, res) => {
         if (!activeBooking) {
             return res.status(403).json({ 
                 success: false, 
-                message: 'You must have an approved bike booking to offer a ride.' 
+                message: 'An approved bike booking is required before you can publish a ride.'
             });
         }
 
-        const route = await computeRideRoute(from, to);
+        if (!activeBooking.bike) {
+            return res.status(409).json({ success: false, message: 'The bike for your approved booking is no longer available. Please contact support.' });
+        }
+
+        const origin = from.trim();
+        const destination = to.trim();
+        const route = await computeRideRoute(origin, destination);
         allowance = await reserveRide(req.user._id);
         if (!allowance) return res.status(403).json({ code: 'SUBSCRIPTION_REQUIRED', message: 'An active rider membership with remaining publishing credits is required. Visit Memberships to subscribe.' });
         const ride = await Ride.create({
@@ -118,7 +136,7 @@ exports.offerRide = async (req, res) => {
                 number: activeBooking.bikeNumber || 'TBD'
             },
             route: route || undefined,
-            from, to, date, time,
+            from: origin, to: destination, date, time,
             seatsTotal: seats,
             seatsAvailable: seats,
             pricePerSeat,
@@ -135,7 +153,7 @@ exports.offerRide = async (req, res) => {
 
 exports.getMyOfferedRides = async (req, res) => {
     try {
-        const rides = await Ride.find({ driver: req.user._id }).sort({ createdAt: -1 });
+        const rides = await Ride.find({ driver: req.user._id }).populate('driver', 'fullname').sort({ createdAt: -1 });
         res.json({ success: true, rides });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });

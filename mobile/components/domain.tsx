@@ -13,7 +13,7 @@ export function RideCard({ ride, onJoin }: { ride: Ride; onJoin?: () => void }) 
   const [showRoute, setShowRoute] = useState(false);
   return (
     <Card>
-      <Row style={{ justifyContent: 'space-between' }}><Badge status="open" /><Txt size={11} color={c.muted}>{dateLabel(ride.date)} · {ride.time}</Txt></Row>
+      <Row style={{ justifyContent: 'space-between' }}><Badge status={ride.status} /><Txt size={11} color={c.muted}>{dateLabel(ride.date)} · {ride.time}</Txt></Row>
       <Row>
         <View style={{ alignItems: 'center', gap: 3 }}>
           <View style={{ width: 9, height: 9, borderRadius: 5, borderWidth: 2, borderColor: c.primary }} />
@@ -29,13 +29,14 @@ export function RideCard({ ride, onJoin }: { ride: Ride; onJoin?: () => void }) 
           {showRoute && <GoogleRouteMap route={ride.route} from={ride.from} to={ride.to} />}
         </>
         : <Txt size={11} color={c.muted}>Map preview unavailable for this ride.</Txt>}
-      <Row style={{ justifyContent: 'space-between', paddingTop: 10, borderTopWidth: 1, borderColor: c.line }}>
+      <Row style={{ paddingTop: 10, borderTopWidth: 1, borderColor: c.line }}>
         <Row>
           <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}><Icon name="user" color={c.deep} size={17} /></View>
           <View><Txt size={12} weight="semibold">{ride.driver?.fullname || 'Driver unavailable'}</Txt><Txt size={10} color={c.muted}>{ride.bikeDetails.model} · {ride.seatsAvailable} seat</Txt></View>
         </Row>
-        {onJoin && <Pressable accessibilityRole="button" onPress={onJoin} style={{ padding: 9, backgroundColor: c.deep, borderRadius: 10 }}><Icon name="arrow-right" color={c.background} size={17} /></Pressable>}
+
       </Row>
+      {onJoin && <Button title="Request to join" icon="arrow-right" onPress={onJoin} />}
     </Card>
   );
 }

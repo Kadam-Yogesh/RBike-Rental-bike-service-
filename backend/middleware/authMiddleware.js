@@ -36,6 +36,27 @@ const protect = async (req, res, next) => {
     }
 };
 
+const optionalProtect = async (req, res, next) => {
+    const authorization = req.headers.authorization;
+    if (!authorization || !authorization.startsWith('Bearer ')) return next();
+
+    let decoded;
+    try {
+        const token = authorization.split(' ')[1];
+        decoded = jwt.verify(token, process.env.JWT_SECRET);
+    } catch (error) {
+        return res.status(401).json({ message: 'Not authorized, token failed' });
+    }
+
+    try {
+        req.user = await User.findById(decoded.id).select('-password');
+        if (!req.user) return res.status(401).json({ message: 'Account no longer exists' });
+        return next();
+    } catch (error) {
+        return next(error);
+    }
+};
+
 const admin = (req, res, next) => {
     if (req.user && req.user.role === 'admin') {
         next();
@@ -57,4 +78,4 @@ const approvedOwner = (req, res, next) => {
     }
 };
 
-module.exports = { protect, authenticate: protect, authorize, getPortal, admin, approvedOwner };
+module.exports = { protect, optionalProtect, authenticate: protect, authorize, getPortal, admin, approvedOwner };

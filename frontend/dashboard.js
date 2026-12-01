@@ -13,6 +13,7 @@ document.head.appendChild(dashboardGuard);
 const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character]));
 const money = value => `₹${Number(value || 0).toLocaleString('en-IN')}`;
 const firstInitial = name => String(name || 'R').trim().charAt(0).toUpperCase() || 'R';
+let requestedRideIds = new Set();
 
 function showToast(text, error = false) {
     const toast = document.getElementById('dashboard-toast');
@@ -115,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('profile-email').textContent = user.email || 'Complete your profile to unlock faster checkout.';
     if (user.address) document.getElementById('profile-address').textContent = `📍 ${user.address}`;
     fetchBookings(user.token);
-    fetchMyRides(user.token);
+    loadDashboardRides(user.token);
     fetchBikes(user.token);
     initMap();
     document.querySelectorAll('.mobile-menu').forEach(button => button.addEventListener('click', () => document.querySelector('.workspace-sidebar')?.classList.toggle('mobile-open')));
@@ -146,12 +147,76 @@ async function fetchBikes(token) {
 
 async function fetchMyRides(token) {
     const joinedContainer = document.getElementById('my-joined-rides-container');
+    const offeredContainer = document.getElementById('my-ride-offers-container');
     try {
-        const response = await fetch('/api/rides/my-requests', { headers: { Authorization: `Bearer ${token}` } });
+        const responses = await Promise.all([
+            fetch('/api/rides/my-requests', { headers: { Authorization: 'Bearer ' + token } }),
+            fetch('/api/rides/my-offered', { headers: { Authorization: 'Bearer ' + token } })
+        ]);
+        const payloads = await Promise.all(responses.map(response => response.json()));
+        if (!responses[0].ok) throw new Error(payloads[0].message || 'Unable to load ride requests.');
+        if (!responses[1].ok) throw new Error(payloads[1].message || 'Unable to load ride offers.');
+        const requests = payloads[0].requests || [];
+        requestedRideIds = new Set(requests.filter(request => ['pending', 'driver_approved', 'approved'].includes(request.status)).map(request => String(request.ride?._id)).filter(Boolean));
+        joinedContainer.innerHTML = requests.length ? requests.map(request => '<div class="booking-item"><div class="booking-details"><h4>' + escapeHtml(request.ride?.from || 'Ride unavailable') + ' to ' + escapeHtml(request.ride?.to || '') + '</h4><p>Driver: ' + escapeHtml(request.ride?.driver?.fullname || 'Driver') + '</p><p>' + (request.ride?.date ? new Date(request.ride.date).toLocaleDateString() : 'Date unavailable') + (request.ride?.time ? ' at ' + escapeHtml(request.ride.time) : '') + '</p></div><div class="booking-status status-' + escapeHtml(request.status) + '">' + escapeHtml(request.status) + '</div></div>').join('') : '<div class="empty-state">You have not joined any shared rides yet.</div>';
+        const offers = payloads[1].rides || [];
+        offeredContainer.innerHTML = offers.length ? offers.map(ride => '<div class="booking-item"><div class="booking-details"><h4>' + escapeHtml(ride.from) + ' to ' + escapeHtml(ride.to) + '</h4><p>' + new Date(ride.date).toLocaleDateString() + ' at ' + escapeHtml(ride.time) + ' · ' + (Number(ride.seatsAvailable) || 0) + ' seat(s) available</p><p>Passenger contribution: ' + money(ride.pricePerSeat) + ' per seat</p></div><div class="booking-status status-' + escapeHtml(ride.status) + '">' + escapeHtml(ride.status) + '</div></div>').join('') : '<div class="empty-state">You have not published a ride yet. <a href="ride-sharing.html?tab=offer">Publish a ride</a></div>';
+    } catch (error) {
+        console.error('Fetch rides error:', error);
+        joinedContainer.innerHTML = '<div class="empty-state error-state">Failed to load shared rides.</div>';
+        offeredContainer.innerHTML = '<div class="empty-state error-state">Failed to load your ride offers.</div>';
+    }
+}
+
+async function loadDashboardRides(token) {
+    await fetchMyRides(token);
+    await fetchAvailableRides(token);
+}
+
+async function fetchAvailableRides(token) {
+    const container = document.getElementById('available-shared-rides-container');
+    try {
+        const response = await fetch('/api/rides', { headers: { Authorization: 'Bearer ' + token } });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.message);
-        joinedContainer.innerHTML = data.success && data.requests.length ? data.requests.map(request => `<div class="booking-item"><div class="booking-details"><h4>${escapeHtml(request.ride.from)} → ${escapeHtml(request.ride.to)}</h4><p>Partner: ${escapeHtml(request.ride.driver.fullname)}</p><p>${new Date(request.ride.date).toLocaleDateString()} at ${escapeHtml(request.ride.time)}</p></div><div class="booking-status status-${escapeHtml(request.status)}">${escapeHtml(request.status)}</div></div>`).join('') : '<div class="empty-state">You haven’t joined any shared rides yet.</div>';
-    } catch (error) { console.error('Fetch rides error:', error); joinedContainer.innerHTML = '<div class="empty-state error-state">Failed to load shared rides.</div>'; }
+        if (!response.ok) throw new Error(data.message || 'Unable to load shared rides.');
+        const rides = (data.rides || []).slice(0, 4);
+        if (!rides.length) {
+            container.innerHTML = '<div class="empty-state">No approved shared rides are available right now. Check back soon or publish your own ride.</div>';
+            return;
+        }
+        container.innerHTML = rides.map(ride => {
+            const alreadyRequested = requestedRideIds.has(String(ride._id));
+            return '<article class="booking-item shared-ride-item"><div class="booking-details"><h4>' + escapeHtml(ride.from) + ' to ' + escapeHtml(ride.to) + '</h4><p>Driver: ' + escapeHtml(ride.driver?.fullname || 'RBike rider') + '</p><p>' + new Date(ride.date).toLocaleDateString() + ' at ' + escapeHtml(ride.time) + ' · ' + escapeHtml(ride.bikeDetails?.model || 'Bike') + '</p><p>' + (Number(ride.seatsAvailable) || 0) + ' seat available · ' + money(ride.pricePerSeat) + ' per passenger</p></div><div class="ride-action-area"><span class="booking-status status-open">Open</span><button type="button" class="primary-action ride-book-action" data-ride-id="' + escapeHtml(ride._id) + '" ' + (alreadyRequested ? 'disabled' : '') + '>' + (alreadyRequested ? 'Request sent' : 'Request to join') + '</button></div></article>';
+        }).join('');
+        container.querySelectorAll('[data-ride-id]').forEach(button => button.addEventListener('click', () => requestDashboardRide(button, token)));
+    } catch (error) {
+        console.error('Fetch available rides error:', error);
+        container.innerHTML = '<div class="empty-state error-state">Could not load shared rides. Please refresh to try again.</div>';
+    }
+}
+
+async function requestDashboardRide(button, token) {
+    const rideId = button.dataset.rideId;
+    if (!rideId || button.disabled) return;
+    button.disabled = true;
+    button.textContent = 'Sending request...';
+    try {
+        const response = await fetch('/api/rides/' + encodeURIComponent(rideId) + '/request', {
+            method: 'POST',
+            headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ seatsRequested: 1 })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'Unable to request this ride.');
+        requestedRideIds.add(String(rideId));
+        button.textContent = 'Request sent';
+        showToast('Request sent. Driver and administrator approval are required.');
+        await fetchMyRides(token);
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = 'Request to join';
+        showToast(error.message || 'Unable to request this ride.', true);
+    }
 }
 
 async function geocode(place) {

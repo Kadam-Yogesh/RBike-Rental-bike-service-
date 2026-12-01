@@ -13,8 +13,13 @@ document.addEventListener('DOMContentLoaded', () => {
 async function initApp() {
     const userData = localStorage.getItem('user');
     const user = userData ? JSON.parse(userData) : null;
-    document.querySelectorAll('[data-owner-action]').forEach(button => {
-        button.hidden = !(user && (user.accountType === 'owner' || user.ownerStatus === 'approved' || user.role === 'admin'));
+    const offerDate = document.getElementById('offerDate');
+    if (offerDate) {
+        const today = new Date();
+        offerDate.min = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
+    }
+    document.querySelectorAll('[data-rider-action]').forEach(button => {
+        button.hidden = !canPublishRide(user);
     });
     
     if (user) {
@@ -24,12 +29,17 @@ async function initApp() {
 
     // Default Load
     fetchRides();
+    if (new URLSearchParams(location.search).get('tab') === 'offer' && canPublishRide(user)) switchTab('offer');
+}
+
+function canPublishRide(user) {
+    return Boolean(user && user.role !== 'admin' && user.role !== 'owner' && user.accountType !== 'owner' && !['pending', 'approved'].includes(user.ownerStatus));
 }
 
 function switchTab(tabId) {
     // UI Update
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-    event.currentTarget.classList.add('active');
+    document.querySelector(`.tab-btn[onclick="switchTab('${tabId}')"]`)?.classList.add('active');
 
     document.querySelectorAll('.rs-section').forEach(s => s.classList.remove('active'));
     document.getElementById(`${tabId}-section`).classList.add('active');
@@ -50,6 +60,7 @@ function showToast(message, type = 'success') {
 // --- API Helpers ---
 
 const API_URL = '/api/rides';
+const escapeRideHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 const getHeaders = () => {
     const user = JSON.parse(localStorage.getItem('user'));
     return {
@@ -74,6 +85,10 @@ async function fetchRides(query = '') {
                 return;
             }
             list.innerHTML = data.rides.map(r => createRideCard(r)).join('');
+            list.querySelectorAll('[data-ride-id]').forEach(button => {
+                const ride = data.rides.find(item => String(item._id) === button.dataset.rideId);
+                if (ride) button.addEventListener('click', () => openJoinModal(ride._id, ride.from, ride.to, ride.date, ride.time, ride.seatsAvailable));
+            });
         }
     } catch (err) {
         showToast('Error loading rides', 'error');
@@ -81,31 +96,19 @@ async function fetchRides(query = '') {
 }
 
 function createRideCard(r) {
-    return `
-        <div class="glass-card">
-            <div style="display:flex; justify-content:space-between; margin-bottom:1rem;">
-                <span style="font-size:0.8rem; color:var(--rs-primary); font-weight:700;">${r.seatsAvailable} SEATS LEFT</span>
-                <span style="font-size:0.8rem; color:var(--rs-text-muted);">${new Date(r.date).toLocaleDateString()}</span>
-            </div>
-            <h3 style="margin:0;">${r.from} &rarr; ${r.to}</h3>
-            <p style="color:var(--rs-text-muted); font-size:0.9rem; margin:10px 0;">
-                <i class="fas fa-clock"></i> ${r.time} | <i class="fas fa-motorcycle"></i> ${r.bikeDetails.model}
-            </p>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.5rem;">
-                <div>
-                    <p style="margin:0; font-size:0.8rem; color:var(--rs-text-muted);">Driver</p>
-                    <p style="margin:0; font-weight:600;">${r.driver.fullname}</p>
-                </div>
-                <div style="text-align:right;">
-                    <p style="margin:0; font-size:1.2rem; font-weight:700; color:var(--rs-primary);">₹${r.pricePerSeat}</p>
-                    <p style="margin:0; font-size:0.7rem; color:var(--rs-text-muted);">per seat</p>
-                </div>
-            </div>
-            <button class="btn-premium" style="margin-top:1.5rem;" onclick="openJoinModal('${r._id}', '${r.from}', '${r.to}', '${r.date}', '${r.time}', ${r.seatsAvailable})">
-                Request to Join
-            </button>
-        </div>
-    `;
+    return '<div class="glass-card">' +
+        '<div style="display:flex; justify-content:space-between; margin-bottom:1rem;">' +
+            '<span style="font-size:0.8rem; color:var(--rs-primary); font-weight:700;">' + (Number(r.seatsAvailable) || 0) + ' SEATS LEFT</span>' +
+            '<span style="font-size:0.8rem; color:var(--rs-text-muted);">' + new Date(r.date).toLocaleDateString() + '</span>' +
+        '</div>' +
+        '<h3 style="margin:0;">' + escapeRideHtml(r.from) + ' &rarr; ' + escapeRideHtml(r.to) + '</h3>' +
+        '<p style="color:var(--rs-text-muted); font-size:0.9rem; margin:10px 0;"><i class="fas fa-clock"></i> ' + escapeRideHtml(r.time) + ' | <i class="fas fa-motorcycle"></i> ' + escapeRideHtml(r.bikeDetails?.model || 'Bike') + '</p>' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.5rem;">' +
+            '<div><p style="margin:0; font-size:0.8rem; color:var(--rs-text-muted);">Driver</p><p style="margin:0; font-weight:600;">' + escapeRideHtml(r.driver?.fullname || 'RBike rider') + '</p></div>' +
+            '<div style="text-align:right;"><p style="margin:0; font-size:1.2rem; font-weight:700; color:var(--rs-primary);">₹' + (Number(r.pricePerSeat) || 0) + '</p><p style="margin:0; font-size:0.7rem; color:var(--rs-text-muted);">per seat</p></div>' +
+        '</div>' +
+        '<button class="btn-premium" type="button" style="margin-top:1.5rem;" data-ride-id="' + escapeRideHtml(r._id) + '">Request to Join</button>' +
+    '</div>';
 }
 
 async function fetchPassengerDashboard() {
@@ -122,17 +125,17 @@ async function fetchPassengerDashboard() {
             list.innerHTML = data.requests.map(req => `
                 <div class="glass-card">
                     <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-                        <span class="status-badge status-${req.status}">${req.status}</span>
+                        <span class="status-badge status-${escapeRideHtml(req.status)}">${escapeRideHtml(req.status)}</span>
                         <span style="font-size:0.8rem; color:var(--rs-text-muted);">${new Date(req.createdAt).toLocaleDateString()}</span>
                     </div>
-                    <h4>${req.ride.from} &rarr; ${req.ride.to}</h4>
-                    <p style="font-size:0.85rem; color:var(--rs-text-muted);"><i class="fas fa-user"></i> Driver: ${req.ride.driver.fullname}</p>
+                    <h4>${escapeRideHtml(req.ride.from)} &rarr; ${escapeRideHtml(req.ride.to)}</h4>
+                    <p style="font-size:0.85rem; color:var(--rs-text-muted);"><i class="fas fa-user"></i> Driver: ${escapeRideHtml(req.ride.driver.fullname)}</p>
                     <p style="font-size:0.85rem; color:var(--rs-text-muted);"><i class="fas fa-chair"></i> Seats Requested: ${req.seatsRequested}</p>
                     ${req.totalPrice !== undefined ? `<p>Total contribution: ₹${req.totalPrice.toFixed(2)}${req.discountAmount > 0 ? ` · Membership savings ₹${req.discountAmount.toFixed(2)} (${req.discountPercent}%)` : ''}</p>` : ''}
                     <div style="border-top: 1px solid var(--rs-border); margin-top:15px; padding-top:10px;">
                         ${req.status === 'approved' ? `
-                            <p style="font-size:0.85rem;"><i class="fas fa-phone"></i> ${req.ride.driver.phone}</p>
-                            <a href="https://wa.me/${req.ride.driver.phone}?text=Hi, my join request for the ride from ${req.ride.from} to ${req.ride.to} was approved!" target="_blank" class="btn-whatsapp">
+                            <p style="font-size:0.85rem;"><i class="fas fa-phone"></i> ${escapeRideHtml(req.ride.driver.phone)}</p>
+                            <a href="https://wa.me/${escapeRideHtml(req.ride.driver.phone)}?text=Hi, my join request for the ride from ${escapeRideHtml(req.ride.from)} to ${escapeRideHtml(req.ride.to)} was approved!" target="_blank" class="btn-whatsapp">
                                 <i class="fab fa-whatsapp"></i> Chat with Driver
                             </a>
                         ` : '<p style="font-size:0.8rem; font-style:italic;">Contact details hidden until approval</p>'}
@@ -173,10 +176,10 @@ async function fetchDriverDashboard() {
                             <div style="display:flex; justify-content:space-between; align-items:center;">
                                 <div>
                                     <div style="display:flex; align-items:center; gap:10px;">
-                                        <p style="margin:0; font-weight:600;">${req.passenger.fullname}</p>
+                                        <p style="margin:0; font-weight:600;">${escapeRideHtml(req.passenger.fullname)}</p>
                                         <span class="status-badge status-${req.status.replace('_', '-')}">${req.status.replace('_', ' ')}</span>
                                     </div>
-                                    <p style="margin:2px 0; font-size:0.8rem; color:var(--rs-text-muted);">${req.ride.from} &rarr; ${req.ride.to}</p>
+                                    <p style="margin:2px 0; font-size:0.8rem; color:var(--rs-text-muted);">${escapeRideHtml(req.ride.from)} &rarr; ${escapeRideHtml(req.ride.to)}</p>
                                     <p style="margin:0; font-size:0.8rem; color:var(--rs-primary); font-weight:700;">${req.seatsRequested} Seat(s) Requested</p>
                                 </div>
                                 <div style="display:flex; gap:10px;">
@@ -205,9 +208,9 @@ async function fetchDriverDashboard() {
                 <div class="glass-card" style="margin-bottom:1rem; border-left: 4px solid var(--rs-primary);">
                     <div style="display:flex; justify-content:space-between;">
                         <span style="font-size:0.7rem; color:var(--rs-text-muted);">${new Date(r.date).toLocaleDateString()}</span>
-                        <span class="status-badge" style="background:rgba(255,255,255,0.05);">${r.status}</span>
+                        <span class="status-badge" style="background:rgba(255,255,255,0.05);">${escapeRideHtml(r.status)}</span>
                     </div>
-                    <p style="margin:5px 0; font-weight:600; font-size:0.9rem;">${r.from} &rarr; ${r.to}</p>
+                    <p style="margin:5px 0; font-weight:600; font-size:0.9rem;">${escapeRideHtml(r.from)} &rarr; ${escapeRideHtml(r.to)}</p>
                     <div style="display:flex; justify-content:space-between; margin-top:10px;">
                         <span style="font-size:0.8rem; color:var(--rs-text-muted);">${r.passengers.length} Passengers</span>
                         <span style="font-size:0.9rem; font-weight:700; color:#10b981;">₹${r.totalEarnings}</span>
@@ -251,6 +254,8 @@ async function handleOfferRide(e) {
         pricePerSeat: Number(document.getElementById('offerPrice').value)
     };
 
+    const submit = document.querySelector('#offerRideForm button[type="submit"]');
+    submit.disabled = true;
     try {
         const res = await fetch(API_URL, {
             method: 'POST',
@@ -258,15 +263,18 @@ async function handleOfferRide(e) {
             body: JSON.stringify(payload)
         });
         const data = await res.json();
-        if (data.success) {
+        if (res.ok && data.success) {
             showToast('Ride published successfully!');
             document.getElementById('offerRideForm').reset();
+            fetchDriverDashboard();
             switchTab('driver');
         } else {
-            showToast(data.message, 'error');
+            showToast(data.message || 'Unable to publish this ride.', 'error');
         }
     } catch (err) {
-        showToast('Server error', 'error');
+        showToast('Cannot reach the server. Check your connection and try again.', 'error');
+    } finally {
+        submit.disabled = false;
     }
 }
 
