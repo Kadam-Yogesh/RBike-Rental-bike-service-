@@ -13,6 +13,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const form = document.getElementById('booking-details-form');
+    const pricingInput = document.getElementById('booking-pricing');
+    const durationInput = document.getElementById('booking-duration');
+    const summary = document.getElementById('booking-bike-summary');
+    const pricePreview = document.getElementById('booking-price-preview');
+    pricingInput.value = ['hourly', 'daily', 'weekly', 'monthly'].includes(pricingType) ? pricingType : 'daily';
+    durationInput.value = Math.max(1, Math.min(365, Number(duration) || 1));
+    let bike;
+    const updatePreview = () => {
+        const value = Number(bike?.pricing?.[pricingInput.value] || 0) * Number(durationInput.value || 0);
+        pricePreview.textContent = value ? `Estimated total: ₹${value.toFixed(2)}` : '';
+    };
+    pricingInput.addEventListener('change', updatePreview);
+    durationInput.addEventListener('input', updatePreview);
+    fetch(`${API_BASE_URL}/api/bikes/${encodeURIComponent(bikeId)}`)
+        .then(async response => { const data = await response.json(); if (!response.ok) throw new Error(data.message || 'Bike unavailable'); bike = data; summary.textContent = `${bike.title} · ${bike.category} · Pickup: ${bike.location}`; updatePreview(); })
+        .catch(error => { summary.textContent = error.message; });
     
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -25,8 +41,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const formData = new FormData();
         formData.append('bikeId', bikeId);
-        formData.append('pricingType', pricingType);
-        formData.append('duration', duration);
+        const selectedPricing = pricingInput.value;
+        const selectedDuration = Number(durationInput.value);
+        if (!['hourly', 'daily', 'weekly', 'monthly'].includes(selectedPricing) || !Number.isInteger(selectedDuration) || selectedDuration < 1 || selectedDuration > 365) {
+            alert('Choose a valid rental plan and duration.');
+            return;
+        }
+        formData.append('pricingType', selectedPricing);
+        formData.append('duration', selectedDuration);
         formData.append('licenseNumber', document.getElementById('licenseNumber').value);
         formData.append('phoneNumber', document.getElementById('phoneNumber').value);
         formData.append('licenseImage', document.getElementById('licenseImageInput').files[0]);

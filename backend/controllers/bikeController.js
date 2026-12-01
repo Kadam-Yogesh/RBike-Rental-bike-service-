@@ -79,10 +79,14 @@ exports.getBikeById = async (req, res) => {
             return res.status(404).json({ message: 'Bike not found' });
         }
 
-        // Security check: Only the owner or an admin can see the detailed receipt
-        if (bike.owner._id.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+        const isOwner = bike.owner._id.toString() === req.user._id.toString();
+        const isAdmin = req.user.role === 'admin';
+        const isRider = req.user.role !== 'admin' && req.user.accountType !== 'owner';
+        if (!isOwner && !isAdmin && !(isRider && bike.status === 'approved' && bike.isAvailable)) {
             return res.status(401).json({ message: 'Not authorized' });
         }
+
+        if (isRider) bike.owner = { _id: bike.owner._id, fullname: bike.owner.fullname };
 
         res.json(bike);
     } catch (error) {

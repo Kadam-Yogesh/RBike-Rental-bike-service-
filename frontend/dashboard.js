@@ -15,6 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const user = JSON.parse(userData);
+    const dateLabel = document.querySelector('.workspace-header .workspace-kicker');
+    if (dateLabel) dateLabel.textContent = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()).toUpperCase();
     
     // Set UI Elements
     document.getElementById('user-name-display').innerText = user.fullname.split(' ')[0];
@@ -105,6 +107,12 @@ function renderDemoBikeFallback(container) {
             <div class="bike-image"><div class="bike-tag">${bike.category}</div><img src="${bike.imageUrl}" alt="${bike.title}"></div>
             <div class="bike-info"><h3 class="bike-title">${bike.title}</h3><div class="bike-specs"><span>${bike.specs.feature1}</span><span>${bike.specs.feature2}</span></div><div class="bike-owner-line">Verified owner · ${bike.owner.fullname}</div><div class="bike-footer"><div class="bike-price">₹${bike.pricing.hourly} <span>/hour</span></div><a class="btn" href="bikes.html">View details</a></div></div>
         </div>`).join('');
+    addImageFallbacks(container);
+}
+
+function addImageFallbacks(container) {
+    const fallback = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"%3E%3Crect width="320" height="200" fill="%23e3f3e7"/%3E%3Ccircle cx="105" cy="145" r="27" fill="none" stroke="%2308733e" stroke-width="8"/%3E%3Ccircle cx="230" cy="145" r="27" fill="none" stroke="%2308733e" stroke-width="8"/%3E%3Cpath d="M105 145l45-55 55 55m-55-55h55l25 55m-80-55h-25" fill="none" stroke="%2308733e" stroke-width="8" stroke-linecap="round"/%3E%3Ctext x="160" y="35" text-anchor="middle" fill="%2308733e" font-family="Arial" font-size="16" font-weight="700"%3ERBike%3C/text%3E%3C/svg%3E';
+    container.querySelectorAll('img').forEach(image => image.addEventListener('error', () => { image.onerror = null; image.src = fallback; }));
 }
 
 // Fetch available bikes to book
@@ -157,6 +165,7 @@ async function fetchBikes(token) {
             `;
         });
         container.innerHTML = html;
+        addImageFallbacks(container);
     } catch (error) {
         console.error('Fetch bikes error:', error);
         renderDemoBikeFallback(document.getElementById('dashboard-bike-grid'));
