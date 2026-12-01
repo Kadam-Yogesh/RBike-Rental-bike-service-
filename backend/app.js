@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
 const mongoose = require('mongoose');
 const app = express();
 app.disable('x-powered-by');
@@ -18,8 +19,10 @@ app.get('/api/health', (req, res) => {
     const ready = mongoose.connection.readyState === 1;
     res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'unavailable' });
 });
-const webDirectory = process.env.SERVE_MOBILE_WEB === 'true'
-    ? path.join(__dirname, '../mobile/dist') : path.join(__dirname, '../frontend');
+const mobileDirectory = path.join(__dirname, '../mobile/dist');
+const frontendDirectory = path.join(__dirname, '../frontend');
+const webDirectory = process.env.SERVE_MOBILE_WEB === 'true' && fs.existsSync(mobileDirectory)
+    ? mobileDirectory : frontendDirectory;
 app.use(express.static(webDirectory, { index: 'index.html' }));
 app.use('/bike-photos', express.static(path.join(__dirname, '../uploads/bikes'), { dotfiles: 'deny', index: false, setHeaders: res => res.setHeader('X-Content-Type-Options', 'nosniff') }));
 app.use('/api/account', require('./routes/accountRoutes'));

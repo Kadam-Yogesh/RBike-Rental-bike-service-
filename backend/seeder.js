@@ -46,18 +46,22 @@ const seedData = async () => {
                 return existing || User.create(data);
             };
             const demoOwner = await getOrCreateUser('partner@rbike.demo', { fullname: 'Aarav Kulkarni', email: 'partner@rbike.demo', phone: '9000000001', password: 'RbikeDemo#2026', accountType: 'owner', ownerStatus: 'approved', address: 'Alandi, Pune', termsAccepted: true });
+            const demoOwnerTwo = await getOrCreateUser('partner2@rbike.demo', { fullname: 'Nisha Verma', email: 'partner2@rbike.demo', phone: '9000000003', password: 'RbikeDemo#2026', accountType: 'owner', ownerStatus: 'approved', address: 'Koregaon Park, Pune', termsAccepted: true });
             const demoUser = await getOrCreateUser('rider@rbike.demo', { fullname: 'Meera Shah', email: 'rider@rbike.demo', phone: '9000000002', password: 'RbikeDemo#2026', accountType: 'user', address: 'Viman Nagar, Pune', termsAccepted: true });
 
             const bikeFixtures = [
-                { title: 'Honda Activa 6G', model: 'Activa 6G', category: 'City', bikeNumber: 'MH12RB1001', imageUrl: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=900&q=80', location: 'Alandi, Pune', brand: 'Honda', fuel: 'Petrol', transmission: 'Automatic', hourly: 79, daily: 299, weekly: 1499, monthly: 4499, feature1: '110cc · Automatic', feature2: 'Helmet included' },
-                { title: 'Royal Enfield Hunter 350', model: 'Hunter 350', category: 'Road', bikeNumber: 'MH12RB1002', imageUrl: 'https://images.unsplash.com/photo-1558980394-0c7f0b70c0d4?auto=format&fit=crop&w=900&q=80', location: 'Kalyani Nagar, Pune', brand: 'Royal Enfield', fuel: 'Petrol', transmission: 'Manual', hourly: 149, daily: 599, weekly: 2999, monthly: 8999, feature1: '349cc · Manual', feature2: 'Verified partner' },
-                { title: 'Ather 450X', model: '450X Gen 3', category: 'Electric', bikeNumber: 'MH12RB1003', imageUrl: 'https://images.unsplash.com/photo-1558980664-10ea6c9d6a16?auto=format&fit=crop&w=900&q=80', location: 'Viman Nagar, Pune', brand: 'Ather', fuel: 'Electric', transmission: 'Automatic', hourly: 99, daily: 399, weekly: 1999, monthly: 5999, feature1: 'Electric · Automatic', feature2: 'Fast charging' }
+                { owner: demoOwner, title: 'Honda Activa 6G', model: 'Activa 6G', category: 'City', bikeNumber: 'MH12RB1001', imageUrl: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=900&q=80', location: 'Alandi, Pune', brand: 'Honda', fuel: 'Petrol', transmission: 'Automatic', hourly: 79, daily: 299, weekly: 1499, monthly: 4499, feature1: '110cc · Automatic', feature2: 'Helmet included' },
+                { owner: demoOwner, title: 'Royal Enfield Hunter 350', model: 'Hunter 350', category: 'Road', bikeNumber: 'MH12RB1002', imageUrl: 'https://images.unsplash.com/photo-1558980394-0c7f0b70c0d4?auto=format&fit=crop&w=900&q=80', location: 'Kalyani Nagar, Pune', brand: 'Royal Enfield', fuel: 'Petrol', transmission: 'Manual', hourly: 149, daily: 599, weekly: 2999, monthly: 8999, feature1: '349cc · Manual', feature2: 'Verified partner' },
+                { owner: demoOwner, title: 'Ather 450X', model: '450X Gen 3', category: 'Electric', bikeNumber: 'MH12RB1003', imageUrl: 'https://images.unsplash.com/photo-1558980664-10ea6c9d6a16?auto=format&fit=crop&w=900&q=80', location: 'Viman Nagar, Pune', brand: 'Ather', fuel: 'Electric', transmission: 'Automatic', hourly: 99, daily: 399, weekly: 1999, monthly: 5999, feature1: 'Electric · Automatic', feature2: 'Fast charging' },
+                { owner: demoOwnerTwo, title: 'TVS Ntorq 125', model: 'Ntorq 125 Race', category: 'City', bikeNumber: 'MH12RB1004', imageUrl: 'https://images.unsplash.com/photo-1558980394-0c7f0b70c0d4?auto=format&fit=crop&w=900&q=80', location: 'Koregaon Park, Pune', brand: 'TVS', fuel: 'Petrol', transmission: 'Automatic', hourly: 89, daily: 329, weekly: 1649, monthly: 4999, feature1: '125cc · Automatic', feature2: 'Bluetooth console' },
+                { owner: demoOwnerTwo, title: 'KTM Duke 200', model: 'Duke 200', category: 'Road', bikeNumber: 'MH12RB1005', imageUrl: 'https://images.unsplash.com/photo-1558980664-10ea6c9d6a16?auto=format&fit=crop&w=900&q=80', location: 'Baner, Pune', brand: 'KTM', fuel: 'Petrol', transmission: 'Manual', hourly: 169, daily: 649, weekly: 3249, monthly: 9499, feature1: '199cc · Manual', feature2: 'Performance ride' },
+                { owner: demoOwnerTwo, title: 'Hero Xpulse 200', model: 'Xpulse 200 4V', category: 'Adventure', bikeNumber: 'MH12RB1006', imageUrl: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=900&q=80', location: 'Wakad, Pune', brand: 'Hero', fuel: 'Petrol', transmission: 'Manual', hourly: 139, daily: 549, weekly: 2749, monthly: 7999, feature1: '200cc · Manual', feature2: 'Adventure ready' }
             ];
             const bikes = [];
             for (const fixture of bikeFixtures) {
                 const bike = await Bike.findOneAndUpdate(
                     { bikeNumber: fixture.bikeNumber },
-                    { $setOnInsert: { title: fixture.title, model: fixture.model, category: fixture.category, bikeNumber: fixture.bikeNumber, imageUrl: fixture.imageUrl, location: fixture.location, owner: demoOwner._id, status: 'approved', isAvailable: true, details: { brand: fixture.brand, year: 2024, odometer: 4200, fuel: fixture.fuel, transmission: fixture.transmission, description: 'Showcase vehicle maintained by an RBike verified partner.' }, pricing: { hourly: fixture.hourly, daily: fixture.daily, weekly: fixture.weekly, monthly: fixture.monthly }, specs: { feature1: fixture.feature1, feature2: fixture.feature2 }, rentalPolicy: { deposit: 1000, kilometres: 100, extraKm: 8 }, pickup: { city: 'Pune', hours: '06:00 - 22:00' } } },
+                    { $setOnInsert: { title: fixture.title, model: fixture.model, category: fixture.category, bikeNumber: fixture.bikeNumber, imageUrl: fixture.imageUrl, location: fixture.location, owner: fixture.owner._id, status: 'approved', isAvailable: true, details: { brand: fixture.brand, year: 2024, odometer: 4200, fuel: fixture.fuel, transmission: fixture.transmission, description: 'Showcase vehicle maintained by an RBike verified partner.' }, pricing: { hourly: fixture.hourly, daily: fixture.daily, weekly: fixture.weekly, monthly: fixture.monthly }, specs: { feature1: fixture.feature1, feature2: fixture.feature2 }, rentalPolicy: { deposit: 1000, kilometres: 100, extraKm: 8 }, pickup: { city: 'Pune', hours: '06:00 - 22:00' } } },
                     { upsert: true, new: true }
                 );
                 bikes.push(bike);
@@ -87,12 +91,12 @@ const seedData = async () => {
             );
             await Payment.findOneAndUpdate(
                 { booking: demoBooking._id },
-                { $setOnInsert: { booking: demoBooking._id, user: demoUser._id, orderId: 'order_demo_booking_001', paymentId: 'pay_demo_booking_001', amount: 598, currency: 'INR', status: 'captured', active: true } },
+                { $setOnInsert: { booking: demoBooking._id, user: demoUser._id, orderId: 'order_demo_booking_001', paymentId: 'pay_demo_booking_001', amount: 59800, currency: 'INR', status: 'captured', active: true } },
                 { upsert: true }
             );
             await Payment.findOneAndUpdate(
                 { subscription: activeSubscription._id },
-                { $setOnInsert: { subscription: activeSubscription._id, user: demoUser._id, orderId: 'order_demo_subscription_001', paymentId: 'pay_demo_subscription_001', amount: 299, currency: 'INR', status: 'captured', active: true } },
+                { $setOnInsert: { subscription: activeSubscription._id, user: demoUser._id, orderId: 'order_demo_subscription_001', paymentId: 'pay_demo_subscription_001', amount: 29900, currency: 'INR', status: 'captured', active: true } },
                 { upsert: true }
             );
             await PaymentWebhookEvent.findOneAndUpdate(
@@ -112,7 +116,7 @@ const seedData = async () => {
                 { $setOnInsert: { actor: adminUser._id, subject: demoOwner._id, action: 'owner_application_approved', reason: 'Demo partner verified for showcase data.' } },
                 { upsert: true }
             );
-            console.log('[SEEDER] Demo data is ready across users, bikes, bookings, rides, join requests, payments, subscriptions and audit logs.');
+            console.log('[SEEDER] Demo data is ready: 1 rider, 2 partners, 6 bikes, bookings, rides, payments, subscriptions and audit logs.');
         }
 
         // 3. NO DUMMY REVENUE: We do not create dummy bookings. 
