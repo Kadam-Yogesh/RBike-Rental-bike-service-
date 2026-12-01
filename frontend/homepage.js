@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const theme = document.createElement('script'); theme.src = 'theme-loader.js'; document.head.appendChild(theme);
     const navbar = document.getElementById('navbar');
     const loginButton = document.getElementById('login-btn');
     document.querySelector('.user-card')?.setAttribute('href', 'auth.html?role=rider&mode=register');

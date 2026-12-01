@@ -1,4 +1,5 @@
 'use strict';
+const theme = document.createElement('script'); theme.src = 'theme-loader.js'; document.head.appendChild(theme);
 const portals = {
     rider: { name: 'Rider', accountType: 'user', headline: 'Your next ride starts here.', description: 'More freedom, fewer detours. Find a bike or a shared ride that fits your day.', benefits: ['Browse available bikes', 'Book and track your journeys', 'Manage payments and your profile'] },
     partner: { name: 'Partner', accountType: 'owner', headline: 'Put your bike to work.', description: 'A dedicated workspace for your bikes, availability and rental requests.', benefits: ['Apply for verified partner access', 'Add bikes and manage listings', 'Track your rental bookings'] },

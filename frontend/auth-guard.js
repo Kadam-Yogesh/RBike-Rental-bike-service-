@@ -2,6 +2,7 @@
 
 // Shared page guard. The server is the source of truth; localStorage only supplies the token.
 (() => {
+    const theme = document.createElement('script'); theme.src = 'theme-loader.js'; document.head.appendChild(theme);
     const page = location.pathname.split('/').pop().toLowerCase();
     const allowedByPage = {
         'dashboard.html': ['rider'],

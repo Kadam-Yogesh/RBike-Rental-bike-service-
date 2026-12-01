@@ -1,4 +1,5 @@
 const API_BASE_URL = window.location.origin;
+const theme = document.createElement('script'); theme.src = 'theme-loader.js'; document.head.appendChild(theme);
 
 let allBikes = [];
 

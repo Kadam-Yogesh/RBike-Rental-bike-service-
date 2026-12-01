@@ -1,3 +1,4 @@
+const theme = document.createElement('script'); theme.src = 'theme-loader.js'; document.head.appendChild(theme);
 // Wait for the entire HTML document to load
 document.addEventListener("DOMContentLoaded", () => {
     

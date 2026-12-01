@@ -1,4 +1,5 @@
 /* Membership prices and eligibility always come from the server. */
+const theme = document.createElement('script'); theme.src = 'theme-loader.js'; document.head.appendChild(theme);
 const memberUser = JSON.parse(localStorage.getItem('user') || 'null');
 const memberState = { plans: [], subscriptions: [], configured: false, busy: false };
 const memberMoney = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(value);

@@ -1,0 +1,41 @@
+:root {
+    --rb-green: #08733e; --rb-deep: #0b2e22; --rb-mint: #e7f5ea; --rb-pale: #f5faf6;
+    --rb-ink: #153328; --rb-muted: #6b8174; --rb-line: #d9e9dd; --rb-radius: 14px;
+    --rb-shadow: 0 12px 30px rgba(11, 46, 34, .08); --rb-focus: 0 0 0 3px rgba(8, 115, 62, .2);
+}
+body { font-family: Inter, 'DM Sans', system-ui, sans-serif; }
+button, input, select, textarea { font: inherit; }
+button, .btn, .button, .auth-btn { border-radius: var(--rb-radius); transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+button:hover, .btn:hover, .button:hover, .auth-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(8, 115, 62, .16); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: none; box-shadow: var(--rb-focus); }
+input, select, textarea { border-color: var(--rb-line); border-radius: 11px; }
+body:not(.workspace) { background: var(--rb-pale); color: var(--rb-ink); }
+body:not(.workspace) #navbar, body:not(.workspace) .portal-nav { background: var(--rb-deep); border-color: var(--rb-deep); }
+body:not(.workspace) #navbar a, body:not(.workspace) .portal-nav a { color: #e7f5ea; }
+body:not(.workspace) .btn, body:not(.workspace) .button, body:not(.workspace) .auth-btn { background: var(--rb-green); border-color: var(--rb-green); color: #fff; }
+body:not(.workspace) .btn-outline { color: var(--rb-green); border-color: var(--rb-green); background: #fff; }
+.bike-card, .modal-content, .content-card, .stat-card, .form-container, .details-container { border-color: var(--rb-line); box-shadow: var(--rb-shadow); }
+.bike-tag, .status-pill, .badge { border-radius: 999px; }
+.empty-state { color: var(--rb-muted); background: #fff; border: 1px dashed #bfd9c6; border-radius: var(--rb-radius); }
+.workspace { background: var(--rb-pale); color: var(--rb-ink); }
+.workspace-sidebar, .partner-sidebar, .admin-workspace .sidebar { background: var(--rb-deep) !important; }
+.workspace-sidebar nav a.active, .workspace-sidebar nav a:hover, .partner-sidebar nav a:hover { background: #1d543d; color: #fff; }
+.workspace .primary-action, .partner-workspace button, .partner-workspace .button { background: var(--rb-green); color: #fff; border-color: var(--rb-green); }
+.workspace-bike-grid .bike-card, .workspace-list .booking-item, .profile-card, .partner-main section { box-shadow: var(--rb-shadow); border-color: var(--rb-line); }
+.route-planner { border-color: #c9e4d0; box-shadow: var(--rb-shadow); }
+.sidebar-signout, .partner-sidebar button { color: #b9d8c3; }
+.sidebar-signout:hover, .partner-sidebar button:hover { color: #fff; background: #1d543d; }
+.admin-workspace { background: var(--rb-pale) !important; color: var(--rb-ink) !important; }
+.admin-workspace .admin-welcome h1, .admin-workspace .admin-section h2, .admin-workspace .stat-value { color: var(--rb-ink); }
+.admin-workspace .sidebar-menu .menu-item.active, .admin-workspace .sidebar-menu .menu-item:hover { background: #1d543d; color: #fff; }
+.admin-workspace .stat-card, .admin-workspace .content-card { border-color: var(--rb-line); box-shadow: var(--rb-shadow); }
+.admin-workspace .stat-value { color: var(--rb-green); }
+.admin-workspace #stat-pending-joins, .admin-workspace #stat-revenue { color: var(--rb-green) !important; }
+body.membership-page, body.ride-sharing-page { background: var(--rb-pale) !important; color: var(--rb-ink) !important; }
+@media (max-width: 700px) {
+    .workspace-sidebar, .partner-sidebar { overflow-x: auto; }
+    .sidebar-signout, .partner-sidebar button { position: sticky; bottom: 0; z-index: 2; }
+    .workspace-header, .partner-header { gap: 16px; flex-wrap: wrap; }
+    .route-form { grid-template-columns: 1fr !important; }
+    .route-form label, .route-form button { grid-column: 1 / -1 !important; width: 100%; }
+}
