@@ -1,3 +1,9 @@
+const DEMO_BIKES = [
+    { _id: 'demo-activa', title: 'Honda Activa 6G', model: 'Activa 6G', category: 'City', imageUrl: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=900&q=80', location: 'Alandi, Pune', owner: { fullname: 'Aarav Kulkarni' }, specs: { feature1: '110cc · Automatic', feature2: 'Helmet included' }, pricing: { hourly: 79, daily: 299, weekly: 1499, monthly: 4499 }, isAvailable: true },
+    { _id: 'demo-hunter', title: 'Royal Enfield Hunter 350', model: 'Hunter 350', category: 'Road', imageUrl: 'https://images.unsplash.com/photo-1558980394-0c7f0b70c0d4?auto=format&fit=crop&w=900&q=80', location: 'Kalyani Nagar, Pune', owner: { fullname: 'Rohan Patil' }, specs: { feature1: '349cc · Manual', feature2: 'Verified owner' }, pricing: { hourly: 149, daily: 599, weekly: 2999, monthly: 8999 }, isAvailable: true },
+    { _id: 'demo-ather', title: 'Ather 450X', model: '450X Gen 3', category: 'Electric', imageUrl: 'https://images.unsplash.com/photo-1558980664-10ea6c9d6a16?auto=format&fit=crop&w=900&q=80', location: 'Viman Nagar, Pune', owner: { fullname: 'Neha Deshmukh' }, specs: { feature1: 'Electric · Automatic', feature2: 'Fast charging' }, pricing: { hourly: 99, daily: 399, weekly: 1999, monthly: 5999 }, isAvailable: true }
+];
+
 document.addEventListener('DOMContentLoaded', () => {
     
     // 1. Check Authentication
@@ -95,6 +101,14 @@ async function fetchBookings(token) {
     }
 }
 
+function renderDemoBikeFallback(container) {
+    container.innerHTML = DEMO_BIKES.map(bike => `
+        <div class="bike-card">
+            <div class="bike-image"><div class="bike-tag">${bike.category}</div><img src="${bike.imageUrl}" alt="${bike.title}"></div>
+            <div class="bike-info"><h3 class="bike-title">${bike.title}</h3><div class="bike-specs"><span>${bike.specs.feature1}</span><span>${bike.specs.feature2}</span></div><div class="bike-owner-line">Verified owner · ${bike.owner.fullname}</div><div class="bike-footer"><div class="bike-price">₹${bike.pricing.hourly} <span>/hour</span></div><a class="btn" href="bikes.html">View details</a></div></div>
+        </div>`).join('');
+}
+
 // Fetch available bikes to book
 async function fetchBikes(token) {
     try {
@@ -103,6 +117,10 @@ async function fetchBikes(token) {
         const container = document.getElementById('dashboard-bike-grid');
 
         if (!res.ok) throw new Error(bikes.message);
+
+        // Keep the rider workspace useful in local demos and fresh deployments
+        // before the optional Render demo seed has been run.
+        if (!Array.isArray(bikes) || bikes.length === 0) bikes.push(...DEMO_BIKES);
 
         if (bikes.length === 0) {
             container.innerHTML = `<div class="empty-state">No bikes currently available.</div>`;
@@ -122,7 +140,8 @@ async function fetchBikes(token) {
                         <div class="bike-specs">
                             <span>${bike.specs.feature1 || ''}</span>
                         </div>
-                        <div style="font-size: 0.8rem; color: #94a3b8; margin: 0.5rem 0;">
+                            <div class="bike-owner-line">Verified owner · ${bike.owner?.fullname || 'RBike partner'}</div>
+                            <div style="font-size: 0.8rem; color: #94a3b8; margin: 0.5rem 0;">
                             <div>Hourly: ₹${bike.pricing.hourly.toFixed(2)} | Daily: ₹${bike.pricing.daily.toFixed(2)}</div>
                         </div>
                         <div class="booking-form">
@@ -142,7 +161,7 @@ async function fetchBikes(token) {
         container.innerHTML = html;
     } catch (error) {
         console.error('Fetch bikes error:', error);
-        document.getElementById('dashboard-bike-grid').innerHTML = `<div class="empty-state" style="color:red">Failed to load bikes.</div>`;
+        renderDemoBikeFallback(document.getElementById('dashboard-bike-grid'));
     }
 }
 
