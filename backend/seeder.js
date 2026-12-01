@@ -3,6 +3,12 @@ const Bike = require('./models/Bike');
 const Booking = require('./models/Booking');
 const User = require('./models/User');
 const Ride = require('./models/Ride');
+const Payment = require('./models/Payment');
+const PaymentWebhookEvent = require('./models/PaymentWebhookEvent');
+const SubscriptionPlan = require('./models/SubscriptionPlan');
+const Subscription = require('./models/Subscription');
+const JoinRequest = require('./models/JoinRequest');
+const AuditLog = require('./models/AuditLog');
 
 /**
  * Seeder for RBike Platform
@@ -67,7 +73,46 @@ const seedData = async () => {
                 { $setOnInsert: { driver: demoOwner._id, bike: bikes[1]._id, booking: demoBooking._id, bikeDetails: { model: bikes[1].model, number: bikes[1].bikeNumber }, from: 'Alandi', to: 'Hadapsar', date: new Date(Date.now() + 86400000), time: '08:30', seatsTotal: 1, seatsAvailable: 1, pricePerSeat: 89, adminStatus: 'approved', status: 'open', route: { distanceMeters: 24000, durationSeconds: 3600 } } },
                 { upsert: true }
             );
-            console.log('[SEEDER] Demo rider, partner, bikes, booking and shared ride are ready.');
+            const planFixtures = [
+                { _id: 'basic-monthly', name: 'RBiKe Basic', audience: 'rider', period: 'monthly', price: 1, rideLimit: 0, discountPercent: 0 },
+                { _id: 'student-monthly', name: 'RBiKe Student', audience: 'rider', period: 'monthly', price: 149, rideLimit: 10, discountPercent: 10 },
+                { _id: 'plus-monthly', name: 'RBiKe Plus', audience: 'rider', period: 'monthly', price: 299, rideLimit: 25, discountPercent: 15 },
+                { _id: 'premium-yearly', name: 'RBiKe Premium', audience: 'rider', period: 'yearly', price: 2499, rideLimit: 100, discountPercent: 20 }
+            ];
+            for (const plan of planFixtures) await SubscriptionPlan.findOneAndUpdate({ _id: plan._id }, { $setOnInsert: { ...plan, enabled: true } }, { upsert: true });
+            const activeSubscription = await Subscription.findOneAndUpdate(
+                { user: demoUser._id, audience: 'rider' },
+                { $setOnInsert: { user: demoUser._id, planId: 'plus-monthly', name: 'RBiKe Plus', audience: 'rider', period: 'monthly', price: 299, rideLimit: 25, ridesUsed: 4, discountPercent: 15, status: 'active', open: true, startsAt: new Date(Date.now() - 7 * 86400000), expiresAt: new Date(Date.now() + 23 * 86400000) } },
+                { upsert: true, new: true }
+            );
+            await Payment.findOneAndUpdate(
+                { booking: demoBooking._id },
+                { $setOnInsert: { booking: demoBooking._id, user: demoUser._id, orderId: 'order_demo_booking_001', paymentId: 'pay_demo_booking_001', amount: 598, currency: 'INR', status: 'captured', active: true } },
+                { upsert: true }
+            );
+            await Payment.findOneAndUpdate(
+                { subscription: activeSubscription._id },
+                { $setOnInsert: { subscription: activeSubscription._id, user: demoUser._id, orderId: 'order_demo_subscription_001', paymentId: 'pay_demo_subscription_001', amount: 299, currency: 'INR', status: 'captured', active: true } },
+                { upsert: true }
+            );
+            await PaymentWebhookEvent.findOneAndUpdate(
+                { eventId: 'evt_demo_payment_captured_001' },
+                { $setOnInsert: { eventId: 'evt_demo_payment_captured_001', eventType: 'payment.captured' } },
+                { upsert: true }
+            );
+            const demoRide = await Ride.findOne({ from: 'Alandi', to: 'Hadapsar', driver: demoOwner._id });
+            await JoinRequest.findOneAndUpdate(
+                { ride: demoRide._id, passenger: demoUser._id },
+                { $setOnInsert: { ride: demoRide._id, driver: demoOwner._id, passenger: demoUser._id, seatsRequested: 1, status: 'approved', subtotal: 89, totalPrice: 89, discountAmount: 0, discountPercent: 0, message: 'I can meet at the Alandi bus stop.', paymentStatus: 'paid', driverApprovedAt: new Date(), adminApprovedAt: new Date() } },
+                { upsert: true }
+            );
+            const adminUser = await User.findOne({ role: 'admin' });
+            if (adminUser) await AuditLog.findOneAndUpdate(
+                { actor: adminUser._id, subject: demoOwner._id, action: 'owner_application_approved' },
+                { $setOnInsert: { actor: adminUser._id, subject: demoOwner._id, action: 'owner_application_approved', reason: 'Demo partner verified for showcase data.' } },
+                { upsert: true }
+            );
+            console.log('[SEEDER] Demo data is ready across users, bikes, bookings, rides, join requests, payments, subscriptions and audit logs.');
         }
 
         // 3. NO DUMMY REVENUE: We do not create dummy bookings. 

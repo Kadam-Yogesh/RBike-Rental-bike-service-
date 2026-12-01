@@ -21,7 +21,7 @@ async function start() {
         const legacy = indexes.find(index => index.name === 'booking_1_active_1');
         if (legacy) await Payment.collection.dropIndex(legacy.name);
         await Promise.all([Payment.createIndexes(), require('./models/Subscription').createIndexes()]);
-        if (process.env.SEED_ADMIN === 'true') await seedData();
+        if (process.env.SEED_ADMIN === 'true' || process.env.SEED_DEMO === 'true') await seedData();
         app.listen(PORT, () => console.log(`RBiKe listening on http://localhost:${PORT}`));
     } catch (error) { console.error('Startup failed:', error.message); process.exitCode = 1; }
 }
