@@ -8,6 +8,12 @@ const generateToken = (id) => {
     });
 };
 
+const getPortal = user => user.role === 'admin'
+    ? 'admin'
+    : user.accountType === 'owner' || ['approved', 'pending'].includes(user.ownerStatus)
+        ? 'partner'
+        : 'rider';
+
 // @desc    Register user
 // @route   POST /api/auth/register
 // @access  Public
@@ -56,6 +62,7 @@ exports.register = async (req, res) => {
                 role: user.role,
                 accountType: user.accountType || 'user',
                 ownerStatus: user.ownerStatus || 'none',
+                portal: getPortal(user),
                 token: generateToken(user._id)
             });
         } else {
@@ -73,10 +80,11 @@ exports.register = async (req, res) => {
 // @access  Public
 exports.login = async (req, res) => {
     try {
-        const { password, portal } = req.body;
+        const { password } = req.body;
+        const requestedPortal = req.body.portal === 'user' ? 'rider' : req.body.portal === 'owner' ? 'partner' : req.body.portal;
         const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
         const phone = typeof req.body.phone === 'string' ? req.body.phone.trim() : '';
-        if ((portal !== undefined && !['user', 'owner', 'admin'].includes(portal)) || typeof password !== 'string') {
+        if ((requestedPortal !== undefined && !['rider', 'partner', 'admin'].includes(requestedPortal)) || typeof password !== 'string') {
             return res.status(400).json({ message: 'Choose a valid portal and enter your password.' });
         }
 
@@ -89,10 +97,9 @@ exports.login = async (req, res) => {
         const user = await User.findOne(query);
 
         if (user && (await user.comparePassword(password))) {
-            const accountPortal = user.role === 'admin' ? 'admin'
-                : user.accountType === 'owner' || user.ownerStatus === 'approved' || user.ownerStatus === 'pending' ? 'owner' : 'user';
-            if (portal !== undefined && portal !== accountPortal) {
-                return res.status(403).json({ message: `This account belongs to the ${accountPortal === 'owner' ? 'bike rider / owner' : accountPortal} portal. Please choose that option to sign in.`, portal: accountPortal });
+            const accountPortal = getPortal(user);
+            if (requestedPortal !== undefined && requestedPortal !== accountPortal) {
+                return res.status(403).json({ message: `This account belongs to the ${accountPortal} portal. Please choose that option to sign in.`, portal: accountPortal });
             }
             res.json({
                 _id: user._id,
@@ -103,6 +110,7 @@ exports.login = async (req, res) => {
                 role: user.role,
                 accountType: user.accountType || 'user',
                 ownerStatus: user.ownerStatus || 'none',
+                portal: accountPortal,
                 token: generateToken(user._id)
             });
         } else {
