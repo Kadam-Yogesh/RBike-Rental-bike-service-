@@ -4,6 +4,7 @@ const DEMO_BIKES = [
     { _id: 'demo-ather', title: 'Ather 450X', model: '450X Gen 3', category: 'Electric', imageUrl: 'https://images.unsplash.com/photo-1558980664-10ea6c9d6a16?auto=format&fit=crop&w=900&q=80', location: 'Viman Nagar, Pune', owner: { fullname: 'Neha Deshmukh' }, specs: { feature1: 'Electric · Automatic', feature2: 'Fast charging' }, pricing: { hourly: 99, daily: 399, weekly: 1999, monthly: 5999 }, isAvailable: true }
 ];
 
+const dashboardGuard = document.createElement('script'); dashboardGuard.src = 'auth-guard.js'; document.head.appendChild(dashboardGuard);
 document.addEventListener('DOMContentLoaded', () => {
     
     // 1. Check Authentication
@@ -14,8 +15,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const user = JSON.parse(userData);
-    if (user.role === 'admin') { location.replace('admin.html'); return; }
-    if (user.accountType === 'owner' || ['pending', 'approved'].includes(user.ownerStatus)) { location.replace('partner.html'); return; }
     
     // Set UI Elements
     document.getElementById('user-name-display').innerText = user.fullname.split(' ')[0];
@@ -52,8 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Logout function
 function logout() {
-    localStorage.removeItem('user');
-    window.location.href = 'auth.html';
+    window.RBikeLogout ? window.RBikeLogout() : (localStorage.removeItem('user'), location.replace('index.html'));
 }
 
 // Fetch user's bookings

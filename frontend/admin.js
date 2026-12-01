@@ -1,6 +1,7 @@
+if (!document.querySelector('script[src="auth-guard.js"]')) { const adminGuard = document.createElement('script'); adminGuard.src = 'auth-guard.js'; document.head.appendChild(adminGuard); }
 document.addEventListener('DOMContentLoaded', () => {
     const user = JSON.parse(localStorage.getItem('user'));
-    if (!user || user.role !== 'admin') { window.location.href = 'auth.html?role=admin&mode=login'; return; }
+    if (!user?.token) { window.location.replace('auth.html?role=admin&mode=login'); return; }
 
     loadStats();
     loadRides();
@@ -440,4 +441,4 @@ async function loadRides() {
     } catch (err) {}
 }
 
-function logout() { localStorage.removeItem('user'); window.location.href = 'index.html'; }
+function logout() { window.RBikeLogout ? window.RBikeLogout() : (localStorage.removeItem('user'), location.replace('index.html')); }

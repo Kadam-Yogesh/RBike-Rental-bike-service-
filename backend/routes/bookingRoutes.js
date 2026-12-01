@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { createBooking, getUserBookings, getBookingById } = require('../controllers/bookingController');
-const { protect } = require('../middleware/authMiddleware');
+const { protect, authorize } = require('../middleware/authMiddleware');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
@@ -34,11 +34,11 @@ const upload = multer({
     fileFilter: (req, file, cb) => cb(null, ['image/jpeg', 'image/png', 'image/webp'].includes(file.mimetype))
 });
 
-router.post('/', protect, upload.fields([
+router.post('/', protect, authorize('rider'), upload.fields([
     { name: 'licenseImage', maxCount: 1 },
     { name: 'aadhaarImage', maxCount: 1 }
 ]), validateBookingImages, createBooking);
-router.get('/my-bookings', protect, getUserBookings);
-router.get('/:id', protect, getBookingById);
+router.get('/my-bookings', protect, authorize('rider'), getUserBookings);
+router.get('/:id', protect, authorize('rider', 'partner', 'admin'), getBookingById);
 
 module.exports = router;

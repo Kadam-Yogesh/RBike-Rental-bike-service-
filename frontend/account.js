@@ -1,6 +1,7 @@
 'use strict';
+if (!document.querySelector('script[src="auth-guard.js"]')) { const accountGuard = document.createElement('script'); accountGuard.src = 'auth-guard.js'; document.head.appendChild(accountGuard); }
 const session = JSON.parse(localStorage.getItem('user') || 'null');
-if (!session?.token) location.replace(document.getElementById('application') ? 'auth.html?role=owner&mode=login' : 'auth.html?role=user&mode=login');
+if (!session?.token) location.replace('auth.html?mode=login');
 const message = document.getElementById('message');
 async function request(path, method = 'GET', body) {
     const response = await fetch(path, { method, headers: { Authorization: `Bearer ${session.token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
@@ -78,4 +79,4 @@ async function start() {
     }
 }
 start().catch(e => { message.textContent = e.message; });
-document.getElementById('partner-logout')?.addEventListener('click', () => { localStorage.removeItem('user'); location.assign('auth.html'); });
+document.getElementById('partner-logout')?.addEventListener('click', () => window.RBikeLogout ? window.RBikeLogout() : (localStorage.removeItem('user'), location.replace('index.html')));

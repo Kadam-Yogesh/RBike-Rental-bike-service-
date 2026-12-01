@@ -1,4 +1,5 @@
 // ride-sharing.js
+if (!document.querySelector('script[src="auth-guard.js"]')) { const rideGuard = document.createElement('script'); rideGuard.src = 'auth-guard.js'; document.head.appendChild(rideGuard); }
 
 document.addEventListener('DOMContentLoaded', () => {
     initApp();
@@ -322,7 +323,4 @@ function handleSearch(e) {
     fetchRides(q);
 }
 
-function logout() {
-    localStorage.removeItem('user');
-    window.location.href = 'index.html';
-}
+function logout() { window.RBikeLogout ? window.RBikeLogout() : (localStorage.removeItem('user'), location.replace('index.html')); }

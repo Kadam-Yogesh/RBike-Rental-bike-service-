@@ -2,7 +2,7 @@ const express = require('express');
 const User = require('../models/User');
 const Bike = require('../models/Bike');
 const Booking = require('../models/Booking');
-const { protect, approvedOwner } = require('../middleware/authMiddleware');
+const { protect, authorize, approvedOwner } = require('../middleware/authMiddleware');
 const router = express.Router();
 router.use(protect);
 router.patch('/profile', async (req, res) => {
@@ -17,7 +17,7 @@ router.post('/bookings/:id/cancel', async (req, res) => {
     if (!booking) return res.status(409).json({ message: 'Only your own pending, unpaid bookings can be cancelled. Contact the owner for an approved or paid booking.' });
     res.json({ message: 'Booking cancelled.', booking });
 });
-router.get('/owner', async (req, res) => {
+router.get('/owner', authorize('partner', 'admin'), async (req, res) => {
     const bikes = await Bike.find({ owner: req.user._id }).sort({ createdAt: -1 });
     const bookings = await Booking.find({ bike: { $in: bikes.map(b => b._id) } }).select('-licenseImage -aadhaarImage -licenseNumber').populate('bike', 'title').populate('user', 'fullname').sort({ bookingDate: -1 });
     res.json({ bikes, bookings });
