@@ -1,31 +1,40 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Choose Your Portal - RBike</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Outfit:wght@500;600;700&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="portal.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose Your Portal — RBike</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="theme.css">
 </head>
-<body class="portal-page">
-    <nav class="portal-nav"><a href="index.html" class="logo">R<span>Bike</span></a><a href="index.html">← Back to home</a></nav>
-    <main class="portal-main">
-        <header class="portal-heading"><span class="portal-eyebrow">WELCOME TO RBIKE</span><h1>A space for every journey.</h1><p>Choose how you want to use RBike to get started.</p></header>
+<body class="auth-page">
+    <nav class="public-navbar">
+        <a href="index.html" class="brand-mark">RB<span>ike</span></a>
+        <a class="nav-back" href="index.html">← Back to home</a>
+    </nav>
+    <main class="auth-main">
+        <header class="auth-heading">
+            <span class="eyebrow">WELCOME TO RBIKE</span>
+            <h1>A space for every journey.</h1>
+            <p>Choose your RBike portal to continue.</p>
+        </header>
         <div class="portal-selector" role="group" aria-label="Choose your portal">
-            <button class="portal-option role-user" type="button" data-portal="user" aria-pressed="false"><span class="role-icon" aria-hidden="true">↗</span><span><strong>User</strong><small>Find &amp; book your next ride</small></span><span class="option-check" aria-hidden="true">✓</span></button>
-            <button class="portal-option role-owner" type="button" data-portal="owner" aria-pressed="false"><span class="role-icon" aria-hidden="true">◎</span><span><strong>Bike Rider / Owner</strong><small>Add bikes &amp; manage rentals</small></span><span class="option-check" aria-hidden="true">✓</span></button>
-            <button class="portal-option role-admin" type="button" data-portal="admin" aria-pressed="false"><span class="role-icon" aria-hidden="true">▦</span><span><strong>Admin</strong><small>Manage &amp; review the platform</small></span><span class="option-check" aria-hidden="true">✓</span></button>
+            <button class="portal-option" type="button" data-portal="rider" aria-pressed="false"><span class="role-icon" aria-hidden="true">R</span><span><strong>Rider</strong><small>Find and book your next ride</small></span><span class="option-check" aria-hidden="true">✓</span></button>
+            <button class="portal-option" type="button" data-portal="partner" aria-pressed="false"><span class="role-icon" aria-hidden="true">P</span><span><strong>Partner</strong><small>List bikes and manage rentals</small></span><span class="option-check" aria-hidden="true">✓</span></button>
+            <button class="portal-option" type="button" data-portal="admin" aria-pressed="false"><span class="role-icon" aria-hidden="true">A</span><span><strong>Admin</strong><small>Manage and review RBike</small></span><span class="option-check" aria-hidden="true">✓</span></button>
         </div>
         <section id="auth-workspace" class="portal-workspace" hidden aria-label="Account access">
-            <aside class="portal-story"><span id="portal-label" class="portal-eyebrow"></span><h2 id="portal-headline"></h2><p id="portal-description"></p><div class="journey-lines" aria-hidden="true"><span></span><span></span><span></span><b>R</b></div><ul id="portal-benefits"></ul><a href="auth.html" class="change-portal">← Choose a different portal</a></aside>
+            <aside class="portal-story"><span id="portal-label" class="eyebrow"></span><h2 id="portal-headline"></h2><p id="portal-description"></p><div class="journey-lines" aria-hidden="true"><span></span><span></span><span></span><b>R</b></div><ul id="portal-benefits"></ul><a href="auth.html" class="change-portal">← Choose a different portal</a></aside>
             <div class="portal-form-panel">
                 <div class="auth-tabs" id="auth-tabs"><button type="button" class="auth-tab" data-mode="login">Login</button><button type="button" class="auth-tab" data-mode="register">Register</button></div>
                 <p id="auth-message" role="status" aria-live="polite" hidden></p>
                 <form id="login-form" class="auth-form">
                     <h2 id="login-heading">Welcome back</h2><p id="login-description">Sign in to continue your journey.</p>
                     <div class="input-group"><label for="login-identifier">Email or phone number</label><input id="login-identifier" autocomplete="username" required placeholder="you@example.com"></div>
-                    <div class="input-group"><label for="login-password">Password</label><input type="password" id="login-password" autocomplete="current-password" required placeholder="Enter your password"></div>
+                    <div class="input-group"><label for="login-password">Password</label><div class="password-wrap"><input type="password" id="login-password" autocomplete="current-password" required placeholder="Enter your password"><button type="button" class="password-toggle" data-target="login-password" aria-label="Show password">Show</button></div></div>
                     <button type="submit" class="btn auth-btn">Login</button>
-                    <p id="admin-help" class="portal-note" hidden>Use your assigned administrator account. Contact the platform administrator if you need access.</p>
+                    <p id="admin-help" class="portal-note" hidden>Use your assigned administrator account. Public admin registration is disabled.</p>
                 </form>
                 <form id="register-form" class="auth-form">
                     <h2 id="register-heading">Create an account</h2><p id="registration-description"></p>
@@ -33,13 +42,13 @@
                     <div class="input-group"><label for="reg-email">Email address</label><input type="email" id="reg-email" autocomplete="email" required placeholder="you@example.com"></div>
                     <div class="input-group"><label for="reg-phone">Phone number</label><input type="tel" id="reg-phone" autocomplete="tel" pattern="[+]?[0-9]{10,15}" required placeholder="Your mobile number"></div>
                     <div class="input-group"><label for="reg-address">Address <small>(optional)</small></label><input id="reg-address" autocomplete="street-address" placeholder="Street, city and state"></div>
-                    <div class="input-group"><label for="reg-password">Password</label><input type="password" id="reg-password" autocomplete="new-password" minlength="6" maxlength="128" required placeholder="At least 6 characters"></div>
+                    <div class="input-group"><label for="reg-password">Password</label><div class="password-wrap"><input type="password" id="reg-password" autocomplete="new-password" minlength="6" maxlength="128" required placeholder="At least 6 characters"><button type="button" class="password-toggle" data-target="reg-password" aria-label="Show password">Show</button></div></div>
                     <div class="checkbox-group"><input type="checkbox" id="terms-checkbox" required><label for="terms-checkbox">I agree to the <a id="registration-terms" href="terms-user.html" target="_blank" rel="noopener">Terms &amp; Conditions</a></label></div>
                     <button type="submit" class="btn auth-btn">Create account</button>
                 </form>
             </div>
         </section>
-        <p id="portal-intro" class="portal-footnote">Three dedicated spaces. One connected community.<br>Choose a portal above to register or sign in.</p>
+        <p id="portal-intro" class="auth-footnote">Three dedicated spaces. One connected community.<br>Choose a portal above to register or sign in.</p>
     </main>
     <script src="auth.js"></script>
 </body>
