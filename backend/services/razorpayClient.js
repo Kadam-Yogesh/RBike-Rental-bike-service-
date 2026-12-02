@@ -4,19 +4,22 @@ function getPaymentProvider() {
     return (process.env.PAYMENT_PROVIDER || 'RAZORPAY').trim().toUpperCase();
 }
 
+function getRazorpaySetupIssue() {
+    if (getPaymentProvider() !== 'RAZORPAY') {
+        return 'Set PAYMENT_PROVIDER=RAZORPAY in the server environment.';
+    }
+
+    const missing = ['RAZORPAY_KEY_ID', 'RAZORPAY_KEY_SECRET'].filter(key => !process.env[key]?.trim());
+    return missing.length ? `Set ${missing.join(' and ')} in the server environment.` : null;
+}
+
 function isRazorpayConfigured() {
-    return getPaymentProvider() === 'RAZORPAY'
-        && Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
+    return getRazorpaySetupIssue() === null;
 }
 
 function getRazorpayClient() {
-    if (getPaymentProvider() !== 'RAZORPAY') {
-        throw new Error('Unsupported payment provider. Set PAYMENT_PROVIDER=RAZORPAY.');
-    }
-
-    if (!isRazorpayConfigured()) {
-        throw new Error('Razorpay is not configured. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.');
-    }
+    const issue = getRazorpaySetupIssue();
+    if (issue) throw new Error(issue);
 
     return new Razorpay({
         key_id: process.env.RAZORPAY_KEY_ID,
@@ -24,4 +27,4 @@ function getRazorpayClient() {
     });
 }
 
-module.exports = { getRazorpayClient, isRazorpayConfigured, getPaymentProvider };
+module.exports = { getRazorpayClient, isRazorpayConfigured, getPaymentProvider, getRazorpaySetupIssue };

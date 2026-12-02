@@ -3,6 +3,7 @@ require('dotenv').config({ path: path.join(__dirname, '.env') });
 const mongoose = require('mongoose');
 const app = require('./app');
 const seedData = require('./seeder');
+const { getRazorpaySetupIssue } = require('./services/razorpayClient');
 const PORT = process.env.PORT || 5000;
 async function start() {
     if (!process.env.MONGO_URI || !process.env.JWT_SECRET) {
@@ -22,6 +23,8 @@ async function start() {
         if (legacy) await Payment.collection.dropIndex(legacy.name);
         await Promise.all([Payment.createIndexes(), require('./models/Subscription').createIndexes()]);
         if (process.env.SEED_ADMIN === 'true' || process.env.SEED_DEMO === 'true') await seedData();
+        const paymentSetupIssue = getRazorpaySetupIssue();
+        if (paymentSetupIssue) console.warn(`[PAYMENTS] Checkout unavailable. ${paymentSetupIssue}`);
         app.listen(PORT, () => console.log(`RBiKe listening on http://localhost:${PORT}`));
     } catch (error) { console.error('Startup failed:', error.message); process.exitCode = 1; }
 }

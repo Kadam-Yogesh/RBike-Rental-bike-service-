@@ -6,20 +6,19 @@ The integration currently covers **rental booking payments**, **prepaid monthly/
 
 1. Sign in to the [Razorpay Dashboard](https://dashboard.razorpay.com/) and switch to **Test Mode**.
 2. Generate a test API Key ID and Key Secret.
-3. Open `backend/.env` locally and set:
+3. For local development, put the settings below in `backend/.env`. For Render, open the **RBiKe web service → Environment** and add the settings as individual environment variables. Choose **Save and deploy** to give the running service the new values.
 
    ```dotenv
-PAYMENT_PROVIDER=RAZORPAY
-RAZORPAY_KEY_ID=rzp_test_TwpW7GzgFPmK71
-RAZORPAY_KEY_SECRET=eTEkZC4cmXRBXZh5e1K7NRwI
-RAZORPAY_WEBHOOK_SECRET=
+   PAYMENT_PROVIDER=RAZORPAY
+   RAZORPAY_KEY_ID=rzp_test_your_key_id
+   RAZORPAY_KEY_SECRET=your_test_key_secret
    ```
 
-   Keep the Key Secret and webhook secret on the backend only. Never put them in the mobile `.env`, source code, or a chat message.
+   Use the values from your Razorpay account in place of the examples. Keep the Key Secret and webhook signing secret in the server environment. If an API key pair was committed or shared, rotate it in Razorpay and use the replacement pair.
 
 4. In the Razorpay Dashboard, enable automatic payment capture. A booking is marked paid only when a captured payment has been verified.
-5. Add a webhook pointing to `https://<your-public-backend-host>/api/payments/webhook`, using the same webhook secret. Subscribe to `payment.authorized`, `payment.captured`, and `payment.failed`.
-   Razorpay cannot deliver webhooks to localhost. Use a public HTTPS staging backend to test webhooks; the app's server-side payment verification still runs locally.
+5. Add a webhook pointing to `https://<your-public-backend-host>/api/payments/webhook`. Subscribe to `payment.authorized`, `payment.captured` and `payment.failed`. Set `RAZORPAY_WEBHOOK_SECRET` in the server environment to the same signing secret you enter in Razorpay. Razorpay needs a public HTTPS endpoint for deliveries.
+6. After the deployment, open `/api/subscriptions/plans` on the Render service and look for `"paymentConfigured": true`. If it is false, check the `[PAYMENTS]` line in the Render startup logs for the required setting. The checkout button depends on the API key pair. The webhook signing secret is used separately for webhook delivery.
 
 The backend creates orders from stored booking and membership prices, verifies the checkout signature, checks the payment with Razorpay and processes signed webhooks. Checkout reuses an existing order after a failed attempt. To recover a delayed or interrupted checkout, open the approved booking and select **Check payment status**, or select **Resume payment** on the pending membership plan.
 
