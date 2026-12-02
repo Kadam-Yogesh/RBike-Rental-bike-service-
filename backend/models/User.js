@@ -13,7 +13,7 @@ const userSchema = new mongoose.Schema({
         unique: true,
         lowercase: true,
         trim: true,
-        match: [/^\w+([.-]?\w+)*@\w+([.-]?\w+)*(\.\w{2,3})+$/, 'Please fill a valid email address']
+        match: [/^\w+(?:[.-]\w+)*@\w+(?:[.-]\w+)*\.\w{2,}$/, 'Please fill a valid email address']
     },
     phone: {
         type: String,

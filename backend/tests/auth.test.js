@@ -8,6 +8,16 @@ function response() {
     return { code: 200, status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; } };
 }
 
+test('user email validation accepts demo addresses and requires a domain suffix', async () => {
+    for (const email of ['partner@rbike.demo', 'partner2@rbike.demo', 'rider@rbike.demo', 'rider@example.co.in']) {
+        await new User({ ...details, email }).validate();
+    }
+
+    for (const email of ['partner@rbike', 'partner@rbike.d']) {
+        await assert.rejects(new User({ ...details, email }).validate(), error => error.errors?.email?.kind === 'regexp');
+    }
+});
+
 for (const accountType of [undefined, 'user', 'owner']) {
     test(`registration persists ${accountType || 'default user'} without granting owner or admin access`, async t => {
         const originalSecret = process.env.JWT_SECRET;
