@@ -1,0 +1,95 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  min-width: 320px;
+  scroll-behavior: smooth;
+  text-size-adjust: 100%;
+}
+
+html.rb-menu-open { overflow: hidden; }
+
+body[data-rb-layout] {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--rb-surface) !important;
+  color: var(--rb-ink) !important;
+  font-family: var(--rb-font) !important;
+  font-size: var(--rb-text-16) !important;
+  line-height: var(--rb-body-line) !important;
+  -webkit-font-smoothing: antialiased;
+}
+
+body[data-rb-layout] *,
+body[data-rb-layout] *::before,
+body[data-rb-layout] *::after {
+  font-family: var(--rb-font) !important;
+}
+
+body[data-rb-layout] :where(h1, h2, h3, h4, h5, h6) {
+  color: var(--rb-ink) !important;
+  font-weight: 700 !important;
+  line-height: var(--rb-heading-line) !important;
+  letter-spacing: -0.025em;
+}
+
+body[data-rb-layout] h1 { font-size: var(--rb-text-32) !important; }
+body[data-rb-layout] h2 { font-size: var(--rb-text-24) !important; }
+body[data-rb-layout] h3,
+body[data-rb-layout] h4 { font-size: var(--rb-text-18) !important; }
+
+body[data-rb-layout] :where(p, li, dd, dt, blockquote) {
+  color: var(--rb-muted);
+  line-height: var(--rb-body-line) !important;
+}
+
+body[data-rb-layout] a {
+  color: var(--rb-primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+body[data-rb-layout] a:hover {
+  color: var(--rb-deep);
+}
+
+body[data-rb-layout] :where(button, input, select, textarea) {
+  color: var(--rb-ink);
+  font: inherit !important;
+}
+
+body[data-rb-layout] :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--rb-primary) !important;
+  outline-offset: 3px;
+  box-shadow: var(--rb-focus) !important;
+}
+
+body[data-rb-layout] :where(img, video, canvas, svg) {
+  max-width: 100%;
+}
+
+body[data-rb-layout] img {
+  color: var(--rb-muted);
+}
+
+body[data-rb-layout] ::selection {
+  background: var(--rb-mint);
+  color: var(--rb-deep);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}

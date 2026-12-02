@@ -12,7 +12,7 @@ export default function AdminDashboard() {
   if (!allowed) return <Page title="Administrator access"><Notice warning>Sign in with an administrator account. This role cannot be selected during registration.</Notice><Button title="Sign in" onPress={() => router.push('/auth')} /></Page>;
   const stats = query.data;
   return <Page back={false}><DashboardHeader role="Admin" subtitle="Platform Overview" />
-    <Card style={{ backgroundColor: '#292042', borderColor: '#443264', padding: 24 }}><Txt size={11} weight="bold" color="#C4B5FD">PLATFORM CONTROL CENTER</Txt><Txt size={28} weight="display" color="#FFFFFF">Keep the community moving.</Txt><Txt color="#D1C8E7">Review owners and bikes, manage bookings and look after your users.</Txt></Card>
+    <Card style={{ backgroundColor: c.primary, borderColor: c.primary, padding: 24 }}><Txt size={11} weight="bold" color={c.background}>PLATFORM CONTROL CENTER</Txt><Txt size={28} weight="display" color={c.background}>Keep the community moving.</Txt><Txt color={c.background}>Review owners and bikes, manage bookings and look after your users.</Txt></Card>
     <DataState query={query}><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
       <DashboardMetric title="Users" value={stats?.users || 0} icon="users" onPress={() => router.push('/feature/admin-users')} />
       <DashboardMetric title="Approved bikes" value={stats?.bikes || 0} icon="key" onPress={() => router.push('/admin/queue?kind=bikes')} />

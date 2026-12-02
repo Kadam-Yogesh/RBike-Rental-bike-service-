@@ -46,7 +46,7 @@ export default function BookingDetails() {
           email: user.email,
           contact: user.phone || ''
         },
-        theme: { color: '#16865C' }
+        theme: { color: c.primary }
       });
       const result = await api.verifyPayment(checkout);
       await cache.invalidateQueries();

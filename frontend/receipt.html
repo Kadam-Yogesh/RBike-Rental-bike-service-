@@ -4,36 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Booking Agreement - RBike</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
-            --primary: #FF5E00;
-            --text-dark: #1e293b;
-            --text-light: #64748b;
-            --border: #e2e8f0;
-            --bg-light: #f8fafc;
+
+
+
+
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
+
         }
 
         body {
-            background: #f1f5f9;
             padding: 40px 20px;
-            color: var(--text-dark);
+
         }
 
         .receipt-container {
             width: 800px;
             margin: 0 auto;
-            background: white;
+
             padding: 50px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+
             border-radius: 8px;
             position: relative;
         }
@@ -42,24 +39,20 @@
         .receipt-header {
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
-            border-bottom: 2px solid var(--primary);
+            align-items: flex-start;border-bottom:2px solid var(--rb-border);
             padding-bottom: 30px;
             margin-bottom: 40px;
         }
 
         .brand-section h1 {
-            font-family: 'Outfit', sans-serif;
             font-size: 2.5rem;
-            color: var(--text-dark);
+
         }
 
         .brand-section h1 span {
-            color: var(--primary);
         }
 
         .brand-section p {
-            color: var(--text-light);
             font-size: 0.9rem;
             margin-top: 5px;
         }
@@ -70,24 +63,22 @@
 
         .booking-meta h2 {
             font-size: 1.2rem;
-            color: var(--text-dark);
+
             margin-bottom: 5px;
         }
 
         .booking-meta p {
             font-size: 0.85rem;
-            color: var(--text-light);
+
         }
 
         /* Content Sections */
         .section-title {
-            font-family: 'Outfit', sans-serif;
             font-size: 1rem;
             text-transform: uppercase;
             letter-spacing: 1px;
-            color: var(--primary);
-            margin-bottom: 15px;
-            border-bottom: 1px solid var(--border);
+
+            margin-bottom: 15px;border-bottom:1px solid var(--rb-border);
             padding-bottom: 5px;
         }
 
@@ -105,7 +96,7 @@
         .info-label {
             font-size: 0.75rem;
             font-weight: 600;
-            color: var(--text-light);
+
             text-transform: uppercase;
             margin-bottom: 3px;
         }
@@ -113,7 +104,7 @@
         .info-value {
             font-size: 1rem;
             font-weight: 500;
-            color: var(--text-dark);
+
             word-break: break-word;
         }
 
@@ -126,42 +117,36 @@
 
         .invoice-table th {
             text-align: left;
-            background: var(--bg-light);
+
             padding: 12px 15px;
-            font-size: 0.85rem;
-            color: var(--text-light);
-            border-bottom: 2px solid var(--border);
+            font-size: 0.85rem;border-bottom:2px solid var(--rb-border);
         }
 
         .invoice-table td {
-            padding: 15px;
-            border-bottom: 1px solid var(--border);
+            padding: 15px;border-bottom:1px solid var(--rb-border);
             font-size: 0.95rem;
         }
 
         .total-row {
-            background: var(--bg-light);
             font-weight: 700;
         }
 
         .total-row td {
-            color: var(--primary);
             font-size: 1.1rem;
         }
 
         /* Terms Section */
         .terms-section {
             font-size: 0.8rem;
-            color: var(--text-light);
+
             line-height: 1.6;
             margin-bottom: 50px;
             padding: 20px;
-            background: var(--bg-light);
+
             border-radius: 8px;
         }
 
         .terms-section h3 {
-            color: var(--text-dark);
             margin-bottom: 10px;
             font-size: 0.9rem;
         }
@@ -182,8 +167,7 @@
             text-align: center;
         }
 
-        .signature-line {
-            border-top: 1px solid var(--text-dark);
+        .signature-line {border-top:1px solid var(--rb-border);
             margin-bottom: 8px;
         }
 
@@ -207,20 +191,19 @@
         }
 
         .download-btn {
-            background: var(--primary);
-            color: white;
+
             border: none;
             padding: 12px 25px;
             border-radius: 30px;
             font-weight: 600;
             cursor: pointer;
-            box-shadow: 0 5px 15px rgba(255, 94, 0, 0.3);
+
             transition: 0.3s;
         }
 
         .download-btn:hover {
             transform: translateY(-2px);
-            background: #E05300;
+
         }
 
         .download-btn.loading {
@@ -269,10 +252,16 @@
 
         @media print {
             .actions { display: none; }
-            body { background: white; padding: 0; }
-            .receipt-container { box-shadow: none; width: 100%; max-width: 100%; }
+            body { padding: 0; }
+            .receipt-container { width: 100%; max-width: 100%; }
         }
     </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" data-rb-font>
+    <link rel="stylesheet" href="css/tokens.css" data-rb-system="tokens">
+    <link rel="stylesheet" href="css/base.css" data-rb-system="base">
+    <link rel="stylesheet" href="css/components.css" data-rb-system="components">
 </head>
 <body>
 
@@ -287,7 +276,7 @@
                 <h2>RENTAL AGREEMENT</h2>
                 <p>Booking ID: <span id="r-booking-id">#---</span></p>
                 <p>Date: <span id="r-date">---</span></p>
-                <div id="r-status-pill" style="margin-top: 8px; font-weight: 700; text-transform: uppercase; color: var(--primary); font-size: 0.8rem;"></div>
+                <div id="r-status-pill" style="margin-top: 8px; font-weight: 700; text-transform: uppercase; font-size: 0.8rem;"></div>
             </div>
         </header>
 
@@ -393,7 +382,7 @@
                     <li>Owners must ensure the bike is in roadworthy condition and has valid insurance.</li>
                     <li>RBike platform acts as a marketplace and is not liable for personal disputes between parties.</li>
                 </ul>
-                <p style="margin-top: 15px; font-weight: 500; color: var(--text-dark);">
+                <p style="margin-top: 15px; font-weight: 500;">
                     This document serves as a legal rental agreement between the bike owner and the user. Both parties agree to follow the terms and conditions mentioned above.
                 </p>
             </div>
@@ -405,12 +394,12 @@
                 <div class="signature-box">
                     <div class="signature-line"></div>
                     <div class="signature-label">User Signature</div>
-                    <div style="font-size: 0.7rem; color: var(--text-light);" id="r-sign-date-user">Date: ---</div>
+                    <div style="font-size: 0.7rem;" id="r-sign-date-user">Date: ---</div>
                 </div>
                 <div class="signature-box">
                     <div class="signature-line"></div>
                     <div class="signature-label">Owner Signature / Stamp</div>
-                    <div style="font-size: 0.7rem; color: var(--text-light);" id="r-sign-date-owner">Date: ---</div>
+                    <div style="font-size: 0.7rem;" id="r-sign-date-owner">Date: ---</div>
                 </div>
             </div>
         </div>
@@ -538,5 +527,6 @@
         }
     </script>
 <script src="auth-guard.js"></script>
+    <script src="layout.js"></script>
 </body>
 </html>

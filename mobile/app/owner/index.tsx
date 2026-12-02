@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { Page, Txt, Card, Button, Section, MenuItem, DataState, Notice } from '@/components/ui';
+import { Page, Txt, Card, Button, Section, MenuItem, DataState, Notice, useTheme } from '@/components/ui';
 import { DashboardHeader, DashboardMetric } from '@/components/dashboard';
 import { BookingCard } from '@/components/domain';
 import { useData } from '@/hooks/useData';
@@ -8,14 +8,15 @@ import { api } from '@/services/api';
 import { useSession } from '@/store/session';
 import { money, getPersona } from '@/utils/format';
 export default function OwnerDashboard() {
+  const c = useTheme();
   const { user, preview } = useSession();
   const allowed = preview === 'owner' || getPersona(user) === 'owner' || user?.role === 'admin';
   const query = useData('owner-overview', api.overview, allowed);
   const rides = useData('offered', api.offered, allowed);
-  if (!allowed) return <Page title="Your owner workspace" subtitle="Your bikes. Your business."><Card style={{ backgroundColor: '#E7F4EC', borderColor: '#C2E4CE', padding: 26 }}><Txt size={28} weight="display" color="#14532D">Welcome, {user?.fullname.split(' ')[0] || 'Partner'}.</Txt><Txt color="#326147">Your dedicated space to add bikes and manage rental requests.</Txt></Card><Card><Txt size={22} weight="bold">{user?.ownerStatus === 'pending' ? 'Your application is under review' : user?.ownerStatus === 'rejected' ? 'Update your owner application' : 'Get ready to list your first bike'}</Txt><Notice>{user?.ownerStatus === 'pending' ? 'Our admin team will review your application. Once approved, you can add bikes and manage your listings here.' : 'Complete your owner application. An administrator reviews your details before you can add bikes.'}</Notice>{user?.ownerStatus !== 'pending' && <Button title={user?.ownerStatus === 'rejected' ? 'Update & reapply' : 'Complete owner application'} onPress={() => router.push('/feature/owner-application')} />}</Card><Button title="My account" variant="secondary" onPress={() => router.push('/profile')} /></Page>;
+  if (!allowed) return <Page title="Your owner workspace" subtitle="Your bikes. Your business."><Card style={{ backgroundColor: c.soft, borderColor: c.line, padding: 26 }}><Txt size={28} weight="display" color={c.deep}>Welcome, {user?.fullname.split(' ')[0] || 'Partner'}.</Txt><Txt color={c.muted}>Your dedicated space to add bikes and manage rental requests.</Txt></Card><Card><Txt size={22} weight="bold">{user?.ownerStatus === 'pending' ? 'Your application is under review' : user?.ownerStatus === 'rejected' ? 'Update your owner application' : 'Get ready to list your first bike'}</Txt><Notice>{user?.ownerStatus === 'pending' ? 'Our admin team will review your application. Once approved, you can add bikes and manage your listings here.' : 'Complete your owner application. An administrator reviews your details before you can add bikes.'}</Notice>{user?.ownerStatus !== 'pending' && <Button title={user?.ownerStatus === 'rejected' ? 'Update & reapply' : 'Complete owner application'} onPress={() => router.push('/feature/owner-application')} />}</Card><Button title="My account" variant="secondary" onPress={() => router.push('/profile')} /></Page>;
   return <Page back={false}><DashboardHeader role="Partner" subtitle="Bike Owner Dashboard" />
     <DataState query={query}>
-      <Card style={{ backgroundColor: '#06732B', borderColor: '#06732B', paddingVertical: 28 }}><Txt size={16} color="#DCFCE7" >Approved rental value</Txt><Txt size={44} weight="display" color="#FFFFFF">{money(query.data?.grossRevenue || 0)}</Txt><Txt size={14} color="#DCFCE7">All time · gross booking value</Txt><Txt size={14} color="#DCFCE7">Payment collection and payouts are not connected.</Txt></Card>
+      <Card style={{ backgroundColor: c.primary, borderColor: c.primary, paddingVertical: 28 }}><Txt size={16} color={c.background}>Approved rental value</Txt><Txt size={44} weight="display" color={c.background}>{money(query.data?.grossRevenue || 0)}</Txt><Txt size={14} color={c.background}>All time · gross booking value</Txt><Txt size={14} color={c.background}>Payment collection and payouts are not connected.</Txt></Card>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         <DashboardMetric title="My Bikes" value={query.data?.bikes.length || 0} icon="key" onPress={() => router.push('/feature/my-bikes')} />
         <DashboardMetric title="Bookings" value={query.data?.bookings.length || 0} icon="calendar" />

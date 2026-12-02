@@ -4,16 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Booking Details - RBike</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
         .details-container {
             max-width: 600px;
             margin: 120px auto 50px;
             padding: 3rem;
-            background: rgba(255, 255, 255, 0.03);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+
+            backdrop-filter: blur(20px);border:1px solid var(--rb-border);
             border-radius: 24px;
         }
 
@@ -24,28 +22,26 @@
 
         .details-header h1 {
             font-size: 2rem;
-            color: var(--primary);
+
         }
 
         .file-input-group {
             margin-bottom: 2rem;
-            background: rgba(0,0,0,0.2);
+
             padding: 1.5rem;
-            border-radius: 16px;
-            border: 1px dashed rgba(255,255,255,0.1);
+            border-radius: 16px;border:1px dashed var(--rb-border);
             text-align: center;
             transition: all 0.3s;
         }
 
         .file-input-group:hover {
-            border-color: var(--primary);
-            background: rgba(255, 94, 0, 0.05);
+
         }
 
         .file-input-group label {
             display: block;
             margin-bottom: 1rem;
-            color: var(--text-muted);
+
             cursor: pointer;
         }
 
@@ -63,10 +59,9 @@
         }
 
         .custom-file-btn {
-            background: rgba(255,255,255,0.1);
             padding: 0.8rem 1.5rem;
             border-radius: 8px;
-            color: white;
+
             font-size: 0.9rem;
             display: inline-block;
             cursor: pointer;
@@ -84,13 +79,12 @@
 
         .success-icon {
             font-size: 4rem;
-            color: #4CAF50;
+
             margin-bottom: 1rem;
         }
 
         .whatsapp-btn {
-            background: #25D366 !important;
-            border-color: #25D366 !important;
+
             margin-top: 2rem;
         }
 
@@ -109,6 +103,12 @@
             }
         }
     </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" data-rb-font>
+    <link rel="stylesheet" href="css/tokens.css" data-rb-system="tokens">
+    <link rel="stylesheet" href="css/base.css" data-rb-system="base">
+    <link rel="stylesheet" href="css/components.css" data-rb-system="components">
 </head>
 <body>
 
@@ -124,7 +124,7 @@
         <div class="nav-links">
             <a href="bikes.html">Find a Bike</a>
         </div>
-        <a id="login-btn" href="dashboard.html" class="btn" style="background: rgba(255, 255, 255, 0.1);">Dashboard</a>
+        <a id="login-btn" href="dashboard.html" class="btn">Dashboard</a>
     </nav>
 
     <div class="details-container">
@@ -187,8 +187,8 @@
                 <div class="success-icon">✓</div>
                 <h2>Booking Created!</h2>
                 <p id="booking-summary">Your booking for [Bike Name] has been sent for approval.</p>
-                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 1rem;">
-                    Status: <span style="color: var(--primary);">Pending Approval</span>
+                <p style=" font-size: 0.9rem; margin-top: 1rem;">
+                    Status: <span>Pending Approval</span>
                 </p>
                 
                 <div id="owner-contact-area">
@@ -197,7 +197,7 @@
                         Contact Owner via WhatsApp
                     </button>
                     
-                    <a id="download-receipt-btn" href="#" class="btn" style="margin-top: 1rem; width: 100%; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2);">
+                    <a id="download-receipt-btn" href="#" class="btn" style="margin-top: 1rem; width: 100%;border:1px solid var(--rb-border);">
                         📄 Download Rental Agreement
                     </a>
                 </div>
@@ -222,5 +222,6 @@
     </script>
     <script src="auth-guard.js"></script>
     <script src="booking-details.js"></script>
+    <script src="layout.js"></script>
 </body>
 </html>

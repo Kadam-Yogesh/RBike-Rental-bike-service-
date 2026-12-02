@@ -2,9 +2,10 @@ import { View } from 'react-native';
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
 import type { RideRoute } from '@/types';
 import { decodePolyline } from '@/utils/polyline';
-import { Txt } from './ui';
+import { Txt, useTheme } from './ui';
 
 export function GoogleRouteMap({ route, from, to }: { route: RideRoute; from: string; to: string }) {
+  const c = useTheme();
   let coordinates;
   try {
     coordinates = decodePolyline(route.encodedPolyline);
@@ -32,9 +33,9 @@ export function GoogleRouteMap({ route, from, to }: { route: RideRoute; from: st
         toolbarEnabled={false}
         showsUserLocation={false}
       >
-        <Polyline coordinates={coordinates} strokeColor="#16865C" strokeWidth={5} />
-        <Marker coordinate={route.origin} title={from} pinColor="#F97316" />
-        <Marker coordinate={route.destination} title={to} pinColor="#16865C" />
+        <Polyline coordinates={coordinates} strokeColor={c.primary} strokeWidth={5} />
+        <Marker coordinate={route.origin} title={from} pinColor={c.warning} />
+        <Marker coordinate={route.destination} title={to} pinColor={c.primary} />
       </MapView>
     </View>
   );

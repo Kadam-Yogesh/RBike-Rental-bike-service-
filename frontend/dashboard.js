@@ -34,7 +34,7 @@ function fallbackForCategory(category) {
         electric: '<path d="M79 151h146M106 151l24-57h42l28 57M130 94l-9-25h38l-15 25M195 94h21l16 57"/><circle cx="94" cy="153" r="24"/><circle cx="215" cy="153" r="24"/><path d="m161 78-17 28h16l-10 25 30-38h-17z" fill="%2308733e" stroke="none"/>',
         bicycle: '<circle cx="94" cy="151" r="25"/><circle cx="215" cy="151" r="25"/><path d="m94 151 42-57 38 57m-38-57h42l37 57m-79-57h-25m25 0 11-20h19"/>'
     };
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" fill="%23e7f5ea"/><g fill="none" stroke="%2308733e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${paths[type]}</g><text x="160" y="34" text-anchor="middle" fill="%230b2e22" font-family="Arial,sans-serif" font-size="16" font-weight="700">RBike</text></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" fill="%23D9F2E3"/><g fill="none" stroke="%230E7A45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${paths[type]}</g><text x="160" y="34" text-anchor="middle" fill="%230B2E22" font-family="Inter,sans-serif" font-size="16" font-weight="700">RBike</text></svg>`;
     return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
@@ -250,7 +250,7 @@ async function searchRoute() {
         if (!response.ok || !data.routes?.[0]) throw new Error('Route unavailable right now.');
         routeLayers.forEach(layer => routeMap.removeLayer(layer));
         const route = data.routes[0];
-        routeLayers = [L.polyline(route.geometry.coordinates.map(([lon, lat]) => [lat, lon]), { color: '#08733e', weight: 5, opacity: .88 }).addTo(routeMap), L.marker(start).addTo(routeMap), L.marker(end).addTo(routeMap)];
+        routeLayers = [L.polyline(route.geometry.coordinates.map(([lon, lat]) => [lat, lon]), { color: '#0E7A45', weight: 5, opacity: .88 }).addTo(routeMap), L.marker(start).addTo(routeMap), L.marker(end).addTo(routeMap)];
         routeMap.fitBounds(routeLayers[0].getBounds(), { padding: [24, 24] });
         status.textContent = `${(route.distance / 1000).toFixed(1)} km · ${Math.round(route.duration / 60)} min`; showToast('Route found near Pune.');
     } catch (error) { status.textContent = ''; status.hidden = true; showToast(error.message, true); }

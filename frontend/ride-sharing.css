@@ -1,32 +1,26 @@
 /* ride-sharing.css - Premium Animations & UI */
 
 :root {
-    --rs-primary: #ff4757;
-    --rs-primary-dark: #ff6b81;
-    --rs-bg: #121212;
-    --rs-surface: rgba(30, 30, 30, 0.6);
+
     --rs-text: #ffffff;
-    --rs-text-muted: #a4b0be;
-    --rs-glass-border: rgba(255, 255, 255, 0.1);
+
+
     --rs-glow: 0 0 20px rgba(255, 71, 87, 0.3);
 }
 
 body.ride-sharing-page {
-    background: radial-gradient(circle at top right, #1a1a2e, var(--rs-bg), #0f0f1a);
-    color: var(--rs-text);
-    font-family: 'Outfit', 'Inter', sans-serif;
+
+
     min-height: 100vh;
     overflow-x: hidden;
 }
 
 /* Glassmorphism Utilities */
 .glass-card, .glass-form {
-    background: var(--rs-surface);
     backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--rs-glass-border);
+    -webkit-backdrop-filter: blur(12px);border:1px solid var(--rb-border);
     border-radius: 16px;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+
 }
 
 /* Hero Section */
@@ -55,14 +49,12 @@ body.ride-sharing-page {
 }
 
 .hero-content .highlight {
-    background: linear-gradient(45deg, var(--rs-primary), #ffa502);
     -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
 }
 
 .hero-content p {
     font-size: 1.2rem;
-    color: var(--rs-text-muted);
+
     margin-bottom: 30px;
 }
 
@@ -73,8 +65,7 @@ body.ride-sharing-page {
 
 /* Buttons */
 .btn-premium {
-    background: linear-gradient(45deg, var(--rs-primary), var(--rs-primary-dark));
-    color: white;
+
     border: none;
     padding: 12px 28px;
     border-radius: 30px;
@@ -82,7 +73,7 @@ body.ride-sharing-page {
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
-    box-shadow: var(--rs-glow);
+
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -91,13 +82,10 @@ body.ride-sharing-page {
 
 .btn-premium:hover {
     transform: translateY(-3px);
-    box-shadow: 0 5px 25px rgba(255, 71, 87, 0.5);
+
 }
 
-.btn-outline-premium {
-    background: transparent;
-    color: white;
-    border: 2px solid var(--rs-primary);
+.btn-outline-premium {border:2px solid var(--rb-border);
     padding: 10px 26px;
     border-radius: 30px;
     font-size: 1.1rem;
@@ -107,7 +95,6 @@ body.ride-sharing-page {
 }
 
 .btn-outline-premium:hover {
-    background: rgba(255, 71, 87, 0.1);
     transform: translateY(-3px);
 }
 
@@ -146,7 +133,6 @@ body.ride-sharing-page {
 }
 
 .decor-1 i, .decor-2 i {
-    color: var(--rs-primary);
 }
 
 /* Container & Sections */
@@ -168,7 +154,7 @@ body.ride-sharing-page {
 
 .section-subtitle {
     text-align: center;
-    color: var(--rs-text-muted);
+
     margin-bottom: 40px;
 }
 
@@ -208,26 +194,22 @@ body.ride-sharing-page {
 .search-form .input-group {
     flex-direction: row;
     align-items: center;
-    background: rgba(255, 255, 255, 0.05);
+
     border-radius: 30px;
-    padding: 5px 20px;
-    border: 1px solid var(--rs-glass-border);
+    padding: 5px 20px;border:1px solid var(--rb-border);
     transition: border-color 0.3s ease;
 }
 
 .search-form .input-group:focus-within {
-    border-color: var(--rs-primary);
 }
 
 .search-form .input-group i {
-    color: var(--rs-primary);
     margin-right: 10px;
 }
 
 .search-form input {
-    background: transparent;
     border: none;
-    color: white;
+
     padding: 10px 0;
     outline: none;
     width: 100%;
@@ -236,22 +218,19 @@ body.ride-sharing-page {
 .offer-form label {
     margin-bottom: 8px;
     font-size: 0.9rem;
-    color: var(--rs-text-muted);
+
 }
 
-.offer-form input {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--rs-glass-border);
+.offer-form input {border:1px solid var(--rb-border);
     padding: 12px 15px;
     border-radius: 10px;
-    color: white;
+
     outline: none;
     transition: all 0.3s ease;
 }
 
 .offer-form input:focus {
-    border-color: var(--rs-primary);
-    background: rgba(255, 255, 255, 0.1);
+
 }
 
 /* Rides Grid */
@@ -272,15 +251,14 @@ body.ride-sharing-page {
 
 .ride-card:hover {
     transform: translateY(-10px);
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
-    border-color: rgba(255, 71, 87, 0.3);
+
+
 }
 
 .ride-card::before {
     content: '';
     position: absolute;
     top: 0; left: 0; width: 4px; height: 100%;
-    background: var(--rs-primary);
     transform: scaleY(0);
     transition: transform 0.3s ease;
     transform-origin: bottom;
@@ -294,8 +272,7 @@ body.ride-sharing-page {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    margin-bottom: 20px;border-bottom:1px solid var(--rb-border);
     padding-bottom: 15px;
 }
 
@@ -313,32 +290,29 @@ body.ride-sharing-page {
 
 .route-icon {
     width: 30px; height: 30px;
-    background: rgba(255, 71, 87, 0.1);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--rs-primary);
+
 }
 
 .ride-details {
     display: flex;
     justify-content: space-between;
     margin-top: 20px;
-    padding-top: 15px;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding-top: 15px;border-top:1px solid var(--rb-border);
     font-size: 0.9rem;
-    color: var(--rs-text-muted);
+
 }
 
 .price-tag {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #2ed573;
+
 }
 
 .seats-tag {
-    background: rgba(255, 255, 255, 0.1);
     padding: 5px 10px;
     border-radius: 20px;
     font-size: 0.8rem;
@@ -357,9 +331,8 @@ body.ride-sharing-page {
 }
 
 .tab-btn {
-    background: transparent;
     border: none;
-    color: var(--rs-text-muted);
+
     font-size: 1.1rem;
     padding: 10px 20px;
     cursor: pointer;
@@ -368,7 +341,6 @@ body.ride-sharing-page {
 }
 
 .tab-btn.active {
-    color: var(--rs-primary);
     font-weight: 600;
 }
 
@@ -376,7 +348,6 @@ body.ride-sharing-page {
     content: '';
     position: absolute;
     bottom: 0; left: 0; width: 100%; height: 2px;
-    background: var(--rs-primary);
     transform: scaleX(0);
     transition: transform 0.3s ease;
 }
@@ -388,15 +359,14 @@ body.ride-sharing-page {
 /* Passenger Requests List */
 .requests-list {
     margin-top: 15px;
-    padding-top: 15px;
-    border-top: 1px dashed rgba(255,255,255,0.2);
+    padding-top: 15px;border-top:1px dashed var(--rb-border);
 }
 
 .request-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(0,0,0,0.2);
+
     padding: 10px;
     border-radius: 8px;
     margin-bottom: 10px;
@@ -411,8 +381,8 @@ body.ride-sharing-page {
     margin-left: 5px;
 }
 
-.btn-approve { background: #2ed573; color: #121212; font-weight: bold; }
-.btn-reject { background: #ff4757; color: white; font-weight: bold; }
+.btn-approve { font-weight: bold; }
+.btn-reject { font-weight: bold; }
 
 /* Status Badges */
 .status-badge {
@@ -422,9 +392,9 @@ body.ride-sharing-page {
     font-weight: 600;
     text-transform: uppercase;
 }
-.status-pending { background: #ffa502; color: #fff; }
-.status-approved { background: #2ed573; color: #121212; }
-.status-rejected { background: #ff4757; color: white; }
+.status-pending { }
+.status-approved { }
+.status-rejected { }
 
 /* Modal */
 .modal {
@@ -432,7 +402,6 @@ body.ride-sharing-page {
     position: fixed;
     z-index: 1000;
     left: 0; top: 0; width: 100%; height: 100%;
-    background-color: rgba(0,0,0,0.8);
     backdrop-filter: blur(5px);
     align-items: center;
     justify-content: center;
@@ -451,10 +420,10 @@ body.ride-sharing-page {
     top: 20px; right: 20px;
     font-size: 28px;
     cursor: pointer;
-    color: var(--rs-text-muted);
+
 }
 
-.close:hover { color: white; }
+.close:hover { }
 
 /* Loader */
 .loader {
@@ -463,9 +432,7 @@ body.ride-sharing-page {
 }
 
 .spinner {
-    width: 50px; height: 50px;
-    border: 5px solid rgba(255, 71, 87, 0.2);
-    border-top-color: var(--rs-primary);
+    width: 50px; height: 50px;border:5px solid var(--rb-border);
     border-radius: 50%;
     animation: spin 1s linear infinite;
     margin: 0 auto 20px;

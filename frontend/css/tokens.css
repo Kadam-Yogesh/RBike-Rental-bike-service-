@@ -1,0 +1,96 @@
+:root {
+  color-scheme: light;
+
+  --rb-deep: #0B2E22;
+  --rb-primary: #0E7A45;
+  --rb-mint: #D9F2E3;
+  --rb-surface: #F5FAF6;
+  --rb-white: #FFFFFF;
+  --rb-muted: #5C6F64;
+  --rb-border: #D7E3DA;
+
+  --rb-success: #067647;
+  --rb-success-bg: #ECFDF3;
+  --rb-warning: #7A4E00;
+  --rb-warning-bg: #FFF6DB;
+  --rb-danger: #B42318;
+  --rb-danger-bg: #FEF3F2;
+  --rb-info: #175CD3;
+  --rb-info-bg: #EFF8FF;
+  --rb-neutral: #344054;
+  --rb-neutral-bg: #F2F4F7;
+
+  --rb-font: "Inter", "Segoe UI", Arial, sans-serif;
+  --rb-text-12: 0.75rem;
+  --rb-text-14: 0.875rem;
+  --rb-text-16: 1rem;
+  --rb-text-18: 1.125rem;
+  --rb-text-24: 1.5rem;
+  --rb-text-32: 2rem;
+  --rb-text-48: 3rem;
+  --rb-body-line: 1.5;
+  --rb-heading-line: 1.15;
+
+  --rb-space-4: 0.25rem;
+  --rb-space-8: 0.5rem;
+  --rb-space-12: 0.75rem;
+  --rb-space-16: 1rem;
+  --rb-space-24: 1.5rem;
+  --rb-space-32: 2rem;
+  --rb-space-48: 3rem;
+  --rb-space-64: 4rem;
+
+  --rb-radius-12: 0.75rem;
+  --rb-radius-16: 1rem;
+  --rb-radius-24: 1.5rem;
+  --rb-radius-pill: 999px;
+  --rb-content-max: 75rem;
+
+  --rb-shadow-card: 0 2px 5px rgb(16 35 26 / 4%), 0 14px 36px rgb(16 35 26 / 7%);
+  --rb-shadow-raised: 0 8px 24px rgb(16 35 26 / 12%);
+  --rb-focus: 0 0 0 3px rgb(14 122 69 / 24%);
+  --rb-ease: 180ms ease;
+
+  /* Compatibility names used by retained layout rules. */
+  --primary: var(--rb-primary);
+  --primary-hover: #0B6338;
+  --accent: var(--rb-primary);
+  --green: var(--rb-primary);
+  --mint: var(--rb-mint);
+  --deep: var(--rb-deep);
+  --pale: var(--rb-surface);
+  --tint: var(--rb-mint);
+  --ink: var(--rb-ink);
+  --muted: var(--rb-muted);
+  --line: var(--rb-border);
+  --coral: var(--rb-primary);
+  --bg-dark: var(--rb-surface);
+  --text-main: var(--rb-ink);
+  --text-muted: var(--rb-muted);
+  --surface: var(--rb-white);
+  --surface-border: var(--rb-border);
+  --rb-green: var(--rb-primary);
+  --rb-pale: var(--rb-surface);
+  --rb-ink: #10231A;
+  --rb-line: var(--rb-border);
+  --rb-focus-ring: var(--rb-focus);
+  --rb-shadow: var(--rb-shadow-card);
+  --rs-glass-border: var(--rb-border);
+  --rs-glow: rgb(14 122 69 / 20%);
+  --ws-bg: var(--rb-surface);
+  --ws-card: var(--rb-white);
+  --ws-ink: var(--rb-ink);
+  --ws-muted: var(--rb-muted);
+  --ws-line: var(--rb-border);
+  --ws-green: var(--rb-primary);
+  --ws-light: var(--rb-mint);
+  --ws-blue: var(--rb-info-bg);
+  --rs-bg: var(--rb-surface);
+  --rs-card: var(--rb-white);
+  --rs-primary: var(--rb-primary);
+  --rs-primary-dark: var(--rb-deep);
+  --rs-text: var(--rb-ink);
+  --rs-text-muted: var(--rb-muted);
+  --rs-border: var(--rb-border);
+  --rs-surface: var(--rb-white);
+}

@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
   const style = document.createElement('style');
-  style.textContent = '.live-map-inner{position:absolute;inset:0;z-index:2}.route-map.has-live-map>.map-grid,.route-map.has-live-map>.map-road,.route-map.has-live-map>.map-pin,.route-map.has-live-map>.map-route{display:none}.route-map.has-live-map>.map-label{z-index:500;top:14px;bottom:auto;left:14px}.leaflet-container{font:12px "DM Sans",sans-serif}.bike-owner-line{font-size:11px;color:#758b7e;margin:4px 0 8px}.route-status{display:block;color:#6f8579;font-size:11px;margin-top:8px}';
+  style.textContent = '.live-map-inner{position:absolute;inset:0;z-index:2}.route-map.has-live-map>.map-grid,.route-map.has-live-map>.map-road,.route-map.has-live-map>.map-pin,.route-map.has-live-map>.map-route{display:none}.route-map.has-live-map>.map-label{z-index:500;top:14px;bottom:auto;left:14px}.leaflet-container{font:12px var(--rb-font)}.bike-owner-line{font-size:11px;color:var(--rb-muted);margin:4px 0 8px}.route-status{display:block;color:var(--rb-muted);font-size:11px;margin-top:8px}';
   document.head.appendChild(style);
   if (!document.querySelector('link[href*="leaflet.css"]')) { const leafletCss = document.createElement('link'); leafletCss.rel = 'stylesheet'; leafletCss.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(leafletCss); }
 
@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
     map.eachLayer(layer => { if (layer instanceof L.Marker || layer instanceof L.Polyline) map.removeLayer(layer); });
     const start = L.marker(source).addTo(map).bindPopup('<strong>Pickup</strong><br>' + (from?.value || 'Your location'));
     const end = L.marker(destination).addTo(map).bindPopup('<strong>Drop-off</strong><br>' + (to?.value || 'Pune'));
-    const line = L.polyline([source, destination], { color: '#08733e', weight: 5, opacity: .9, dashArray: '8 8' }).addTo(map);
+    const line = L.polyline([source, destination], { color: '#0E7A45', weight: 5, opacity: .9, dashArray: '8 8' }).addTo(map);
     map.fitBounds(line.getBounds(), { padding: [28, 28] });
     const km = distanceKm(source, destination).toFixed(1);
     routeStatus.textContent = `${km} km route · live pickup enabled`;

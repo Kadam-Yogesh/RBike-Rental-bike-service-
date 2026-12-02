@@ -23,8 +23,10 @@ async function initApp() {
     });
     
     if (user) {
-        document.getElementById('loginBtn').style.display = 'none';
-        document.getElementById('logoutBtn').style.display = 'block';
+        const loginButton = document.getElementById('loginBtn') || document.getElementById('login-btn');
+        const logoutButton = document.getElementById('logoutBtn');
+        if (loginButton) loginButton.hidden = true;
+        if (logoutButton) logoutButton.hidden = false;
     }
 
     // Default Load

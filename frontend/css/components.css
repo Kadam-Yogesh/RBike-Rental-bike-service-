@@ -1,0 +1,328 @@
+/* Public navigation and footer */
+.rb-public-nav {
+  position: sticky;
+  z-index: 1000;
+  top: 0;
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--rb-space-24);
+  padding: var(--rb-space-12) max(24px, calc((100vw - var(--rb-content-max)) / 2));
+  border-bottom: 1px solid rgb(255 255 255 / 14%);
+  background: var(--rb-deep) !important;
+  color: var(--rb-white) !important;
+}
+
+.rb-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--rb-space-8);
+  color: var(--rb-white) !important;
+  font-size: var(--rb-text-24) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.05em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.rb-brand-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--rb-primary) !important;
+  color: var(--rb-white) !important;
+  font-size: var(--rb-text-18) !important;
+}
+
+.rb-brand-accent { color: #B7E8C8 !important; }
+.rb-public-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--rb-space-24); }
+.rb-public-links a { color: #F1F8F3 !important; font-size: var(--rb-text-14) !important; font-weight: 600 !important; text-decoration: none; }
+.rb-public-links a:hover { color: #B7E8C8 !important; }
+.rb-nav-actions { display: flex; align-items: center; gap: var(--rb-space-8); }
+.rb-nav-actions [hidden] { display: none !important; }
+.rb-public-footer { padding: var(--rb-space-32) 24px; background: var(--rb-deep) !important; color: #F1F8F3 !important; }
+.rb-footer-inner { display:flex; max-width:var(--rb-content-max); align-items:center; justify-content:space-between; gap:var(--rb-space-24); margin:auto; }
+.rb-public-footer :where(p, a, small) { color: #F1F8F3 !important; font-size: var(--rb-text-14) !important; }
+.rb-footer-links { display:flex; flex-wrap:wrap; gap:var(--rb-space-16); }
+
+/* Shared button styles */
+body[data-rb-layout] :where(button, .btn, .button, .primary-action, .btn-premium, .auth-btn, .soft-action, .btn-outline, .secondary-action, .rb-button) {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: var(--rb-space-8);
+  border: 1px solid var(--rb-primary) !important;
+  border-radius: var(--rb-radius-12) !important;
+  background: var(--rb-primary) !important;
+  color: var(--rb-white) !important;
+  font-size: var(--rb-text-14) !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  padding: 10px 16px;
+  text-decoration: none !important;
+  cursor: pointer;
+  transition: background var(--rb-ease), border-color var(--rb-ease), box-shadow var(--rb-ease), transform var(--rb-ease);
+}
+
+body[data-rb-layout] :where(button, .btn, .button, .primary-action, .btn-premium, .auth-btn, .soft-action, .btn-outline, .secondary-action, .rb-button):hover {
+  border-color: var(--rb-deep) !important;
+  background: var(--rb-deep) !important;
+  color: var(--rb-white) !important;
+  box-shadow: var(--rb-shadow-raised);
+  transform: translateY(-1px);
+}
+
+body[data-rb-layout] :where(button, .btn, .button, .primary-action, .btn-premium, .auth-btn, .soft-action, .btn-outline, .secondary-action, .rb-button):disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+  transform: none;
+}
+
+body[data-rb-layout] :where(.rb-button--secondary, .secondary-action, .btn-outline, .soft-action) {
+  border-color: var(--rb-border) !important;
+  background: var(--rb-white) !important;
+  color: var(--rb-primary) !important;
+}
+
+body[data-rb-layout] :where(.rb-button--secondary, .secondary-action, .btn-outline, .soft-action):hover {
+  border-color: var(--rb-primary) !important;
+  background: var(--rb-mint) !important;
+  color: var(--rb-deep) !important;
+}
+
+body[data-rb-layout] :where(.rb-button--ghost) {
+  border-color: transparent !important;
+  background: transparent !important;
+  color: var(--rb-primary) !important;
+}
+
+body[data-rb-layout] :where(.rb-button--danger, .danger-action, .btn-danger, .btn-reject, .reject-button, .cancel-button, .delete-button) {
+  border-color: var(--rb-danger) !important;
+  background: var(--rb-danger) !important;
+  color: var(--rb-white) !important;
+}
+
+body[data-rb-layout] :where(.btn-approve, .success-button) {
+  border-color: var(--rb-success) !important;
+  background: var(--rb-success) !important;
+  color: var(--rb-white) !important;
+}
+
+.rb-button--sm { min-height: 34px !important; padding: 7px 11px !important; font-size: var(--rb-text-12) !important; }
+.rb-button--lg { min-height: 50px !important; padding: 14px 22px !important; font-size: var(--rb-text-16) !important; }
+
+/* Inputs, cards, status and shared content components */
+body[data-rb-layout] :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--rb-border) !important;
+  border-radius: var(--rb-radius-12) !important;
+  background: var(--rb-white) !important;
+  color: var(--rb-ink) !important;
+  padding: 10px 12px;
+}
+
+body[data-rb-layout] textarea { min-height: 110px; resize: vertical; }
+body[data-rb-layout] input::placeholder,
+body[data-rb-layout] textarea::placeholder { color: var(--rb-muted) !important; opacity: 1; }
+body[data-rb-layout] :where(label, .input-group label) { color: var(--rb-ink) !important; font-size: var(--rb-text-14) !important; font-weight: 600 !important; }
+
+body[data-rb-layout] :where(.bike-card, .booking-item, .profile-card, .membership-card, .glass-card, .content-card, .stat-card, .form-container, .details-container, .portal-option, .portal-workspace, .portal-story, .role-card, .profile-hero, .route-planner, .route-map, .faq-item, .feature-card, .step-card, .workflow-step, .ride-card, .workspace-section, .admin-section, .partner-main section) {
+  border-color: var(--rb-border) !important;
+  border-radius: var(--rb-radius-16) !important;
+  background-color: var(--rb-white) !important;
+  color: var(--rb-ink) !important;
+  box-shadow: var(--rb-shadow-card) !important;
+}
+
+body[data-rb-layout] :where(.eyebrow, .muted-label, .workspace-kicker, .sidebar-kicker, .subtle, .card-subtitle) {
+  color: var(--rb-muted) !important;
+}
+
+body[data-rb-layout] :where(.badge, .bike-tag, .status-badge, .booking-status, .verified-badge, .membership-status, .status-pill, .rb-status-pill) {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rb-border) !important;
+  border-radius: var(--rb-radius-pill) !important;
+  background: var(--rb-neutral-bg) !important;
+  color: var(--rb-neutral) !important;
+  font-size: var(--rb-text-12) !important;
+  font-weight: 700 !important;
+  padding: 3px 10px;
+}
+
+body[data-rb-layout] :where(.status-approved, .status-active, .status-open, .status-available, .status-completed, .rb-status-pill[data-tone="success"]) {
+  border-color: #A6F4C5 !important; background: var(--rb-success-bg) !important; color: var(--rb-success) !important;
+}
+body[data-rb-layout] :where(.status-pending, .status-driver_approved, .status-warn, .rb-status-pill[data-tone="warning"]) {
+  border-color: #FAD38A !important; background: var(--rb-warning-bg) !important; color: var(--rb-warning) !important;
+}
+body[data-rb-layout] :where(.status-rejected, .status-cancelled, .status-error, .rb-status-pill[data-tone="danger"]) {
+  border-color: #FECDCA !important; background: var(--rb-danger-bg) !important; color: var(--rb-danger) !important;
+}
+body[data-rb-layout] :where(.status-info, .rb-status-pill[data-tone="info"]) {
+  border-color: #B2DDFF !important; background: var(--rb-info-bg) !important; color: var(--rb-info) !important;
+}
+
+body[data-rb-layout] :where(table, .admin-table) { width: 100%; border-collapse: collapse; background: var(--rb-white) !important; color: var(--rb-ink) !important; }
+body[data-rb-layout] :where(th, td) { border-bottom: 1px solid var(--rb-border) !important; padding: 12px 14px; text-align: left; }
+body[data-rb-layout] th { background: var(--rb-surface) !important; color: var(--rb-muted) !important; font-size: var(--rb-text-12) !important; }
+
+body[data-rb-layout] :where(.tab-btn, .auth-tab, [role="tab"]) {
+  border: 1px solid var(--rb-border) !important;
+  border-radius: var(--rb-radius-pill) !important;
+  background: var(--rb-white) !important;
+  color: var(--rb-muted) !important;
+  transition: color var(--rb-ease), background var(--rb-ease), border-color var(--rb-ease);
+}
+body[data-rb-layout] :where(.tab-btn.active, .auth-tab.active, [role="tab"][aria-selected="true"]) {
+  border-color: var(--rb-primary) !important; background: var(--rb-primary) !important; color: var(--rb-white) !important;
+}
+
+body[data-rb-layout] :where(.modal, .modal-overlay, .rb-modal-backdrop, .rb-drawer-backdrop) {
+  position: fixed;
+  z-index: 1500;
+  inset: 0;
+  background: rgb(11 46 34 / 54%) !important;
+  color: var(--rb-ink) !important;
+}
+body[data-rb-layout] :where(.modal-content, .modal-box, .rb-modal, .rb-drawer) {
+  border: 1px solid var(--rb-border) !important;
+  border-radius: var(--rb-radius-24) !important;
+  background: var(--rb-white) !important;
+  color: var(--rb-ink) !important;
+  box-shadow: var(--rb-shadow-raised) !important;
+}
+.rb-drawer { position: fixed; z-index: 1501; inset: 0 0 0 auto; width: min(440px, 100%); padding: var(--rb-space-24); transform: translateX(105%); transition: transform var(--rb-ease); overflow:auto; }
+.rb-drawer.is-open { transform: translateX(0); }
+
+body[data-rb-layout] :where(.toast, .dashboard-toast, #message:not(:empty), .rb-toast) {
+  border: 1px solid var(--rb-border) !important;
+  border-radius: var(--rb-radius-12) !important;
+  background: var(--rb-deep) !important;
+  color: var(--rb-white) !important;
+  box-shadow: var(--rb-shadow-raised) !important;
+  padding: var(--rb-space-12) var(--rb-space-16);
+}
+body[data-rb-layout] .toast:not(.show):empty { display:none !important; }
+body[data-rb-layout] .toast.show,
+body[data-rb-layout] .rb-toast { position:fixed; z-index:1600; right:24px; bottom:24px; max-width:min(360px, calc(100vw - 32px)); }
+
+body[data-rb-layout] :where(.loading-card, .skeleton, .rb-skeleton) {
+  position: relative;
+  overflow: hidden;
+  min-height: 74px;
+  border: 1px solid var(--rb-border) !important;
+  border-radius: var(--rb-radius-16) !important;
+  background: linear-gradient(100deg, #E7EEE9 20%, #F5FAF6 40%, #E7EEE9 60%) !important;
+  background-size: 220% 100% !important;
+  color: var(--rb-muted) !important;
+  animation: rb-shimmer 1.5s ease-in-out infinite;
+}
+@keyframes rb-shimmer { to { background-position-x: -220%; } }
+
+.rb-empty-state { display:grid; justify-items:center; gap:var(--rb-space-12); padding:var(--rb-space-32); border:1px dashed #B8CDBF; border-radius:var(--rb-radius-16); background:var(--rb-white); text-align:center; }
+.rb-empty-state__icon { display:grid; width:48px; height:48px; place-items:center; border-radius:50%; background:var(--rb-mint); color:var(--rb-deep); }
+.rb-empty-state__title { margin:0; color:var(--rb-ink) !important; font-size:var(--rb-text-18) !important; }
+.rb-empty-state__text { max-width:40ch; margin:0; color:var(--rb-muted) !important; font-size:var(--rb-text-14) !important; }
+.rb-avatar { display:inline-grid; width:42px; height:42px; flex:none; place-items:center; border:1px solid var(--rb-border); border-radius:50%; background:var(--rb-mint) !important; color:var(--rb-deep) !important; font-size:var(--rb-text-16) !important; font-weight:800 !important; text-align:center; }
+.rb-section-header { display:flex; align-items:flex-end; justify-content:space-between; gap:var(--rb-space-16); margin-bottom:var(--rb-space-16); }
+.rb-section-header__eyebrow { display:block; margin-bottom:var(--rb-space-4); color:var(--rb-muted) !important; font-size:var(--rb-text-12) !important; font-weight:700 !important; letter-spacing:.1em; text-transform:uppercase; }
+.rb-section-header__title { margin:0; color:var(--rb-ink) !important; font-size:var(--rb-text-24) !important; }
+.rb-error-text { color:var(--rb-danger) !important; font-size:var(--rb-text-12) !important; }
+.rb-helper-text { color:var(--rb-muted) !important; font-size:var(--rb-text-12) !important; }
+
+/* Shared dashboard shell */
+.rb-app-shell { display:grid; width:100%; min-height:100vh; grid-template-columns:260px minmax(0, 1fr); background:var(--rb-surface); }
+.rb-sidebar { position:sticky; z-index:1200; top:0; display:flex; height:100vh; flex-direction:column; gap:var(--rb-space-24); padding:var(--rb-space-24) var(--rb-space-16); background:var(--rb-deep) !important; color:#F1F8F3 !important; }
+.rb-sidebar .rb-brand { margin:0 0 var(--rb-space-16); padding:0 var(--rb-space-8); }
+.rb-sidebar-label { padding:0 var(--rb-space-8); color:#C1D8CA !important; font-size:var(--rb-text-12) !important; font-weight:700 !important; letter-spacing:.12em; text-transform:uppercase; }
+body[data-rb-layout] .rb-sidebar-nav { position:static !important; inset:auto !important; z-index:auto; display:grid; width:auto; flex:1; align-content:start; gap:var(--rb-space-4); margin:0; padding:0; }
+body[data-rb-layout] .rb-sidebar-nav :where(a, button) { display:flex; width:100%; min-height:44px; align-items:center; justify-content:flex-start; gap:var(--rb-space-12); border:1px solid transparent !important; border-radius:var(--rb-radius-12) !important; background:transparent !important; color:#E5F2E9 !important; font-size:var(--rb-text-14) !important; font-weight:600 !important; padding:10px 12px; text-align:left; text-decoration:none; }
+body[data-rb-layout] .rb-sidebar-nav :where(a, button):hover,
+body[data-rb-layout] .rb-sidebar-nav :where(a, button).active,
+body[data-rb-layout] .rb-sidebar-nav :where(a, button)[aria-current="page"] { border-color:#416D55 !important; background:#174633 !important; color:var(--rb-white) !important; box-shadow:none !important; transform:none !important; }
+.rb-sidebar-nav svg, .rb-public-nav svg, .rb-topbar svg { width:19px; height:19px; flex:none; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; }
+.rb-sidebar-bottom { display:grid; gap:var(--rb-space-12); margin-top:auto; padding-top:var(--rb-space-16); border-top:1px solid #416D55; }
+.rb-sidebar-user { display:flex; align-items:center; gap:var(--rb-space-12); min-width:0; padding:var(--rb-space-8); }
+.rb-sidebar-user-copy { min-width:0; }
+.rb-sidebar-user-copy strong, .rb-sidebar-user-copy small { display:block; overflow:hidden; color:#F1F8F3 !important; text-overflow:ellipsis; white-space:nowrap; }
+.rb-sidebar-user-copy small { color:#C1D8CA !important; font-size:var(--rb-text-12) !important; }
+.rb-sidebar-logout { display:flex !important; width:100%; min-height:44px !important; height:auto !important; align-items:center; justify-content:flex-start !important; gap:var(--rb-space-12); border:1px solid #416D55 !important; border-radius:var(--rb-radius-12) !important; background:transparent !important; color:#F1F8F3 !important; padding:10px 12px !important; font-size:var(--rb-text-14) !important; font-weight:600 !important; line-height:1.2 !important; text-align:left; box-shadow:none !important; transform:none !important; }
+.rb-sidebar-logout svg { width:19px; height:19px; flex:none; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; }
+.rb-shell-main { min-width:0; }
+.rb-topbar { position:sticky; z-index:900; top:0; display:flex; min-height:72px; align-items:center; justify-content:space-between; gap:var(--rb-space-16); border-bottom:1px solid var(--rb-border); background:var(--rb-white) !important; padding:var(--rb-space-12) clamp(18px, 3vw, 40px); }
+.rb-topbar-title { min-width:0; margin:0; color:var(--rb-ink) !important; font-size:var(--rb-text-18) !important; }
+body[data-rb-layout] .rb-topbar-title { font-size:var(--rb-text-18) !important; line-height:1.2 !important; }
+.rb-topbar-user { display:flex; align-items:center; gap:var(--rb-space-12); color:var(--rb-ink) !important; }
+.rb-topbar-user span { color:var(--rb-muted) !important; font-size:var(--rb-text-14) !important; }
+.rb-menu-toggle { display:none !important; width:42px; min-width:42px; padding:8px !important; }
+.rb-page-content { width:100%; max-width:calc(var(--rb-content-max) + 64px); min-height:calc(100vh - 72px); margin:0 auto; padding:clamp(20px, 3vw, 40px); }
+.rb-page-content > :where(.workspace-main, .partner-main, .main-content, .membership-main, .rs-container) { width:100%; max-width:none; margin:0 !important; padding:0 !important; background:transparent !important; box-shadow:none !important; }
+.rb-app-shell .workspace-header, .rb-app-shell .partner-header { margin-top:0; }
+.rb-shell-overlay:not(.is-open) { display:none !important; }
+.rb-app-shell .sidebar-toggle-check, .rb-app-shell #sidebar-toggle { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+
+/* Existing page sections use the same surface and spacing language. */
+body[data-rb-layout] :where(.membership-nav, .rs-nav, .site-nav, .navbar, .public-navbar, .partner-header, .workspace-header) { font-family:var(--rb-font) !important; }
+body[data-rb-layout] :where(.membership-main, .rs-container, .terms-container, .details-container, .receipt-container) { max-width:var(--rb-content-max); }
+body[data-rb-layout] :where(.hero, .home-hero, .rs-hero, .membership-hero) { color:var(--rb-ink) !important; }
+body[data-rb-layout] :where(.rs-hero, .membership-main, .terms-page, .booking-page, .bike-listing-page) { background:transparent !important; }
+body[data-rb-page="index"] .hero h1 { font-size:var(--rb-text-48) !important; }
+body[data-rb-page="index"] .hero-visual { border:1px solid var(--rb-border); border-radius:var(--rb-radius-24); background:linear-gradient(145deg, #D9F2E3, #B9E4C9) !important; }
+body[data-rb-page="index"] :where(.visual-sun, .mountain-back, .mountain-front) { background:var(--rb-primary) !important; }
+body[data-rb-page="index"] .visual-sun { background:#F2C66D !important; }
+body[data-rb-page="index"] .mountain-back { opacity:.35; }
+body[data-rb-page="index"] .mountain-front { opacity:.6; }
+body[data-rb-page="index"] :where(.floating-pill, .visual-caption) { border:1px solid var(--rb-border); border-radius:var(--rb-radius-12); background:var(--rb-white) !important; color:var(--rb-ink) !important; box-shadow:var(--rb-shadow-card); }
+body[data-rb-page="index"] .stats-band { background:var(--rb-deep) !important; color:#F1F8F3 !important; }
+body[data-rb-page="index"] .stats-band :where(strong, span) { color:#F1F8F3 !important; }
+body[data-rb-page="index"] .role-icon,
+body[data-rb-page="index"] .step-icon { border-radius:var(--rb-radius-12); background:var(--rb-mint) !important; color:var(--rb-deep) !important; }
+body[data-rb-page="index"] .hero h1 em { color:var(--rb-primary) !important; }
+body[data-rb-layout] :where(.workspace-columns, .profile-grid, .membership-grid, .ride-grid) { gap:var(--rb-space-24); }
+body[data-rb-layout] :where(.workspace-section, .profile-card, .membership-card, .content-card, .stat-card, .glass-card, .bike-card, .booking-item, .admin-section) { border:1px solid var(--rb-border) !important; }
+body[data-rb-layout] :where(.loading-card, .empty-state, .error-state) { border-radius:var(--rb-radius-16) !important; }
+body[data-rb-layout] :where(.empty-state) { padding:var(--rb-space-24) !important; background:var(--rb-white) !important; color:var(--rb-muted) !important; }
+
+body[data-rb-page="index"] .rb-reveal { opacity:0; transform:translateY(12px); transition:opacity 220ms ease, transform 220ms ease; }
+body[data-rb-page="index"] .rb-reveal.is-visible { opacity:1; transform:none; }
+
+@media (max-width: 860px) {
+  body[data-rb-page="index"] .hero h1 { font-size:var(--rb-text-32) !important; }
+  .rb-public-nav { flex-wrap:wrap; gap:var(--rb-space-12); padding-inline:20px; }
+  .rb-public-links { gap:var(--rb-space-12); }
+  .rb-app-shell { grid-template-columns:minmax(0, 1fr); }
+  .rb-sidebar { position:fixed; inset:0 auto 0 0; width:min(290px, 86vw); height:100dvh; transform:translateX(-105%); transition:transform var(--rb-ease); box-shadow:var(--rb-shadow-raised); }
+  .rb-sidebar.is-open { transform:translateX(0); }
+  .rb-menu-toggle { display:inline-flex !important; }
+  .rb-topbar { z-index:1300; }
+  .rb-shell-overlay.is-open { position:fixed; z-index:1100; inset:0; display:block !important; border:0; border-radius:0; background:rgb(11 46 34 / 52%) !important; }
+  .rb-page-content { padding:22px 20px 36px; }
+}
+
+@media (max-width: 600px) {
+  body[data-rb-layout] .rb-topbar-title { font-size:var(--rb-text-16) !important; }
+  .rb-public-nav { min-height:64px; }
+  .rb-public-links { order:3; width:100%; justify-content:center; }
+  .rb-public-links a { font-size:var(--rb-text-12) !important; }
+  .rb-nav-actions { margin-left:auto; }
+  .rb-footer-inner { align-items:flex-start; flex-direction:column; }
+  .rb-page-content { padding:18px 16px 30px; }
+  .rb-topbar { min-height:64px; padding:10px 16px; }
+  .rb-topbar-user span { display:none; }
+  .rb-section-header { align-items:flex-start; flex-direction:column; }
+  body[data-rb-layout] :where(.ride-grid, .workspace-bike-grid) { grid-template-columns:minmax(0, 1fr) !important; }
+}
+
+@media print {
+  .rb-public-nav, .rb-public-footer, .rb-sidebar, .rb-topbar, .rb-shell-overlay { display:none !important; }
+  .rb-app-shell { display:block; }
+  .rb-page-content { max-width:none; padding:0; }
+}

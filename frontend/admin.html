@@ -5,35 +5,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RBike Admin Panel</title>
     
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     
     <style>
         :root {
             --admin-sidebar-width: 260px;
-            --admin-bg: #0f172a;
-            --admin-card-bg: rgba(30, 41, 59, 0.7);
-            --admin-primary: #ff5722;
+
         }
 
         body {
-            background-color: var(--admin-bg);
             margin: 0;
             display: flex;
-            font-family: 'Inter', sans-serif;
+
         }
 
         /* Sidebar Styling */
         .sidebar {
             width: var(--admin-sidebar-width);
             height: 100vh;
-            background: #1e293b;
+
             position: fixed;
             left: 0;
             top: 0;
             display: flex;
-            flex-direction: column;
-            border-right: 1px solid rgba(255,255,255,0.1);
+            flex-direction: column;border-right:1px solid var(--rb-border);
             z-index: 100;
         }
 
@@ -41,12 +36,12 @@
             padding: 2rem;
             font-size: 1.5rem;
             font-weight: 800;
-            color: white;
+
             text-decoration: none;
-            font-family: 'Outfit', sans-serif;
+
         }
 
-        .sidebar-brand span { color: var(--admin-primary); }
+        .sidebar-brand span { }
 
         .sidebar-menu {
             flex: 1;
@@ -57,32 +52,29 @@
             display: flex;
             align-items: center;
             padding: 1rem 1.5rem;
-            color: #94a3b8;
+
             text-decoration: none;
             border-radius: 8px;
             margin-bottom: 0.5rem;
             transition: all 0.3s;
             cursor: pointer;
             border: none;
-            background: none;
+
             width: 100%;
             text-align: left;
             font-size: 1rem;
         }
 
         .menu-item:hover, .menu-item.active {
-            background: rgba(255, 87, 34, 0.1);
-            color: white;
+
         }
 
         .menu-item.active {
-            background: var(--admin-primary);
-            color: white;
+
         }
 
         .sidebar-footer {
-            padding: 2rem;
-            border-top: 1px solid rgba(255,255,255,0.05);
+            padding: 2rem;border-top:1px solid var(--rb-border);
         }
 
         /* Main Content */
@@ -91,7 +83,7 @@
             flex: 1;
             padding: 2rem;
             min-height: 100vh;
-            color: white;
+
         }
 
         .top-stats {
@@ -102,14 +94,12 @@
         }
 
         .stat-card {
-            background: var(--admin-card-bg);
             padding: 1.5rem;
-            border-radius: 12px;
-            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;border:1px solid var(--rb-border);
         }
 
-        .stat-label { color: #94a3b8; font-size: 0.9rem; margin-bottom: 0.5rem; }
-        .stat-value { font-size: 2rem; font-weight: 700; font-family: 'Outfit', sans-serif; }
+        .stat-label { font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .stat-value { font-size: 2rem; font-weight: 700; }
 
         .admin-section { display: none; animation: fadeIn 0.4s ease; }
         .admin-section.active { display: block; }
@@ -121,9 +111,7 @@
 
         /* Tables & Elements */
         .content-card {
-            background: var(--admin-card-bg);
-            border-radius: 12px;
-            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 12px;border:1px solid var(--rb-border);
             overflow: hidden;
             margin-top: 1rem;
         }
@@ -136,16 +124,15 @@
         .admin-table th {
             text-align: left;
             padding: 1.2rem;
-            background: rgba(255,255,255,0.05);
-            color: #94a3b8;
+
+
             font-size: 0.85rem;
             text-transform: uppercase;
             letter-spacing: 1px;
         }
 
         .admin-table td {
-            padding: 1.2rem;
-            border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 1.2rem;border-bottom:1px solid var(--rb-border);
         }
 
         .status-pill {
@@ -155,9 +142,9 @@
             font-weight: 600;
         }
 
-        .status-pending { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
-        .status-approved { background: rgba(16, 185, 129, 0.1); color: #10b981; }
-        .status-rejected { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+        .status-pending { }
+        .status-approved { }
+        .status-rejected { }
 
         .btn-action {
             padding: 0.4rem 0.8rem;
@@ -169,13 +156,12 @@
             transition: all 0.2s;
         }
 
-        .btn-approve { background: #10b981; color: white; }
-        .btn-reject { background: #ef4444; color: white; }
-        .btn-delete { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; }
+        .btn-approve { }
+        .btn-reject { }
+        .btn-delete {border:1px solid var(--rb-border); }
 
         .add-btn {
-            background: var(--admin-primary);
-            color: white;
+
             padding: 0.6rem 1.2rem;
             border-radius: 8px;
             border: none;
@@ -184,8 +170,7 @@
         }
 
         .badge {
-            background: #ef4444;
-            color: white;
+
             font-size: 0.7rem;
             padding: 2px 8px;
             border-radius: 10px;
@@ -209,18 +194,17 @@
             position: fixed;
             top: 20px;
             left: 20px;
-            background: rgba(30, 41, 59, 0.9);
+
             padding: 12px;
             border-radius: 8px;
-            box-sizing: content-box;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-sizing: content-box;border:1px solid var(--rb-border);
         }
 
         .sidebar-toggle-btn span {
             display: block;
             height: 3px;
             width: 100%;
-            background-color: white;
+
             border-radius: 3px;
             transition: all 0.3s ease;
         }
@@ -291,23 +275,29 @@
                 margin-left: 0.2rem;
             }
         }
-        :root { --admin-primary: #9270ed; --admin-bg: #10111b; }
-        .sidebar { background: #191a2a; }
+        :root { }
+        .sidebar { }
         .stat-card, .content-card { border-radius: 16px; }
         .admin-welcome { margin: 8px 0 30px; }
-        .admin-welcome > span { font-size: 10px; letter-spacing: .16em; color: #bca6fb; font-weight: 700; }
+        .admin-welcome > span { font-size: 10px; letter-spacing: .16em; font-weight: 700; }
         .admin-welcome h1 { font-size: 32px; letter-spacing: -.03em; margin: 10px 0; }
-        .admin-welcome p { color: #9498b0; line-height: 1.7; }
+        .admin-welcome p { line-height: 1.7; }
         .admin-shortcuts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 26px; }
-        .admin-shortcuts button { padding: 24px; text-align: left; color: #fff; border: 1px solid #3c345a; border-radius: 16px; background: linear-gradient(130deg, #9270ed18, #1b1d2d); cursor: pointer; }
+        .admin-shortcuts button { padding: 24px; text-align: left;border:1px solid var(--rb-border); border-radius: 16px; cursor: pointer; }
         .admin-shortcuts strong, .admin-shortcuts span { display: block; }
-        .admin-shortcuts span { font-size: 12px; color: #a6abc0; margin-top: 14px; line-height: 1.7; }
-        .owner-review-card { padding: 22px 0; border-bottom: 1px solid #ffffff15; }
-        .owner-review-card p { color: #a6abc0; margin: 10px 0; font-size: 14px; overflow-wrap: anywhere; }
+        .admin-shortcuts span { font-size: 12px; margin-top: 14px; line-height: 1.7; }
+        .owner-review-card { padding: 22px 0;border-bottom:1px solid var(--rb-border); }
+        .owner-review-card p { margin: 10px 0; font-size: 14px; overflow-wrap: anywhere; }
         .owner-review-card button { margin: 12px 12px 0 0; }
         @media (max-width: 900px) { .admin-shortcuts { grid-template-columns: 1fr; } }
 </style>
     <link rel="stylesheet" href="workspace.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" data-rb-font>
+    <link rel="stylesheet" href="css/tokens.css" data-rb-system="tokens">
+    <link rel="stylesheet" href="css/base.css" data-rb-system="base">
+    <link rel="stylesheet" href="css/components.css" data-rb-system="components">
 </head>
 <body class="workspace admin-workspace">
 
@@ -332,7 +322,7 @@
             <a class="menu-item" href="subscriptions.html">Membership plans</a>
         </div>
         <div class="sidebar-footer">
-            <button onclick="logout()" class="menu-item" style="color: #ef4444; opacity: 0.7;">Sign Out</button>
+            <button onclick="logout()" class="menu-item" style=" opacity: 0.7;">Sign Out</button>
         </div>
     </div>
 
@@ -349,20 +339,20 @@
             </div>
             <div class="stat-card">
                 <div class="stat-label">Pending Joins</div>
-                <div class="stat-value" id="stat-pending-joins" style="color: #ff5722;">0</div>
+                <div class="stat-value" id="stat-pending-joins">0</div>
             </div>
-            <div class="stat-card" style="border-color: #10b981;">
-                <div class="stat-label" style="color: #10b981;">Total Revenue</div>
-                <div class="stat-value" id="stat-revenue" style="color: #10b981;">₹0.00</div>
+            <div class="stat-card">
+                <div class="stat-label">Total Revenue</div>
+                <div class="stat-value" id="stat-revenue">₹0.00</div>
             </div>
         </div>
 
         <section id="overview-section" class="admin-section active">
             <h2>System Overview</h2>
-            <p style="color: #94a3b8;">Welcome to the control center.</p>
+            <p>Welcome to the control center.</p>
             <div class="admin-shortcuts"><button onclick="showSection('owners')"><strong>Owner applications →</strong><span>Review new partners joining the platform</span></button><button onclick="showSection('pending-bikes')"><strong>Bike submissions →</strong><span>Check listings before they go live</span></button><button onclick="showSection('bookings')"><strong>Booking queue →</strong><span>Manage rental approvals</span></button></div>
         </section>
-        <section id="owners-section" class="admin-section"><h2>Owner Applications</h2><p style="color:#94a3b8">Review a partner before granting access to add bikes.</p><p id="owner-review-message" role="status"></p><div id="owner-applications" class="content-card">Loading applications…</div></section>
+        <section id="owners-section" class="admin-section"><h2>Owner Applications</h2><p>Review a partner before granting access to add bikes.</p><p id="owner-review-message" role="status"></p><div id="owner-applications" class="content-card">Loading applications…</div></section>
 
         <section id="bookings-section" class="admin-section">
             <h2>Bookings Queue</h2>
@@ -378,7 +368,7 @@
 
         <section id="rides-section" class="admin-section">
             <h2>Ride Sharing Center</h2>
-            <p style="color: #94a3b8;">Monitor all active ride offers across the platform.</p>
+            <p>Monitor all active ride offers across the platform.</p>
             <div class="content-card">
                 <table class="admin-table">
                     <thead>
@@ -391,7 +381,7 @@
 
         <section id="join-approvals-section" class="admin-section">
             <h2>Passenger Join Approvals</h2>
-            <p style="color: #94a3b8;">Final approval for requests accepted by drivers.</p>
+            <p>Final approval for requests accepted by drivers.</p>
             <div class="content-card">
                 <table class="admin-table">
                     <thead>
@@ -433,5 +423,6 @@
     <script src="auth-guard.js"></script>
     <script src="admin.js"></script>
     <script src="owner-review.js"></script>
+    <script src="layout.js"></script>
 </body>
 </html>

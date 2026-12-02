@@ -7,6 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Listen for the user scrolling the mouse wheel or swiping
     window.addEventListener("scroll", () => {
+        if (!navbar) return;
         // If they scroll down more than 50 pixels...
         if (window.scrollY > 50) {
             navbar.classList.add("nav-scrolled"); // Add the frosted glass background
@@ -21,12 +22,15 @@ document.addEventListener("DOMContentLoaded", () => {
     
     if (user && loginBtn) {
         const userData = JSON.parse(user);
-        loginBtn.innerText = "Dashboard";
-        // Route to the correct dashboard based on role
-        loginBtn.href = userData.role === 'admin' ? "admin.html"
-            : userData.accountType === 'owner' || ['pending', 'approved'].includes(userData.ownerStatus) ? "partner.html" : "dashboard.html";
-        loginBtn.style.background = "rgba(255, 87, 34, 0.2)";
-        loginBtn.style.color = "#ff5722";
+        const dashboard = document.getElementById('dashboard-link');
+        if (dashboard) {
+            dashboard.href = userData.role === 'admin' || userData.portal === 'admin' ? 'admin.html'
+                : userData.accountType === 'owner' || userData.portal === 'partner' || ['pending', 'approved'].includes(userData.ownerStatus) ? 'partner.html' : 'dashboard.html';
+            dashboard.hidden = false;
+        }
+        loginBtn.hidden = true;
+        const logout = document.getElementById('logoutBtn');
+        if (logout) logout.hidden = false;
     }
 
 });

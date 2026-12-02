@@ -4,36 +4,33 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bike Listing Agreement - RBike</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
-            --primary: #FF5E00;
-            --text-dark: #1e293b;
-            --text-light: #64748b;
-            --border: #e2e8f0;
-            --bg-light: #f8fafc;
+
+
+
+
         }
 
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            font-family: 'Inter', sans-serif;
+
         }
 
         body {
-            background: #f1f5f9;
             padding: 40px 20px;
-            color: var(--text-dark);
+
         }
 
         .receipt-container {
             width: 790px; /* Optimal for A4 with margins */
             margin: 0 auto;
-            background: white;
+
             padding: 50px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+
             border-radius: 12px;
             position: relative;
         }
@@ -41,20 +38,17 @@
         .header {
             display: flex;
             justify-content: space-between;
-            align-items: flex-start;
-            border-bottom: 2px solid var(--primary);
+            align-items: flex-start;border-bottom:2px solid var(--rb-border);
             padding-bottom: 30px;
             margin-bottom: 30px;
         }
 
         .brand h1 {
-            font-family: 'Outfit', sans-serif;
             font-size: 2.2rem;
-            color: var(--text-dark);
+
         }
 
         .brand h1 span {
-            color: var(--primary);
         }
 
         .meta {
@@ -63,7 +57,7 @@
 
         .meta h2 {
             font-size: 1.1rem;
-            color: var(--primary);
+
             text-transform: uppercase;
             letter-spacing: 1px;
         }
@@ -74,12 +68,10 @@
         }
 
         .section-title {
-            font-family: 'Outfit', sans-serif;
             font-size: 1rem;
             text-transform: uppercase;
-            color: var(--primary);
-            margin-bottom: 15px;
-            border-bottom: 1px solid var(--border);
+
+            margin-bottom: 15px;border-bottom:1px solid var(--rb-border);
             padding-bottom: 5px;
         }
 
@@ -96,7 +88,7 @@
         .label {
             font-size: 0.75rem;
             font-weight: 600;
-            color: var(--text-light);
+
             text-transform: uppercase;
             margin-bottom: 4px;
         }
@@ -104,21 +96,19 @@
         .value {
             font-size: 1rem;
             font-weight: 500;
-            color: var(--text-dark);
+
         }
 
         .terms-box {
-            background: var(--bg-light);
             padding: 25px;
             border-radius: 8px;
             font-size: 0.85rem;
             line-height: 1.6;
-            color: var(--text-light);
+
             margin-top: 20px;
         }
 
         .terms-box h3 {
-            color: var(--text-dark);
             margin-bottom: 10px;
             font-size: 0.95rem;
         }
@@ -138,8 +128,7 @@
             text-align: center;
         }
 
-        .sig-line {
-            border-top: 1px solid var(--text-dark);
+        .sig-line {border-top:1px solid var(--rb-border);
             margin-bottom: 10px;
         }
 
@@ -152,15 +141,14 @@
         }
 
         .btn {
-            background: var(--primary);
-            color: white;
+
             padding: 12px 25px;
             border-radius: 30px;
             border: none;
             font-weight: 600;
             cursor: pointer;
             text-decoration: none;
-            box-shadow: 0 4px 15px rgba(255, 94, 0, 0.3);
+
             transition: 0.3s;
         }
 
@@ -207,10 +195,16 @@
 
         @media print {
             .actions { display: none; }
-            body { background: white; padding: 0; }
-            .receipt-container { box-shadow: none; border: none; width: 100%; }
+            body { padding: 0; }
+            .receipt-container { border: none; width: 100%; }
         }
     </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" data-rb-font>
+    <link rel="stylesheet" href="css/tokens.css" data-rb-system="tokens">
+    <link rel="stylesheet" href="css/base.css" data-rb-system="base">
+    <link rel="stylesheet" href="css/components.css" data-rb-system="components">
 </head>
 <body>
 
@@ -318,7 +312,7 @@
 
     <div class="actions">
         <button id="download-btn" class="btn" onclick="downloadPDF()">Download E-Receipt</button>
-        <a href="dashboard.html" class="btn" style="background: var(--text-dark);">Go to Dashboard</a>
+        <a href="dashboard.html" class="btn">Go to Dashboard</a>
     </div>
 
     <script>
@@ -405,5 +399,6 @@
         }
     </script>
 <script src="auth-guard.js"></script>
+    <script src="layout.js"></script>
 </body>
 </html>
