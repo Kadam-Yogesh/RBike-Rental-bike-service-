@@ -16,7 +16,8 @@ export default function Rides() {
   const [pending, setPending] = useState(false);
   const cache = useQueryClient();
   const { user, preview } = useSession();
-  const canPublishRide = Boolean(user && user.role === 'user' && user.accountType !== 'owner' && !['pending', 'approved'].includes(user.ownerStatus || ''));
+  const isApprovedOwner = Boolean(user && user.role !== 'admin' && (user.accountType === 'owner' || user.ownerStatus === 'approved') && user.ownerStatus === 'approved');
+  const canPublishRide = isApprovedOwner || Boolean(user && user.role === 'user' && user.accountType !== 'owner' && !['pending', 'approved'].includes(user.ownerStatus || ''));
   const query = useData(`rides-${JSON.stringify(filters)}`, () => api.rides(filters));
 
   async function join(id: string) {
@@ -56,7 +57,7 @@ export default function Rides() {
     {Boolean(message) && <Notice warning>{message}</Notice>}
     <Section title="Rides along your way" />
     <DataState query={query} empty={query.data?.length === 0}>{query.data?.map(ride => <RideCard key={ride._id} ride={ride} onJoin={preview || pending ? undefined : () => void join(ride._id)} />)}</DataState>
-    {canPublishRide && <><Button title="Publish a shared ride" variant="secondary" icon="plus" onPress={() => router.push('/feature/offer-ride')} /><Notice>Publishing requires an approved bike booking and an active User membership with credits.</Notice></>}
+    {canPublishRide && <><Button title={isApprovedOwner ? 'Offer a Ride' : 'Publish a shared ride'} variant="secondary" icon="plus" onPress={() => router.push('/feature/offer-ride')} /><Button title="Memberships" variant="ghost" icon="award" onPress={() => router.push('/feature/subscriptions')} /><Notice>{isApprovedOwner ? 'Choose an approved bike from your collection and use an active User membership with publishing credits.' : 'Publishing requires an approved bike booking and an active User membership with credits.'}</Notice></>}
     <Button title="My requests & upcoming rides" variant="ghost" onPress={() => router.push('/feature/my-requests')} />
   </Page>;
 }

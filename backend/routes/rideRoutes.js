@@ -14,7 +14,7 @@ router.post('/:id/request', rideController.requestToJoin);
 router.get('/my-requests', rideController.getMyRequests);
 
 // Driver APIs
-router.post('/', authorize('rider'), rideController.offerRide);
+router.post('/', authorize('rider', 'partner'), rideController.offerRide);
 router.get('/my-offered', rideController.getMyOfferedRides);
 router.get('/incoming-requests', rideController.getIncomingRequests);
 router.put('/requests/:id', rideController.manageRequest); // Approve/Reject

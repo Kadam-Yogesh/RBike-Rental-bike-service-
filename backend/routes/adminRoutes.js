@@ -4,6 +4,7 @@ const {
     getStats,
     getUsers,
     getRides,
+    reviewOwnerRide,
     getDriverApprovedRequests,
     adminApproveRequest,
     adminRejectRequest,
@@ -25,6 +26,8 @@ router.use(admin);
 router.get('/stats', getStats);
 router.get('/users', getUsers);
 router.get('/rides', getRides);
+router.put('/rides/:id/approve', (req, res) => reviewOwnerRide(req, res, 'approve'));
+router.put('/rides/:id/reject', (req, res) => reviewOwnerRide(req, res, 'reject'));
 
 // Bookings Management
 router.get('/bookings', getBookings);

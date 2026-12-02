@@ -469,9 +469,13 @@
         <section id="offer-section" class="rs-section">
             <div class="glass-card" style="max-width: 600px; margin: 0 auto;">
                 <h2>Publish a Ride</h2>
-                <p>Users can publish one passenger seat after their bike booking is approved and they have an active User membership with credits. <a href="subscriptions.html">View memberships and remaining credits</a>.</p>
+                <p id="offerRideDescription">Users need an approved bike booking. Bike Owners can choose an approved bike from their collection, and their offers require an operational review before passengers can see them. Both need an active User membership with publishing credits. <a href="subscriptions.html">View memberships and remaining credits</a>.</p>
                 
                 <form id="offerRideForm" style="display: flex; flex-direction: column; gap: 1.5rem; margin-top: 2rem;">
+                    <div id="offerBikeGroup" hidden>
+                        <label for="offerBike">Approved bike</label>
+                        <select id="offerBike" style="width:100%;border:1px solid var(--rb-border); padding:12px; border-radius:10px; margin-top:5px;"></select>
+                    </div>
                     <div style="display: flex; gap: 1rem;">
                         <div style="flex:1;">
                             <label>From</label>

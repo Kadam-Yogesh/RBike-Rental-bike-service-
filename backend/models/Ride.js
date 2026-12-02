@@ -13,8 +13,7 @@ const rideSchema = new mongoose.Schema({
     },
     booking: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Booking',
-        required: true
+        ref: 'Booking'
     },
     bikeDetails: {
         model: { type: String, required: true },

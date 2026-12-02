@@ -1,4 +1,5 @@
 if (!document.querySelector('script[src="auth-guard.js"]')) { const adminGuard = document.createElement('script'); adminGuard.src = 'auth-guard.js'; document.head.appendChild(adminGuard); }
+const escapeAdminHTML = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 document.addEventListener('DOMContentLoaded', () => {
     const user = JSON.parse(localStorage.getItem('user'));
     if (!user?.token) { window.location.replace('auth.html?role=admin&mode=login'); return; }
@@ -449,14 +450,33 @@ async function loadRides() {
         if (!rides.length) { showAdminState('rides-list', 'No shared rides found.'); return; }
         list.innerHTML = rides.map(r => `
             <tr>
-                <td>${r.driver ? r.driver.fullname : 'N/A'}</td>
-                <td>${r.from} &rarr; ${r.to}</td>
+                <td>${escapeAdminHTML(r.driver ? r.driver.fullname : 'N/A')}</td>
+                <td>${r.bike ? `${r.bike.title} · ${r.bike.bikeNumber}` : 'Rental bike'}</td>
+                <td>${escapeAdminHTML(r.from)} &rarr; ${escapeAdminHTML(r.to)}</td>
                 <td>${new Date(r.date).toLocaleDateString()}</td>
                 <td>${r.passengers ? r.passengers.length : 0} passengers</td>
-                <td><span class="status-pill status-${r.status}">${r.status}</span></td>
+                <td><span class="status-pill status-${r.adminStatus}">${r.adminStatus === 'pending' && !r.booking ? 'Needs review' : r.adminStatus}</span></td>
+                <td>${!r.booking && r.adminStatus === 'pending' ? `<button type="button" onclick="reviewOwnerRide('${r._id}', 'approve')">Approve</button> <button type="button" onclick="reviewOwnerRide('${r._id}', 'reject')">Reject</button>` : '—'}</td>
             </tr>
         `).join('');
     } catch (err) { console.error(err); showAdminState('rides-list', 'Unable to load rides. Please try again.', true); }
+}
+
+async function reviewOwnerRide(id, decision) {
+    const user = JSON.parse(localStorage.getItem('user'));
+    try {
+        const res = await fetch(`/api/admin/rides/${encodeURIComponent(id)}/${decision}`, {
+            method: 'PUT',
+            headers: { 'Authorization': `Bearer ${user.token}` }
+        });
+        const data = await res.json();
+        if (!res.ok) { alert(data.message || 'Unable to review this ride offer.'); return; }
+        alert(data.message || 'Ride offer reviewed.');
+        loadRides();
+    } catch (err) {
+        console.error(err);
+        alert('Unable to reach the server. Please retry.');
+    }
 }
 
 function logout() { window.RBikeLogout ? window.RBikeLogout() : (localStorage.removeItem('user'), location.replace('index.html')); }

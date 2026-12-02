@@ -24,6 +24,7 @@ export default function OwnerDashboard() {
       {user?.ownerStatus !== 'pending' && <Button title={user?.ownerStatus === 'rejected' ? 'Update & reapply' : 'Complete owner application'} onPress={() => router.push('/feature/owner-application')} />}
     </Card>
     <Button title="Ride sharing" icon="navigation" variant="secondary" onPress={() => router.push('/rides')} />
+    <Button title="Memberships" icon="award" variant="secondary" onPress={() => router.push('/feature/subscriptions')} />
     <Button title="My account" variant="secondary" onPress={() => router.push('/profile')} />
   </Page>;
   return <Page back={false}><DashboardHeader role="Bike Owner" subtitle="Bike Owner Dashboard" />
@@ -38,9 +39,11 @@ export default function OwnerDashboard() {
     </DataState>
     <Button title="Add New Bike" icon="plus" onPress={() => router.push('/owner/add-bike')} />
     <Button title="Ride sharing" icon="navigation" variant="secondary" onPress={() => router.push('/rides')} />
+    {(preview === 'owner' || user?.ownerStatus === 'approved') && <Button title="Offer a Ride" icon="plus" variant="secondary" onPress={() => router.push('/feature/offer-ride')} />}
+    <Button title="Memberships" icon="award" variant="secondary" onPress={() => router.push('/feature/subscriptions')} />
     <Section title="Recent Bookings" />
     <DataState query={query} empty={query.data?.bookings.length === 0}>{query.data?.bookings.slice(0, 3).map(b => <BookingCard key={b._id} booking={b} />)}</DataState>
-    <Section title="Your Business" /><Card><MenuItem icon="key" title="Manage My Bikes" onPress={() => router.push('/feature/my-bikes')} /><MenuItem icon="navigation" title="Ride sharing" subtitle="Find shared rides" onPress={() => router.push('/rides')} /><MenuItem icon="navigation" title="My Shared Rides" subtitle={rides.isSuccess ? `${rides.data.length} published offers` : 'View your ride offers'} onPress={() => router.push('/feature/my-rides')} /><MenuItem icon="users" title="Passenger Requests" onPress={() => router.push('/feature/incoming-requests')} /><MenuItem icon="bar-chart-2" title="Earnings Breakdown" onPress={() => router.push('/feature/earnings')} /><MenuItem icon="user" title="User Home" onPress={() => router.replace('/')} /></Card>
+    <Section title="Your Business" /><Card><MenuItem icon="key" title="Manage My Bikes" onPress={() => router.push('/feature/my-bikes')} /><MenuItem icon="navigation" title="Ride sharing" subtitle="Find shared rides" onPress={() => router.push('/rides')} />{(preview === 'owner' || user?.ownerStatus === 'approved') && <MenuItem icon="plus" title="Offer a Ride" subtitle="Publish from an approved bike" onPress={() => router.push('/feature/offer-ride')} />}<MenuItem icon="award" title="Memberships" subtitle="Manage ride credits and discounts" onPress={() => router.push('/feature/subscriptions')} /><MenuItem icon="navigation" title="My Shared Rides" subtitle={rides.isSuccess ? `${rides.data.length} published offers` : 'View your ride offers'} onPress={() => router.push('/feature/my-rides')} /><MenuItem icon="users" title="Passenger Requests" onPress={() => router.push('/feature/incoming-requests')} /><MenuItem icon="bar-chart-2" title="Earnings Breakdown" onPress={() => router.push('/feature/earnings')} /><MenuItem icon="user" title="User Home" onPress={() => router.replace('/')} /></Card>
   </Page>;
 }
 

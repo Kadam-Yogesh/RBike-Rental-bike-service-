@@ -98,7 +98,9 @@
     if (role === 'partner') return [
       ['Overview', 'partner.html', 'home'], ['My bikes', 'partner.html#inventory', 'fleet'],
       ['Add a bike', 'add-bike.html', 'bike'], ['Rental bookings', 'partner.html#rentals', 'bookings'],
-      ['Ride sharing', 'ride-sharing.html', 'route'], ['My account', 'account.html', 'profile']
+      ['Ride sharing', 'ride-sharing.html', 'route'],
+      ...(session?.ownerStatus === 'approved' ? [['Offer a Ride', 'ride-sharing.html?tab=offer', 'plus']] : []),
+      ['Memberships', 'subscriptions.html', 'membership'], ['My account', 'account.html', 'profile']
     ];
     return [
       ['Overview', 'dashboard.html', 'home'], ['Find a bike', 'bikes.html', 'search'],

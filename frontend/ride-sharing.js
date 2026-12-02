@@ -21,6 +21,9 @@ async function initApp() {
     document.querySelectorAll('[data-rider-action]').forEach(button => {
         button.hidden = !canPublishRide(user);
     });
+    document.getElementById('offerBikeGroup').hidden = !isApprovedBikeOwner(user);
+    document.getElementById('offerBike').required = isApprovedBikeOwner(user);
+    if (isApprovedBikeOwner(user)) await loadOwnerBikes();
     
     if (user) {
         const loginButton = document.getElementById('loginBtn') || document.getElementById('login-btn');
@@ -35,7 +38,30 @@ async function initApp() {
 }
 
 function canPublishRide(user) {
-    return Boolean(user && user.role !== 'admin' && user.role !== 'owner' && user.accountType !== 'owner' && !['pending', 'approved'].includes(user.ownerStatus));
+    return isApprovedBikeOwner(user) || Boolean(user && user.role !== 'admin' && user.role !== 'owner' && user.accountType !== 'owner' && !['pending', 'approved'].includes(user.ownerStatus));
+}
+
+function isApprovedBikeOwner(user) {
+    return Boolean(user && user.role !== 'admin' && (user.accountType === 'owner' || user.ownerStatus === 'approved') && user.ownerStatus === 'approved');
+}
+
+async function loadOwnerBikes() {
+    const select = document.getElementById('offerBike');
+    const submit = document.querySelector('#offerRideForm button[type="submit"]');
+    select.replaceChildren(new Option('Loading approved bikes…', ''));
+    submit.disabled = true;
+    try {
+        const response = await fetch('/api/account/owner', { headers: getHeaders() });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.message || 'Could not load your bikes.');
+        const bikes = Array.isArray(data.bikes) ? data.bikes.filter(bike => bike.status === 'approved') : [];
+        select.replaceChildren(new Option(bikes.length ? 'Choose a bike' : 'No approved bikes available', ''));
+        bikes.forEach(bike => select.add(new Option(`${bike.title} · ${bike.bikeNumber}`, bike._id)));
+        submit.disabled = bikes.length === 0;
+    } catch (error) {
+        select.replaceChildren(new Option('Could not load bikes', ''));
+        showToast(error.message || 'Could not load your bikes.', 'error');
+    }
 }
 
 function switchTab(tabId) {
@@ -212,7 +238,7 @@ async function fetchDriverDashboard() {
                 <div class="glass-card" style="margin-bottom:1rem; border-left: 4px solid var(--rs-primary);">
                     <div style="display:flex; justify-content:space-between;">
                         <span style="font-size:0.7rem; color:var(--rs-text-muted);">${new Date(r.date).toLocaleDateString()}</span>
-                        <span class="status-badge" style="background:rgba(255,255,255,0.05);">${escapeRideHtml(r.status)}</span>
+                        <span class="status-badge" style="background:rgba(255,255,255,0.05);">${escapeRideHtml(r.adminStatus === 'pending' ? 'Pending operational review' : r.adminStatus || r.status)}</span>
                     </div>
                     <p style="margin:5px 0; font-weight:600; font-size:0.9rem;">${escapeRideHtml(r.from)} &rarr; ${escapeRideHtml(r.to)}</p>
                     <div style="display:flex; justify-content:space-between; margin-top:10px;">
@@ -259,6 +285,8 @@ async function handleOfferRide(e) {
         seats: Number(document.getElementById('offerSeats').value),
         pricePerSeat: Number(document.getElementById('offerPrice').value)
     };
+    const user = JSON.parse(localStorage.getItem('user') || 'null');
+    if (isApprovedBikeOwner(user)) payload.bikeId = document.getElementById('offerBike').value;
 
     if (payload.from.toLocaleLowerCase() === payload.to.toLocaleLowerCase()) {
         showToast('Choose a different starting point and destination.', 'error');
@@ -276,7 +304,11 @@ async function handleOfferRide(e) {
         });
         const data = await res.json();
         if (res.ok && data.success) {
-            location.assign('dashboard.html?ride=published');
+            if (isApprovedBikeOwner(user)) {
+                showToast(data.message || 'Ride submitted for operational review.');
+                form.reset();
+                switchTab('driver');
+            } else location.assign('dashboard.html?ride=published');
         } else {
             showToast(data.message || 'Unable to publish this ride.', 'error');
         }

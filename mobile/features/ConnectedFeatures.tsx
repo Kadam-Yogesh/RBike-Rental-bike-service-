@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Card, Field, Button, Notice, Txt, DataState, Empty, Row, Badge, useTheme, Section } from '@/components/ui';
+import { Card, Field, Button, Chips, Notice, Txt, DataState, Empty, Row, Badge, useTheme, Section } from '@/components/ui';
 import { BikeCard, RideCard } from '@/components/domain';
 import { useSession } from '@/store/session';
 import { api, client, errorMessage } from '@/services/api';
@@ -13,13 +13,27 @@ import type { Ride } from '@/types';
 export function OwnerApplication() { const { user, preview } = useSession(); const [businessName, setName] = useState(''); const [city, setCity] = useState(''); const [experience, setExperience] = useState(''); const [message, setMessage] = useState(''); const [busy, setBusy] = useState(false); async function submit() { if (!user) { router.push('/auth'); return; } if (businessName.trim().length < 2 || city.trim().length < 2) { setMessage('Enter your business name and city.'); return; } setBusy(true); try { const result = await api.applyOwner({ businessName, city, experience }); setMessage(result.message); const fresh = await api.me(); await useSession.getState().signIn({ ...fresh, token: user.token }); } catch (e) { setMessage(errorMessage(e)); } finally { setBusy(false); } } return <><Card><Txt size={22} weight="bold">A new way to put your bike to work.</Txt><Txt>Apply for listing management access. An administrator will review your application.</Txt><Badge status={user?.ownerStatus || 'Not applied'} /></Card><Field label="Business / owner display name" value={businessName} onChangeText={setName} maxLength={100} /><Field label="Operating city" value={city} onChangeText={setCity} maxLength={100} /><Field label="Tell us about your experience" value={experience} onChangeText={setExperience} multiline maxLength={1000} /><Notice>Owner approval does not authorize paid passenger transport. Captain licensing and vehicle eligibility require a separate operational review.</Notice>{Boolean(message) && <Notice>{message}</Notice>}<Button title="Submit owner application" disabled={Boolean(preview) || ['pending','approved'].includes(user?.ownerStatus || '')} busy={busy} onPress={() => void submit()} /></>; }
 export function OfferRide() {
   const [form, setForm] = useState<Record<string, string>>({});
+  const [selectedBikeId, setSelectedBikeId] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const { user, preview } = useSession();
   const cache = useQueryClient();
+  const isOwnerAccount = Boolean(user && (user.accountType === 'owner' || ['approved', 'pending'].includes(user.ownerStatus || '')));
+  const isApprovedOwner = Boolean(user && user.ownerStatus === 'approved');
+  const ownerQuery = useData('owner-overview', api.overview, isApprovedOwner || preview === 'owner');
+  const approvedBikes = (ownerQuery.data?.bikes || []).filter(bike => bike.status === 'approved');
+  const selectedBike = approvedBikes.find(bike => bike._id === selectedBikeId) || approvedBikes[0];
 
   async function submit() {
     if (!user) { router.push('/auth'); return; }
+    if (isOwnerAccount && !isApprovedOwner) {
+      setMessage('Administrator-approved Bike Owner access is required to publish a ride.');
+      return;
+    }
+    if (isOwnerAccount && !selectedBike) {
+      setMessage('You need an approved bike before you can publish a ride.');
+      return;
+    }
     const price = form.price?.trim() || '';
     const from = form.from?.trim() || '';
     const to = form.to?.trim() || '';
@@ -34,9 +48,10 @@ export function OfferRide() {
 
     setBusy(true);
     try {
-      await api.offerRide({ from, to, date: form.date, time: form.time, seats: 1, pricePerSeat: Number(price) });
+      const result = await api.offerRide({ from, to, date: form.date, time: form.time, seats: 1, pricePerSeat: Number(price), ...(isOwnerAccount ? { bikeId: selectedBike?._id } : {}) });
       await cache.invalidateQueries();
-      router.replace('/(tabs)');
+      if (isOwnerAccount) setMessage(result.message || 'Ride submitted for operational review. It will appear to passengers after approval.');
+      else router.replace('/(tabs)');
     } catch (error) {
       setMessage(errorMessage(error));
     } finally {
@@ -45,8 +60,12 @@ export function OfferRide() {
   }
 
   return <>
-    <Notice>The existing ride API requires an approved bike rental and chooses that rental’s bike. Direct owner-vehicle selection is a future backend extension. One passenger only. An active User membership with publishing credits is required.</Notice>
+    {isOwnerAccount ? <Notice>Bike Owners publish from an approved bike in their collection. An operational review is required before passengers can see the offer. One passenger only. An active User membership with publishing credits is required.</Notice> : <Notice>Users need an approved bike booking to publish one passenger seat. An active User membership with publishing credits is required.</Notice>}
     <Button title="Memberships & publishing credits" variant="secondary" onPress={() => router.push('/feature/subscriptions')} />
+    {isOwnerAccount && <>
+      <Txt size={12} weight="semibold">Choose an approved bike</Txt>
+      {ownerQuery.isPending ? <Notice>Loading your approved bikes…</Notice> : ownerQuery.isError ? <Notice warning>{errorMessage(ownerQuery.error)}</Notice> : approvedBikes.length > 0 ? <Chips values={approvedBikes.map(bike => bike.bikeNumber)} value={(approvedBikes.find(bike => bike._id === selectedBikeId) || approvedBikes[0]).bikeNumber} onChange={number => setSelectedBikeId(approvedBikes.find(bike => bike.bikeNumber === number)?._id || '')} /> : <><Notice warning>{isApprovedOwner ? 'No approved bikes are available for ride sharing yet.' : 'Only approved Bike Owners can publish rides.'}</Notice>{isApprovedOwner && <Button title="Add a bike" variant="secondary" onPress={() => router.push('/owner/add-bike')} />}</>}
+    </>}
     {[
       { key: 'from', label: 'Starting location', hint: 'Alandi' },
       { key: 'to', label: 'Destination', hint: 'Hadapsar' },
@@ -57,7 +76,7 @@ export function OfferRide() {
     <Card><Txt weight="bold">Passenger capacity</Txt><Txt>1 passenger · standard two-wheeler</Txt></Card>
     <Notice warning>Publishing must follow your operating area&apos;s rules. Payment and route geometry matching are not part of the current API.</Notice>
     {Boolean(message) && <Notice warning>{message}</Notice>}
-    <Button title="Publish scheduled ride" disabled={Boolean(preview)} busy={busy} onPress={() => void submit()} />
+    <Button title="Publish scheduled ride" disabled={Boolean(preview) || (isOwnerAccount && (!isApprovedOwner || !selectedBike))} busy={busy} onPress={() => void submit()} />
   </>;
 }
 export function RequestList({ incoming = false }: { incoming?: boolean }) { const { user, preview } = useSession(); const c = useTheme(); const cache = useQueryClient(); const query = useData(incoming ? 'incoming' : 'requests', incoming ? api.incoming : api.requests, Boolean(user || preview)); const [message, setMessage] = useState(''); const [busy, setBusy] = useState(false); async function decide(id: string, status: 'approved' | 'rejected') { setBusy(true); try { await api.driverDecision(id, status); await cache.invalidateQueries(); setMessage(status === 'approved' ? 'Driver approved. Administrator review is next.' : 'Request rejected.'); } catch (e) { setMessage(errorMessage(e)); } finally { setBusy(false); } } if (!user && !preview) return <Button title="Sign in to view requests" onPress={() => router.push('/auth')} />; return <>{Boolean(message) && <Notice>{message}</Notice>}<DataState query={query} empty={query.data?.length === 0}>{query.data?.map(item => <Card key={item._id}><Badge status={item.status} /><Txt size={19} weight="bold">{item.ride ? `${item.ride.from} → ${item.ride.to}` : 'Ride no longer available'}</Txt><Txt size={12} color={c.muted}>{incoming ? item.passenger?.fullname : item.ride?.driver?.fullname} · {item.seatsRequested} seat</Txt>{item.totalPrice !== undefined && <Txt>Total: {money(item.totalPrice)}{item.discountAmount ? ` ? Membership savings ${money(item.discountAmount)} (${item.discountPercent}%)` : ''}</Txt>}{incoming && item.status === 'pending' && <><Button title="Approve passenger" disabled={Boolean(preview)} busy={busy} onPress={() => void decide(item._id, 'approved')} /><Button title="Reject" variant="danger" disabled={Boolean(preview)} busy={busy} onPress={() => void decide(item._id, 'rejected')} /></>}{!incoming && <Txt size={12} color={c.muted}>Confirmation requires driver approval followed by administrator approval.</Txt>}</Card>)}</DataState></>; }

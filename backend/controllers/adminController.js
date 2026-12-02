@@ -119,8 +119,29 @@ exports.getUsers = async (req, res) => {
 
 exports.getRides = async (req, res) => {
     try {
-        const rides = await Ride.find({}).populate('driver', 'fullname').sort({ createdAt: -1 });
+        const rides = await Ride.find({})
+            .populate('driver', 'fullname ownerStatus')
+            .populate({ path: 'bike', select: 'title model bikeNumber status owner', populate: { path: 'owner', select: 'fullname ownerStatus' } })
+            .sort({ createdAt: -1 });
         res.json(rides);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+exports.reviewOwnerRide = async (req, res, decision = req.params.decision) => {
+    try {
+        if (!['approve', 'reject'].includes(decision)) return res.status(400).json({ message: 'Choose approve or reject.' });
+        const ride = await Ride.findById(req.params.id).populate('driver', 'ownerStatus').populate('bike', 'status owner');
+        if (!ride) return res.status(404).json({ message: 'Ride offer not found.' });
+        if (ride.booking) return res.status(400).json({ message: 'Only Bike Owner offers need this review.' });
+        if (ride.adminStatus !== 'pending') return res.status(409).json({ message: 'This owner ride offer has already been reviewed.' });
+        if (decision === 'approve' && (!ride.driver || ride.driver.ownerStatus !== 'approved' || !ride.bike || ride.bike.status !== 'approved' || ride.bike.owner.toString() !== ride.driver._id.toString())) {
+            return res.status(409).json({ message: 'The Bike Owner and their bike must remain approved before this offer can go live.' });
+        }
+        ride.adminStatus = decision === 'approve' ? 'approved' : 'rejected';
+        await ride.save();
+        res.json({ success: true, message: decision === 'approve' ? 'Owner ride offer approved.' : 'Owner ride offer rejected.', ride });
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

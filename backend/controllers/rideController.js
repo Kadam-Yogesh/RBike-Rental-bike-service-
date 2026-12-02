@@ -1,6 +1,7 @@
 const Ride = require('../models/Ride');
 const JoinRequest = require('../models/JoinRequest');
 const Booking = require('../models/Booking');
+const Bike = require('../models/Bike');
 const { computeRideRoute } = require('../services/googleRoutes');
 const Subscription = require('../models/Subscription');
 const { passengerPrice, reserveRide } = require('../services/subscriptions');
@@ -99,7 +100,7 @@ exports.offerRide = async (req, res) => {
     let allowance;
     let published = false;
     try {
-        const { from, to, date, time, seats, pricePerSeat } = req.body;
+        const { from, to, date, time, seats, pricePerSeat, bikeId } = req.body;
         if (typeof from !== 'string' || !from.trim() || from.trim().length > 160 ||
             typeof to !== 'string' || !to.trim() || to.trim().length > 160 ||
             from.trim().toLocaleLowerCase() === to.trim().toLocaleLowerCase() ||
@@ -117,20 +118,38 @@ exports.offerRide = async (req, res) => {
         firstBookableDay.setHours(0, 0, 0, 0);
         if (departureDate < firstBookableDay) return res.status(400).json({ message: 'The departure date must be today or later.' });
 
-        const activeBooking = await Booking.findOne({
-            user: req.user._id,
-            status: 'approved'
-        }).populate('bike');
+        const isOwnerAccount = req.user.accountType === 'owner' || ['approved', 'pending'].includes(req.user.ownerStatus);
+        let bike;
+        let bookingId;
+        if (isOwnerAccount) {
+            if (req.user.ownerStatus !== 'approved') {
+                return res.status(403).json({ success: false, message: 'Administrator-approved Bike Owner access is required to publish a ride.' });
+            }
+            if (typeof bikeId !== 'string' || !/^[a-f\d]{24}$/i.test(bikeId)) {
+                return res.status(400).json({ success: false, message: 'Choose one of your approved bikes for this ride.' });
+            }
+            bike = await Bike.findOne({ _id: bikeId, owner: req.user._id, status: 'approved' });
+            if (!bike) {
+                return res.status(403).json({ success: false, message: 'Choose a bike that is approved and listed on your Bike Owner account.' });
+            }
+        } else {
+            const activeBooking = await Booking.findOne({
+                user: req.user._id,
+                status: 'approved'
+            }).populate('bike');
 
-        if (!activeBooking) {
-            return res.status(403).json({ 
-                success: false, 
-                message: 'An approved bike booking is required before you can publish a ride.'
-            });
-        }
+            if (!activeBooking) {
+                return res.status(403).json({
+                    success: false,
+                    message: 'An approved bike booking is required before you can publish a ride.'
+                });
+            }
 
-        if (!activeBooking.bike) {
-            return res.status(409).json({ success: false, message: 'The bike for your approved booking is no longer available. Please contact support.' });
+            if (!activeBooking.bike) {
+                return res.status(409).json({ success: false, message: 'The bike for your approved booking is no longer available. Please contact support.' });
+            }
+            bike = activeBooking.bike;
+            bookingId = activeBooking._id;
         }
 
         const origin = from.trim();
@@ -147,21 +166,25 @@ exports.offerRide = async (req, res) => {
         if (!allowance) return res.status(403).json({ code: 'SUBSCRIPTION_REQUIRED', message: 'An active User membership with remaining publishing credits is required. Visit Memberships to subscribe.' });
         const ride = await Ride.create({
             driver: req.user._id,
-            bike: activeBooking.bike._id,
-            booking: activeBooking._id,
+            bike: bike._id,
+            ...(bookingId ? { booking: bookingId } : {}),
             bikeDetails: {
-                model: activeBooking.bike.title,
-                number: activeBooking.bikeNumber || 'TBD'
+                model: bike.title,
+                number: bike.bikeNumber || 'TBD'
             },
             route: route || undefined,
             from: origin, to: destination, date, time,
             seatsTotal: seats,
             seatsAvailable: seats,
             pricePerSeat,
-            adminStatus: 'approved'
+            adminStatus: isOwnerAccount ? 'pending' : 'approved'
         });
         published = true;
-        res.status(201).json({ success: true, message: 'Ride published and available to other users.', ride });
+        res.status(201).json({
+            success: true,
+            message: isOwnerAccount ? 'Ride submitted for operational review. It will appear to passengers after approval.' : 'Ride published and available to other users.',
+            ride
+        });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
     } finally {
