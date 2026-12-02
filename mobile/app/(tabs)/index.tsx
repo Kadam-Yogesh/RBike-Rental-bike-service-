@@ -12,6 +12,12 @@ import { api, errorMessage } from '@/services/api';
 import { getPersona, money } from '@/utils/format';
 import { RoleWelcome } from '@/components/RoleWelcome';
 
+function recentRidesFirst(left: { createdAt?: string; date: string }, right: { createdAt?: string; date: string }) {
+  const leftPublished = Date.parse(left.createdAt || '') || 0;
+  const rightPublished = Date.parse(right.createdAt || '') || 0;
+  return rightPublished - leftPublished || new Date(left.date).getTime() - new Date(right.date).getTime();
+}
+
 export default function Home() {
   const c = useTheme();
   const { user, preview, city } = useSession();
@@ -23,6 +29,7 @@ export default function Home() {
   const bikes = useData('bikes', api.bikes, Boolean(user || preview));
   const rides = useData('home-rides', () => api.rides(), Boolean(user || preview));
   const offeredRides = useData('home-offered-rides', api.offered, canPublishRide);
+  const ridesToBook = [...(rides.data || [])].sort(recentRidesFirst).slice(0, 3);
   const available = bikes.data?.filter(b => b.isAvailable && b.status === 'approved') || [];
   const dailyPrices = available.map(b => b.pricing.daily).filter(p => Number.isFinite(p) && p > 0);
 
@@ -65,7 +72,7 @@ export default function Home() {
     {persona !== 'customer' && <Button title={`Open ${persona === 'admin' ? 'Admin' : 'Partner'} Dashboard`} variant="secondary" onPress={() => router.push(persona === 'admin' ? '/admin' : '/owner')} />}
     <Section title="Shared rides to book" action="See all" onPress={() => router.push('/rides')} />
     <DataState query={rides}>
-      {rides.data?.length ? rides.data.slice(0, 3).map(ride => <RideCard key={ride._id} ride={ride} onJoin={preview || joiningRide ? undefined : () => void joinRide(ride._id)} />) : <Empty title="No shared rides available" body="New rider offers will appear here when they are published." action="Browse shared rides" onPress={() => router.push('/rides')} />}
+      {ridesToBook.length ? ridesToBook.map(ride => <RideCard key={ride._id} ride={ride} onJoin={preview || joiningRide ? undefined : () => void joinRide(ride._id)} />) : <Empty title="No shared rides available" body="New rider offers will appear here when they are published." action="Browse shared rides" onPress={() => router.push('/rides')} />}
     </DataState>
     {rideMessage && <Notice warning={rideMessage.warning}>{rideMessage.text}</Notice>}
     {canPublishRide && <><Section title="Your published rides" action="Manage" onPress={() => router.push('/feature/my-rides')} /><DataState query={offeredRides}>{offeredRides.data?.length ? offeredRides.data.slice(0, 3).map(ride => <RideCard key={ride._id} ride={ride} />) : <Empty title="No rides published yet" body="Your ride offers will appear here after publication." />}</DataState></>}

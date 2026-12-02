@@ -100,8 +100,19 @@ exports.offerRide = async (req, res) => {
     let published = false;
     try {
         const { from, to, date, time, seats, pricePerSeat } = req.body;
-        if (typeof from !== 'string' || !from.trim() || typeof to !== 'string' || !to.trim() || typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date)) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) || !Number.isSafeInteger(seats) || seats !== 1 || !Number.isFinite(pricePerSeat) || pricePerSeat < 0) return res.status(400).json({ message: 'Provide a valid route, date, time, one passenger seat and fare.' });
-        const departureDate = new Date(date);
+        if (typeof from !== 'string' || !from.trim() || from.trim().length > 160 ||
+            typeof to !== 'string' || !to.trim() || to.trim().length > 160 ||
+            from.trim().toLocaleLowerCase() === to.trim().toLocaleLowerCase() ||
+            typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+            typeof time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) ||
+            !Number.isSafeInteger(seats) || seats !== 1 ||
+            !Number.isFinite(pricePerSeat) || pricePerSeat < 0) {
+            return res.status(400).json({ message: 'Provide a different starting point and destination, a valid date and time, one passenger seat, and a fare of zero or more.' });
+        }
+        const departureDate = new Date(`${date}T00:00:00.000Z`);
+        if (!Number.isFinite(departureDate.getTime()) || departureDate.toISOString().slice(0, 10) !== date) {
+            return res.status(400).json({ message: 'Enter a real departure date.' });
+        }
         const firstBookableDay = new Date();
         firstBookableDay.setHours(0, 0, 0, 0);
         if (departureDate < firstBookableDay) return res.status(400).json({ message: 'The departure date must be today or later.' });
@@ -124,7 +135,14 @@ exports.offerRide = async (req, res) => {
 
         const origin = from.trim();
         const destination = to.trim();
-        const route = await computeRideRoute(origin, destination);
+        // Route geometry is optional metadata. A Maps outage or bad API key must
+        // not prevent an otherwise valid ride from being published.
+        let route;
+        try {
+            route = await computeRideRoute(origin, destination);
+        } catch {
+            console.warn('Ride route preview unavailable; publishing without it.');
+        }
         allowance = await reserveRide(req.user._id);
         if (!allowance) return res.status(403).json({ code: 'SUBSCRIPTION_REQUIRED', message: 'An active rider membership with remaining publishing credits is required. Visit Memberships to subscribe.' });
         const ride = await Ride.create({
@@ -143,7 +161,7 @@ exports.offerRide = async (req, res) => {
             adminStatus: 'approved'
         });
         published = true;
-        res.status(201).json({ success: true, ride });
+        res.status(201).json({ success: true, message: 'Ride published and available to other riders.', ride });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
     } finally {

@@ -64,7 +64,9 @@ function showToast(message, type = 'success') {
 const API_URL = '/api/rides';
 const escapeRideHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 const getHeaders = () => {
-    const user = JSON.parse(localStorage.getItem('user'));
+    let user = null;
+    try { user = JSON.parse(localStorage.getItem('user') || 'null'); }
+    catch { localStorage.removeItem('user'); }
     return {
         'Content-Type': 'application/json',
         'Authorization': user ? `Bearer ${user.token}` : ''
@@ -247,17 +249,25 @@ async function manageRequest(requestId, status) {
 
 async function handleOfferRide(e) {
     e.preventDefault();
+    const form = document.getElementById('offerRideForm');
+    if (!form.reportValidity()) return;
     const payload = {
-        from: document.getElementById('offerFrom').value,
-        to: document.getElementById('offerTo').value,
+        from: document.getElementById('offerFrom').value.trim(),
+        to: document.getElementById('offerTo').value.trim(),
         date: document.getElementById('offerDate').value,
         time: document.getElementById('offerTime').value,
         seats: Number(document.getElementById('offerSeats').value),
         pricePerSeat: Number(document.getElementById('offerPrice').value)
     };
 
-    const submit = document.querySelector('#offerRideForm button[type="submit"]');
+    if (payload.from.toLocaleLowerCase() === payload.to.toLocaleLowerCase()) {
+        showToast('Choose a different starting point and destination.', 'error');
+        return;
+    }
+
+    const submit = form.querySelector('button[type="submit"]');
     submit.disabled = true;
+    submit.setAttribute('aria-busy', 'true');
     try {
         const res = await fetch(API_URL, {
             method: 'POST',
@@ -266,10 +276,7 @@ async function handleOfferRide(e) {
         });
         const data = await res.json();
         if (res.ok && data.success) {
-            showToast('Ride published successfully!');
-            document.getElementById('offerRideForm').reset();
-            fetchDriverDashboard();
-            switchTab('driver');
+            location.assign('dashboard.html?ride=published');
         } else {
             showToast(data.message || 'Unable to publish this ride.', 'error');
         }
@@ -277,6 +284,7 @@ async function handleOfferRide(e) {
         showToast('Cannot reach the server. Check your connection and try again.', 'error');
     } finally {
         submit.disabled = false;
+        submit.removeAttribute('aria-busy');
     }
 }
 

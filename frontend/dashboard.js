@@ -119,6 +119,10 @@ document.addEventListener('DOMContentLoaded', () => {
     loadDashboardRides(user.token);
     fetchBikes(user.token);
     initMap();
+    if (new URLSearchParams(location.search).get('ride') === 'published') {
+        showToast('Your ride is published and now appears on other riders’ dashboards.');
+        history.replaceState(null, '', location.pathname);
+    }
     document.querySelectorAll('.mobile-menu').forEach(button => button.addEventListener('click', () => document.querySelector('.workspace-sidebar')?.classList.toggle('mobile-open')));
 });
 
@@ -179,7 +183,11 @@ async function fetchAvailableRides(token) {
         const response = await fetch('/api/rides', { headers: { Authorization: 'Bearer ' + token } });
         const data = await response.json();
         if (!response.ok) throw new Error(data.message || 'Unable to load shared rides.');
-        const rides = (data.rides || []).slice(0, 4);
+        const rides = (data.rides || []).slice().sort((left, right) => {
+            const leftPublished = Date.parse(left.createdAt || '') || 0;
+            const rightPublished = Date.parse(right.createdAt || '') || 0;
+            return rightPublished - leftPublished || new Date(left.date) - new Date(right.date);
+        }).slice(0, 4);
         if (!rides.length) {
             container.innerHTML = '<div class="empty-state">No approved shared rides are available right now. Check back soon or publish your own ride.</div>';
             return;
