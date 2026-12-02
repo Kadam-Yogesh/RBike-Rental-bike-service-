@@ -45,7 +45,7 @@ export function OfferRide() {
   }
 
   return <>
-    <Notice>The existing ride API requires an approved bike rental and chooses that rental’s bike. Direct owner-vehicle selection is a future backend extension. One passenger only. An active rider membership with publishing credits is required.</Notice>
+    <Notice>The existing ride API requires an approved bike rental and chooses that rental’s bike. Direct owner-vehicle selection is a future backend extension. One passenger only. An active User membership with publishing credits is required.</Notice>
     <Button title="Memberships & publishing credits" variant="secondary" onPress={() => router.push('/feature/subscriptions')} />
     {[
       { key: 'from', label: 'Starting location', hint: 'Alandi' },

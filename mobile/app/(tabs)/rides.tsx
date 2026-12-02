@@ -56,7 +56,7 @@ export default function Rides() {
     {Boolean(message) && <Notice warning>{message}</Notice>}
     <Section title="Rides along your way" />
     <DataState query={query} empty={query.data?.length === 0}>{query.data?.map(ride => <RideCard key={ride._id} ride={ride} onJoin={preview || pending ? undefined : () => void join(ride._id)} />)}</DataState>
-    {canPublishRide && <><Button title="Publish a shared ride" variant="secondary" icon="plus" onPress={() => router.push('/feature/offer-ride')} /><Notice>Publishing requires an approved bike booking and an active Rider membership with credits.</Notice></>}
+    {canPublishRide && <><Button title="Publish a shared ride" variant="secondary" icon="plus" onPress={() => router.push('/feature/offer-ride')} /><Notice>Publishing requires an approved bike booking and an active User membership with credits.</Notice></>}
     <Button title="My requests & upcoming rides" variant="ghost" onPress={() => router.push('/feature/my-requests')} />
   </Page>;
 }

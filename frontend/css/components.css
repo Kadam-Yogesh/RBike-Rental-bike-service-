@@ -18,6 +18,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--rb-space-8);
+  max-width: 100%;
   color: var(--rb-white) !important;
   font-size: var(--rb-text-24) !important;
   font-weight: 800 !important;
@@ -51,7 +52,7 @@
 /* Shared button styles */
 body[data-rb-layout] :where(button, .btn, .button, .primary-action, .btn-premium, .auth-btn, .soft-action, .btn-outline, .secondary-action, .rb-button) {
   display: inline-flex;
-  min-height: 42px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: var(--rb-space-8);
@@ -64,6 +65,8 @@ body[data-rb-layout] :where(button, .btn, .button, .primary-action, .btn-premium
   line-height: 1.2 !important;
   padding: 10px 16px;
   text-decoration: none !important;
+  text-align: center;
+  vertical-align: middle;
   cursor: pointer;
   transition: background var(--rb-ease), border-color var(--rb-ease), box-shadow var(--rb-ease), transform var(--rb-ease);
 }

@@ -13,7 +13,6 @@ interface Catalog { plans: Plan[]; paymentConfigured: boolean }
 
 export function Subscriptions({ detail: _detail = false }: { detail?: boolean }) {
   const { user, preview } = useSession(); const cache = useQueryClient();
-  const [audience, setAudience] = useState('Rider'); const [period, setPeriod] = useState('Monthly');
   const [busy, setBusy] = useState(false); const [message, setMessage] = useState('');
   const catalog = useQuery({ queryKey: ['membership-plans'], queryFn: async () => (await client.get<Catalog>('/api/subscriptions/plans')).data, enabled: !preview });
   const mine = useQuery({ queryKey: ['memberships', user?._id], queryFn: async () => (await client.get<Membership[]>('/api/subscriptions/mine')).data, enabled: Boolean(user && !preview), refetchInterval: 15000 });
@@ -31,18 +30,16 @@ export function Subscriptions({ detail: _detail = false }: { detail?: boolean })
   }
   if (preview) return <Notice>Sign in to view current membership plans and purchase securely.</Notice>;
   return <>
-    <Notice>Prepaid monthly and yearly memberships. Renew manually after expiry; no automatic charges. You can hold a rider plan and a passenger plan together.</Notice>
+    <Notice>Prepaid monthly and yearly memberships. Renew manually after expiry; no automatic charges. You can hold a User plan and a passenger plan together.</Notice>
     {message ? <Notice>{message}</Notice> : null}
     {mine.isError && <Notice warning>{errorMessage(mine.error)}</Notice>}
-    {mine.data?.filter(sub => sub.status === 'active').map(sub => <Card key={sub._id}><Badge status="Active" /><Txt size={22} weight="bold">{sub.name}</Txt><Txt>Expires {dateLabel(sub.expiresAt!)}</Txt><Txt>{sub.audience === 'rider' ? `${sub.ridesRemaining} of ${sub.rideLimit} publishing credits remaining` : `${sub.discountPercent}% off new bookings and shared ride requests`}</Txt></Card>)}
-    <Chips values={['Rider', 'Passenger']} value={audience} onChange={setAudience} />
-    <Chips values={['Monthly', 'Yearly']} value={period} onChange={setPeriod} />
+    {mine.data?.filter(sub => sub.status === 'active').map(sub => <Card key={sub._id}><Badge status="Active" /><Txt size={22} weight="bold">{displayPlanName(sub.name)}</Txt><Txt>Expires {dateLabel(sub.expiresAt!)}</Txt><Txt>{sub.audience === 'rider' ? `${sub.ridesRemaining} of ${sub.rideLimit} publishing credits remaining` : `${sub.discountPercent}% off new bookings and shared ride requests`}</Txt></Card>)}
     {catalog.data && !catalog.data.paymentConfigured && <Notice>Plans are ready to review. Checkout opens once the payment gateway is configured.</Notice>}
     <DataState query={catalog}>
-      {catalog.data?.plans.filter(plan => plan.audience === audience.toLowerCase() && plan.period === period.toLowerCase()).map(plan => {
+      {catalog.data?.plans.filter(plan => plan.enabled !== false).map(plan => {
         const active = mine.data?.some(sub => sub.audience === plan.audience && sub.status === 'active');
         const pending = mine.data?.find(sub => sub.audience === plan.audience && sub.status === 'pending');
-        return <Card key={plan._id}><Txt size={24} weight="bold">{plan.name}</Txt><Txt size={36} weight="display">{money(plan.price)}</Txt><Txt>One payment per {plan.period === 'monthly' ? 'month' : 'year'}</Txt><Txt>{plan.audience === 'rider' ? `${plan.rideLimit} rides to publish and advertise during this membership term. An approved bike rental is required.` : `${plan.discountPercent}% off new rental bookings and shared ride requests. Discounts are calculated automatically.`}</Txt><Button title={active ? 'Membership active' : pending?.planId === plan._id ? 'Resume checkout' : user ? 'Subscribe securely' : 'Sign in to subscribe'} busy={busy} disabled={busy || Boolean(active) || Boolean(pending && pending.planId !== plan._id) || !catalog.data?.paymentConfigured || Boolean(user && (mine.isPending || mine.isError))} onPress={() => void purchase(plan)} /></Card>;
+        return <Card key={plan._id}><Txt size={24} weight="bold">{displayPlanName(plan.name)}</Txt><Txt size={36} weight="display">{money(plan.price)}</Txt><Txt>One payment per {plan.period === 'monthly' ? 'month' : 'year'}</Txt><Txt>{plan.audience === 'rider' ? `${plan.rideLimit} rides to publish and advertise during this membership term. An approved bike rental is required.` : `${plan.discountPercent}% off new rental bookings and shared ride requests. Discounts are calculated automatically.`}</Txt><Button title={active ? 'Membership active' : pending?.planId === plan._id ? 'Resume payment' : !catalog.data?.paymentConfigured ? 'Payments unavailable' : user ? 'Pay with Razorpay' : 'Sign in to pay'} busy={busy} disabled={busy || Boolean(active) || Boolean(pending && pending.planId !== plan._id) || !catalog.data?.paymentConfigured || Boolean(user && (mine.isPending || mine.isError))} onPress={() => void purchase(plan)} /></Card>;
       })}
     </DataState>
     <Notice>Publishing credits apply across the entire membership term and expire with it. Discounts are saved at booking time. Existing bookings retain their original price.</Notice>
@@ -59,8 +56,9 @@ function PlanEditor({ plan }: { plan: Plan }) {
     try { await client.put(`/api/subscriptions/admin/plans/${plan._id}`, { name, price: Number(price), rideLimit: Number(limit), discountPercent: Number(discount), enabled: enabled === 'Enabled' }); setMessage('Saved. Existing purchases retain their benefits.'); await cache.invalidateQueries({ queryKey: ['membership-plans'] }); }
     catch (error) { setMessage(errorMessage(error)); } finally { setBusy(false); }
   }
-  return <Card><Txt size={20} weight="bold">{plan.audience} / {plan.period}</Txt><Field label="Plan name" value={name} onChangeText={setName} /><Field label="Price (INR)" keyboardType="numeric" value={price} onChangeText={setPrice} />{plan.audience === 'rider' ? <Field label="Publishing allowance per membership term" keyboardType="numeric" value={limit} onChangeText={setLimit} /> : <Field label="Booking discount (%)" keyboardType="numeric" value={discount} onChangeText={setDiscount} />}<Chips values={['Enabled', 'Disabled']} value={enabled} onChange={setEnabled} />{message ? <Notice>{message}</Notice> : null}<Button title="Save plan" busy={busy} onPress={() => void save()} /></Card>;
+  return <Card><Txt size={20} weight="bold">{plan.audience === 'rider' ? 'User' : 'Passenger'} / {plan.period}</Txt><Field label="Plan name" value={name} onChangeText={setName} /><Field label="Price (INR)" keyboardType="numeric" value={price} onChangeText={setPrice} />{plan.audience === 'rider' ? <Field label="Publishing allowance per membership term" keyboardType="numeric" value={limit} onChangeText={setLimit} /> : <Field label="Booking discount (%)" keyboardType="numeric" value={discount} onChangeText={setDiscount} />}<Chips values={['Enabled', 'Disabled']} value={enabled} onChange={setEnabled} />{message ? <Notice>{message}</Notice> : null}<Button title="Save plan" busy={busy} onPress={() => void save()} /></Card>;
 }
+function displayPlanName(name: string) { return name.replace(/\bRider\b/gi, 'User').replace(/\bPartner\b/gi, 'Bike Owner'); }
 export function AdminSubscriptions() {
   const { user, preview } = useSession();
   const query = useQuery({ queryKey: ['membership-plans', 'admin'], queryFn: async () => (await client.get<Catalog>('/api/subscriptions/admin/plans')).data, enabled: Boolean(user?.role === 'admin' && !preview) });

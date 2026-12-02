@@ -106,7 +106,7 @@ function openModal(id) {
     
     // Populate Owner Info (with fallbacks)
     document.getElementById('modal-owner-name').innerText = `Owner: ${bike.owner ? bike.owner.fullname : 'RBike Fleet'}`;
-    document.getElementById('modal-owner-contact').innerText = 'Verified RBike partner';
+    document.getElementById('modal-owner-contact').innerText = 'Bike Owner contact';
     
     const addressEl = document.getElementById('modal-owner-address');
     if (false) {

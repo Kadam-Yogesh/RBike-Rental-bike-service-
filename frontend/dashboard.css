@@ -58,3 +58,13 @@
 .dashboard-page .ride-book-action:disabled { opacity:.65; cursor:default; }
 .dashboard-page .ride-section-actions { display:flex; gap:18px; flex-wrap:wrap; }
 @media(max-width:650px) { .dashboard-page .shared-ride-item { align-items:flex-start; flex-direction:column; } .dashboard-page .ride-action-area { width:100%; display:flex; justify-content:space-between; align-items:center; } .dashboard-page .ride-section-actions { justify-content:flex-end; } }
+
+.dashboard-page .header-actions { display:flex; align-items:center; justify-content:flex-end; gap:12px; }
+.dashboard-page .section-heading { align-items:center; gap:12px; }
+.dashboard-page .section-link { display:inline-flex; min-height:40px; align-items:center; justify-content:center; padding:8px 10px; border-radius:10px; text-align:center; }
+.dashboard-page .ride-section-actions { align-items:center; justify-content:flex-end; gap:8px; }
+.dashboard-page .route-form button { min-width:142px; min-height:44px; margin:0; }
+.dashboard-page .booking-controls label { font-size:12px; }
+.dashboard-page .booking-controls select,.dashboard-page .booking-controls input { height:44px; font-size:14px; }
+.dashboard-page .book-now { min-height:44px; font-size:14px; }
+@media(max-width:699px) { .dashboard-page .route-form button { width:100%; min-width:0; } .dashboard-page .section-heading { align-items:flex-start; } .dashboard-page .ride-section-actions { justify-content:flex-start; } }

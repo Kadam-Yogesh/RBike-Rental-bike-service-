@@ -28,9 +28,9 @@ test('welcome and auth show three accessible portal choices on desktop and mobil
         const page = await newPage(t, width);
         await page.goto(`${origin}/index.html`);
         assert.equal(await page.locator('.role-card').count(), 3); await noOverflow(page);
-        await page.locator('.role-owner').click();
+        await page.locator('.owner-card').click();
         await page.locator('#register-form.active').waitFor();
-        assert.equal(await page.locator('[data-portal="owner"]').getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.locator('[data-portal="partner"]').getAttribute('aria-pressed'), 'true');
         await noOverflow(page);
         await page.goto(`${origin}/auth.html`);
         assert.equal(await page.locator('[data-portal]').count(), 3);
@@ -42,15 +42,15 @@ test('welcome and auth show three accessible portal choices on desktop and mobil
         await noOverflow(page);
     }
 });
-for (const portal of ['user', 'owner', 'admin']) {
+for (const portal of ['rider', 'partner', 'admin']) {
     test(`${portal}: register where available, login through selected portal and open dedicated dashboard`, async t => {
         const page = await newPage(t);
-        const user = { _id: 'person-1', fullname: 'Test Person', email: 'person@example.com', role: portal === 'admin' ? 'admin' : 'user', accountType: portal === 'owner' ? 'owner' : 'user', ownerStatus: 'none', token: 'test-token' };
+        const user = { _id: 'person-1', fullname: 'Test Person', email: 'person@example.com', role: portal === 'admin' ? 'admin' : 'user', accountType: portal === 'partner' ? 'owner' : 'user', ownerStatus: 'none', token: 'test-token' };
         await page.route('**/api/**', async route => {
             const url = new URL(route.request().url());
             let data = [];
-            if (url.pathname === '/api/auth/register') { assert.equal(route.request().postDataJSON().accountType, portal); data = user; }
-            if (url.pathname === '/api/auth/login') { assert.equal(route.request().postDataJSON().portal, portal); data = user; }
+            if (url.pathname === '/api/auth/register') { assert.equal(route.request().postDataJSON().accountType, portal === 'partner' ? 'owner' : 'user'); data = user; }
+            if (url.pathname === '/api/auth/login') { assert.equal(route.request().postDataJSON().portal, portal); data = { ...user, portal }; }
             if (url.pathname === '/api/mobile/me') data = user;
             if (url.pathname === '/api/account/owner') data = { bikes: [], bookings: [] };
             if (url.pathname === '/api/admin/stats') data = { users: 12, bikes: 3, revenue: 0 };
@@ -59,17 +59,17 @@ for (const portal of ['user', 'owner', 'admin']) {
         });
         await page.goto(`${origin}/auth.html?role=${portal}&mode=register`);
         if (portal !== 'admin') {
-            assert.equal(await page.locator('#registration-terms').getAttribute('href'), portal === 'owner' ? 'terms-owner.html' : 'terms-user.html');
+            assert.equal(await page.locator('#registration-terms').getAttribute('href'), portal === 'partner' ? 'terms-owner.html' : 'terms-user.html');
             for (const [id, value] of Object.entries({ 'reg-name': 'Test Person', 'reg-email': 'person@example.com', 'reg-phone': '9876543210', 'reg-password': 'password123' })) await page.locator(`#${id}`).fill(value);
-            await page.locator('#terms-checkbox').check(); await page.locator('#register-form button').click();
+            await page.locator('#terms-checkbox').check(); await page.locator('#register-form [type="submit"]').click();
             await page.locator('#login-form.active').waitFor();
             assert.equal(await page.locator('#login-identifier').inputValue(), 'person@example.com');
         } else await page.locator('#login-identifier').fill('person@example.com');
-        await page.locator('#login-password').fill('password123'); await page.locator('#login-form button').click();
-        await page.waitForURL(`**/${portal === 'user' ? 'dashboard' : portal === 'owner' ? 'partner' : 'admin'}.html`);
-        if (portal === 'user') { assert.equal(await page.getByText('+ Add My Bike').count(), 0); await page.locator('#dashboard-bike-grid .empty-state').waitFor(); }
-        if (portal === 'owner') { await page.getByText('Start your application', { exact: true }).waitFor(); assert.equal(await page.locator('#add-bike-action').isVisible(), false); }
-        if (portal === 'admin') { await page.locator('.sidebar-toggle-btn').click(); await page.getByRole('button', { name: 'Owner Applications', exact: true }).click(); await page.getByText('All caught up. No owner applications awaiting review.').waitFor(); }
+        await page.locator('#login-password').fill('password123'); await page.locator('#login-form [type="submit"]').click();
+        await page.waitForURL(`**/${portal === 'rider' ? 'dashboard' : portal === 'partner' ? 'partner' : 'admin'}.html`);
+        if (portal === 'rider') { assert.equal(await page.getByText('+ Add My Bike').count(), 0); await page.locator('#dashboard-bike-grid .empty-state').waitFor(); }
+        if (portal === 'partner') { await page.getByText('Start your application', { exact: true }).waitFor(); assert.equal(await page.locator('#add-bike-action').isVisible(), false); }
+        if (portal === 'admin') { await page.locator('#overview-section .admin-shortcuts button').first().click(); await page.getByText('Bike Owner Applications', { exact: true }).waitFor(); }
         await noOverflow(page);
     });
 }
@@ -91,7 +91,7 @@ test('login rejection is shown inline without persisting a session', async t => 
     const page = await newPage(t);
     await page.route('**/api/auth/login', route => route.fulfill({ status: 403, json: { message: 'This account belongs to the user portal.' } }));
     await page.goto(`${origin}/auth.html?role=admin`);
-    await page.locator('#login-identifier').fill('person@example.com'); await page.locator('#login-password').fill('password123'); await page.locator('#login-form button').click();
+    await page.locator('#login-identifier').fill('person@example.com'); await page.locator('#login-password').fill('password123'); await page.locator('#login-form [type="submit"]').click();
     await page.getByText('This account belongs to the user portal.').waitFor();
     assert.equal(await page.evaluate(() => localStorage.getItem('user')), null);
 });
@@ -123,12 +123,52 @@ test('admin approves an owner in the admin workspace and clears the reviewed app
             assert.equal(route.request().method(), 'PUT'); assert.equal(route.request().postDataJSON().decision, 'approved'); approved = true;
             await route.fulfill({ json: { message: 'Owner application approved.' } }); return;
         }
-        const data = url.pathname.endsWith('/owner-applications') ? approved ? [] : [{ _id: 'owner-1', fullname: 'City Bikes Owner', email: 'owner@example.com', ownerApplication: { businessName: 'City Bikes', city: 'Pune' } }] : url.pathname.endsWith('/stats') ? { users: 1, bikes: 0 } : [];
+            const data = url.pathname.endsWith('/mobile/me') ? { role: 'admin' } : url.pathname.endsWith('/owner-applications') ? approved ? [] : [{ _id: 'owner-1', fullname: 'City Bikes Owner', email: 'owner@example.com', ownerApplication: { businessName: 'City Bikes', city: 'Pune' } }] : url.pathname.endsWith('/stats') ? { users: 1, bikes: 0 } : [];
         await route.fulfill({ json: data });
     });
     await page.goto(`${origin}/admin.html`);
-    await page.getByRole('button', { name: 'Owner Applications', exact: true }).click();
+    await page.locator('#overview-section .admin-shortcuts button').first().click();
     await page.getByRole('button', { name: 'Approve owner', exact: true }).click();
     await page.getByText('All caught up. No owner applications awaiting review.').waitFor();
     assert.equal(approved, true);
+});
+
+test('user route and ride search buttons are aligned and trigger their actions', async t => {
+    const page = await newPage(t, 1440);
+    const user = { _id: 'user-1', fullname: 'Test User', role: 'user', accountType: 'user', ownerStatus: 'none', token: 'test' };
+    let rideSearchUrl = '';
+    await page.addInitScript(value => localStorage.setItem('user', JSON.stringify(value)), user);
+    await page.route('https://unpkg.com/**', route => route.fulfill({ contentType: 'application/javascript', body: '' }));
+    await page.route('**/api/**', async route => {
+        const url = new URL(route.request().url());
+        let data = [];
+        if (url.pathname.endsWith('/mobile/me')) data = user;
+        else if (url.pathname.endsWith('/my-bookings')) data = [];
+        else if (url.pathname.endsWith('/my-requests')) data = { requests: [] };
+        else if (url.pathname.endsWith('/my-offered')) data = { rides: [] };
+        else if (url.pathname === '/api/bikes') data = [];
+        else if (url.pathname === '/api/rides') { rideSearchUrl = url.href; data = { success: true, rides: [] }; }
+        else data = { success: true, rides: [], requests: [] };
+        await route.fulfill({ json: data });
+    });
+    await page.goto(`${origin}/dashboard.html`);
+    const routeButton = page.locator('#route-search'); await routeButton.waitFor();
+    const routeBox = await routeButton.boundingBox(); const routeInputBox = await page.locator('#ride-to').boundingBox();
+    assert.ok(routeBox.height >= 44); assert.ok(Math.abs(routeBox.y + routeBox.height - routeInputBox.y - routeInputBox.height) <= 2);
+    await page.setViewportSize({ width: 390, height: 844 }); await noOverflow(page);
+    const mobileRouteBox = await routeButton.boundingBox(); const mobileInputBox = await page.locator('#ride-from').boundingBox();
+    assert.ok(mobileRouteBox.height >= 44); assert.ok(Math.abs(mobileRouteBox.width - mobileInputBox.width) <= 2);
+    await routeButton.click(); await page.getByText('Enter both From and To locations to show a route.').waitFor();
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`${origin}/ride-sharing.html`);
+    const searchButton = page.getByRole('button', { name: 'Search Rides' }); await searchButton.waitFor();
+    const searchBox = await searchButton.boundingBox(); const dateBox = await page.locator('#searchDate').boundingBox();
+    assert.ok(searchBox.height >= 44); assert.ok(Math.abs(searchBox.y + searchBox.height - dateBox.y - dateBox.height) <= 2);
+    await page.setViewportSize({ width: 390, height: 844 }); await noOverflow(page);
+    const mobileSearchBox = await searchButton.boundingBox(); const mobileSearchInput = await page.locator('#searchFrom').boundingBox();
+    assert.ok(mobileSearchBox.height >= 44); assert.ok(Math.abs(mobileSearchBox.width - mobileSearchInput.width) <= 2);
+    await page.locator('#searchFrom').fill('Pune'); await page.locator('#searchTo').fill('Mumbai'); await searchButton.click();
+    await page.getByText('No rides found.').waitFor();
+    assert.match(rideSearchUrl, /from=Pune/); assert.match(rideSearchUrl, /to=Mumbai/);
 });

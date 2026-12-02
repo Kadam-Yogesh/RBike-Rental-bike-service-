@@ -5,7 +5,7 @@ import { Icon, Txt, useTheme, type IconName } from './ui';
 export type Portal = 'user' | 'owner' | 'admin';
 const roles: { portal: Portal; title: string; description: string; action: string; icon: IconName }[] = [
   { portal: 'user', title: 'User', description: 'Find bikes, book a ride and manage your journeys.', action: 'Register as a user', icon: 'navigation' },
-  { portal: 'owner', title: 'Bike Rider / Owner', description: 'Add your bikes, manage availability and track rentals.', action: 'Register as an owner', icon: 'key' },
+  { portal: 'owner', title: 'Bike Owner', description: 'Add your bikes, manage availability and track rentals.', action: 'Register as a Bike Owner', icon: 'key' },
   { portal: 'admin', title: 'Admin', description: 'Review owners and bikes. Manage users and bookings.', action: 'Sign in as admin', icon: 'shield' },
 ];
 export function RoleWelcome({ onChoose }: { onChoose?: (portal: Portal) => void }) {

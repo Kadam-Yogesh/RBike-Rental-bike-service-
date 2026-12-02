@@ -21,7 +21,7 @@ exports.updatePlan = async (req, res) => {
     await ensurePlans();
     const plan = await Plan.findById(req.params.id);
     if (!plan) return res.status(404).json({ message: 'Plan not found.' });
-    if (plan.audience === 'rider' && rideLimit < 1) return res.status(400).json({ message: 'Rider plans need at least one publishing credit.' });
+    if (plan.audience === 'rider' && rideLimit < 1) return res.status(400).json({ message: 'User plans need at least one publishing credit.' });
     Object.assign(plan, { name: name.trim(), price: Math.round(price * 100) / 100, rideLimit: plan.audience === 'rider' ? rideLimit : 0, discountPercent: plan.audience === 'passenger' ? discountPercent : 0, enabled });
     await plan.save();
     res.json(plan);

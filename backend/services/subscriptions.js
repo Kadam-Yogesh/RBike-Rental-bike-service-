@@ -2,8 +2,8 @@ const Subscription = require('../models/Subscription');
 const Plan = require('../models/SubscriptionPlan');
 
 const defaults = [
-    { _id: 'rider-monthly', name: 'Rider Monthly', audience: 'rider', period: 'monthly', price: 299, rideLimit: 30, discountPercent: 0 },
-    { _id: 'rider-yearly', name: 'Rider Yearly', audience: 'rider', period: 'yearly', price: 2999, rideLimit: 360, discountPercent: 0 },
+    { _id: 'rider-monthly', name: 'User Monthly', audience: 'rider', period: 'monthly', price: 299, rideLimit: 30, discountPercent: 0 },
+    { _id: 'rider-yearly', name: 'User Yearly', audience: 'rider', period: 'yearly', price: 2999, rideLimit: 360, discountPercent: 0 },
     { _id: 'passenger-monthly', name: 'Passenger Monthly', audience: 'passenger', period: 'monthly', price: 199, rideLimit: 0, discountPercent: 10 },
     { _id: 'passenger-yearly', name: 'Passenger Yearly', audience: 'passenger', period: 'yearly', price: 1999, rideLimit: 0, discountPercent: 15 }
 ];

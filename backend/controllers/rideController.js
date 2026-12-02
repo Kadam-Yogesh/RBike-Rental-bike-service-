@@ -144,7 +144,7 @@ exports.offerRide = async (req, res) => {
             console.warn('Ride route preview unavailable; publishing without it.');
         }
         allowance = await reserveRide(req.user._id);
-        if (!allowance) return res.status(403).json({ code: 'SUBSCRIPTION_REQUIRED', message: 'An active rider membership with remaining publishing credits is required. Visit Memberships to subscribe.' });
+        if (!allowance) return res.status(403).json({ code: 'SUBSCRIPTION_REQUIRED', message: 'An active User membership with remaining publishing credits is required. Visit Memberships to subscribe.' });
         const ride = await Ride.create({
             driver: req.user._id,
             bike: activeBooking.bike._id,
@@ -161,7 +161,7 @@ exports.offerRide = async (req, res) => {
             adminStatus: 'approved'
         });
         published = true;
-        res.status(201).json({ success: true, message: 'Ride published and available to other riders.', ride });
+        res.status(201).json({ success: true, message: 'Ride published and available to other users.', ride });
     } catch (error) {
         res.status(500).json({ success: false, message: error.message });
     } finally {

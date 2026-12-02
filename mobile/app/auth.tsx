@@ -12,7 +12,7 @@ import { getPersona } from '@/utils/format';
 
 const schema = z.object({ identifier: z.string(), password: z.string().min(6, 'Use at least 6 characters.').max(128), fullname: z.string(), email: z.string(), phone: z.string(), address: z.string(), termsAccepted: z.boolean() });
 type Values = z.infer<typeof schema>;
-const names = { user: 'User', owner: 'Bike Rider / Owner', admin: 'Admin' };
+const names = { user: 'User', owner: 'Bike Owner', admin: 'Admin' };
 export default function Auth() {
   const params = useLocalSearchParams<{ mode?: string; role?: string }>();
   const initialPortal = params.role === 'user' || params.role === 'owner' || params.role === 'admin' ? params.role : null;

@@ -4,6 +4,7 @@ const memberUser = JSON.parse(localStorage.getItem('user') || 'null');
 const memberState = { plans: [], subscriptions: [], configured: false, busy: false };
 const memberMoney = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(value);
 const memberDate = value => new Date(value).toLocaleDateString('en-IN');
+const memberPlanName = name => String(name || '').replace(/\bRider\b/gi, 'User').replace(/\bPartner\b/gi, 'Bike Owner');
 function memberMessage(message) { document.getElementById('message').textContent = message; }
 async function memberApi(path, method = 'GET', body) {
     const response = await fetch(`/api/${path}`, { method, headers: { 'Content-Type': 'application/json', ...(memberUser?.token ? { Authorization: `Bearer ${memberUser.token}` } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
@@ -18,25 +19,26 @@ function memberElement(tag, text, className) {
 }
 function memberRender() {
     const plans = document.getElementById('plans'); plans.replaceChildren();
-    memberState.plans.filter(plan => plan.enabled && plan.audience === document.getElementById('audience').value && plan.period === document.getElementById('period').value).forEach(plan => {
+    memberState.plans.filter(plan => plan.enabled !== false).forEach(plan => {
         const card = memberElement('article', '', 'membership-card');
-        card.append(memberElement('h2', plan.name), memberElement('div', memberMoney(plan.price), 'membership-price'), memberElement('p', `One payment / ${plan.period === 'monthly' ? 'month' : 'year'}`));
+        card.append(memberElement('h2', memberPlanName(plan.name)), memberElement('div', memberMoney(plan.price), 'membership-price'), memberElement('p', `One payment / ${plan.period === 'monthly' ? 'month' : 'year'}`));
         card.append(memberElement('p', plan.audience === 'rider' ? `${plan.rideLimit} rides to publish and advertise in the ride marketplace during this term.` : `${plan.discountPercent}% off new rental bookings and shared ride requests.`));
         const active = memberState.subscriptions.find(sub => sub.audience === plan.audience && sub.status === 'active');
         const pending = memberState.subscriptions.find(sub => sub.audience === plan.audience && sub.status === 'pending');
-        const button = memberElement('button', active ? 'Membership active' : pending?.planId === plan._id ? 'Resume checkout' : memberUser ? 'Subscribe securely' : 'Sign in to subscribe');
-        button.disabled = memberState.busy || Boolean(active) || Boolean(memberUser && !memberState.configured) || Boolean(pending && pending.planId !== plan._id);
+        const button = memberElement('button', active ? 'Membership active' : pending?.planId === plan._id ? 'Resume payment' : !memberState.configured ? 'Payments unavailable' : memberUser ? 'Pay with Razorpay' : 'Sign in to pay');
+        button.type = 'button';
+        button.disabled = memberState.busy || Boolean(active) || !memberState.configured || Boolean(pending && pending.planId !== plan._id);
         button.addEventListener('click', () => void memberCheckout(plan)); card.append(button); plans.append(card);
     });
-    if (!plans.children.length) plans.append(memberElement('p', 'No plans available for this selection.'));
+    if (!plans.children.length) plans.append(memberElement('p', 'No membership plans are available right now.', 'membership-empty'));
     const mine = document.getElementById('my-memberships'); mine.replaceChildren();
     memberState.subscriptions.filter(sub => sub.status === 'active').forEach(sub => {
         const card = memberElement('article', '', 'membership-card');
-        card.append(memberElement('h2', sub.name), memberElement('p', `Active until ${memberDate(sub.expiresAt)}`, 'membership-status'), memberElement('p', sub.audience === 'rider' ? `${sub.ridesRemaining} of ${sub.rideLimit} publishing credits remaining` : `${sub.discountPercent}% booking discount active`)); mine.append(card);
+        card.append(memberElement('h2', memberPlanName(sub.name)), memberElement('p', `Active until ${memberDate(sub.expiresAt)}`, 'membership-status'), memberElement('p', sub.audience === 'rider' ? `${sub.ridesRemaining} of ${sub.rideLimit} publishing credits remaining` : `${sub.discountPercent}% booking discount active`)); mine.append(card);
     });
     const history = document.getElementById('history'); history.replaceChildren();
     if (memberState.subscriptions.length) history.append(memberElement('h2', 'Your membership history'));
-    memberState.subscriptions.forEach(sub => history.append(memberElement('p', `${sub.name} · ${sub.status} · ${memberMoney(sub.price)}${sub.expiresAt ? ` · expires ${memberDate(sub.expiresAt)}` : ''}`, 'membership-history')));
+    memberState.subscriptions.forEach(sub => history.append(memberElement('p', `${memberPlanName(sub.name)} · ${sub.status} · ${memberMoney(sub.price)}${sub.expiresAt ? ` · expires ${memberDate(sub.expiresAt)}` : ''}`, 'membership-history')));
 }
 async function memberCheckout(plan) {
     if (!memberUser) { location.href = 'auth.html'; return; }
@@ -54,7 +56,7 @@ function memberAdmin() {
     document.getElementById('admin-plans').hidden = false;
     const list = document.getElementById('admin-list'); list.replaceChildren();
     memberState.plans.forEach(plan => {
-        const card = memberElement('article', '', 'membership-card'); card.append(memberElement('h3', `${plan.audience} / ${plan.period}`));
+        const card = memberElement('article', '', 'membership-card'); card.append(memberElement('h3', `${plan.audience === 'rider' ? 'User' : 'Passenger'} / ${plan.period}`));
         const form = document.createElement('form'); const fields = {};
         for (const [key, title, type] of [['name', 'Plan name', 'text'], ['price', 'Price (INR)', 'number'], ['rideLimit', 'Publishing allowance per term', 'number'], ['discountPercent', 'Discount (%)', 'number'], ['enabled', 'Available for purchase', 'checkbox']]) {
             const label = memberElement('label', title); const input = document.createElement('input'); input.type = type; input.name = key;
@@ -75,10 +77,7 @@ async function memberLoad(initial = true) {
         const [catalog, subscriptions] = await Promise.all([memberApi(memberUser?.role === 'admin' ? 'subscriptions/admin/plans' : 'subscriptions/plans'), memberUser ? memberApi('subscriptions/mine') : Promise.resolve([])]);
         Object.assign(memberState, { plans: catalog.plans, configured: catalog.paymentConfigured, subscriptions }); memberRender(); memberAdmin();
         if (initial && !catalog.paymentConfigured) memberMessage('Plans are ready to review. Online purchase will open when the payment gateway is configured.');
-    } catch (error) { memberMessage(error.message); }
+    } catch (error) { memberMessage(error.message); document.getElementById('plans').replaceChildren(memberElement('p', error.message, 'membership-empty')); }
 }
-document.getElementById('audience').addEventListener('change', memberRender);
-document.getElementById('period').addEventListener('change', memberRender);
-if (memberUser) document.getElementById('sign-in').hidden = true;
 void memberLoad();
 setInterval(() => { if (!memberState.busy && memberUser) void memberLoad(false); }, 30000);

@@ -1,11 +1,5 @@
 'use strict';
 
-const DEMO_BIKES = [
-    { _id: 'demo-activa', title: 'Honda Activa 6G', model: 'Activa 6G', category: 'City', imageUrl: 'https://images.unsplash.com/photo-1558981806-ec527fa84c39?auto=format&fit=crop&w=900&q=80', location: 'Alandi, Pune', owner: { fullname: 'Aarav Kulkarni' }, specs: { feature1: '110cc · Automatic', feature2: 'Helmet included' }, details: { transmission: 'Automatic' }, pricing: { hourly: 79, daily: 299, weekly: 1499, monthly: 4499 }, isAvailable: true },
-    { _id: 'demo-hunter', title: 'Royal Enfield Hunter 350', model: 'Hunter 350', category: 'Road', imageUrl: 'https://images.unsplash.com/photo-1558980394-0c7f0b70c0d4?auto=format&fit=crop&w=900&q=80', location: 'Kalyani Nagar, Pune', owner: { fullname: 'Rohan Patil' }, specs: { feature1: '349cc · Manual', feature2: 'Verified Partner' }, details: { transmission: 'Manual' }, pricing: { hourly: 149, daily: 599, weekly: 2999, monthly: 8999 }, isAvailable: true },
-    { _id: 'demo-ather', title: 'Ather 450X', model: '450X Gen 3', category: 'Electric', imageUrl: 'https://images.unsplash.com/photo-1558980664-10ea6c9d6a16?auto=format&fit=crop&w=900&q=80', location: 'Viman Nagar, Pune', owner: { fullname: 'Neha Deshmukh' }, specs: { feature1: 'Electric · Automatic', feature2: 'Fast charging' }, details: { transmission: 'Automatic' }, pricing: { hourly: 99, daily: 399, weekly: 1999, monthly: 5999 }, isAvailable: true }
-];
-
 const dashboardGuard = document.createElement('script');
 dashboardGuard.src = 'auth-guard.js';
 document.head.appendChild(dashboardGuard);
@@ -58,7 +52,7 @@ function bikeCard(bike) {
     const daily = Number(bike.pricing?.daily || 0);
     return `<article class="bike-card" data-bike-id="${id}" data-hourly="${hourly}" data-daily="${daily}">
         <div class="bike-image"><span class="bike-tag">${escapeHtml(bike.category || 'Bike')}</span><img data-category="${escapeHtml(bike.category)}" src="${escapeHtml(bike.imageUrl || '')}" alt="${escapeHtml(bike.title || 'RBike')}"></div>
-        <div class="bike-info"><h3 class="bike-title">${escapeHtml(bike.title || bike.model || 'RBike bike')}</h3><p class="bike-specs">${escapeHtml(getSpecs(bike))}</p><p class="bike-owner-line">Verified Partner · ${escapeHtml(bike.owner?.fullname || 'RBike Partner')}</p>
+        <div class="bike-info"><h3 class="bike-title">${escapeHtml(bike.title || bike.model || 'RBike bike')}</h3><p class="bike-specs">${escapeHtml(getSpecs(bike))}</p><p class="bike-owner-line">Bike Owner · ${escapeHtml(bike.owner?.fullname || 'Bike Owner')}</p>
             <div class="bike-footer"><div class="price-chips"><div class="price-chip"><small>Hourly</small><strong>${money(hourly)}</strong></div><div class="price-chip"><small>Daily</small><strong>${money(daily)}</strong></div></div>
                 <div class="booking-controls"><label>Plan<select class="booking-plan" aria-label="Choose booking plan"><option value="hourly">Hourly</option><option value="daily">Daily</option></select></label><label>Duration<input class="booking-duration" type="number" min="1" step="1" value="1" aria-label="Booking duration"></label></div>
                 <div class="booking-action-row"><span class="booking-total">Total ${money(hourly)}</span><button class="book-now" type="button">Book Now</button></div>
@@ -108,7 +102,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try { user = JSON.parse(stored); } catch { localStorage.removeItem('user'); return location.replace('auth.html?role=rider&mode=login'); }
     const dateLabel = document.getElementById('dashboard-date');
     dateLabel.textContent = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()).toUpperCase();
-    const name = user.fullname || 'Rider';
+    const name = user.fullname || 'User';
     document.getElementById('user-name-display').textContent = name.split(' ')[0];
     document.getElementById('nav-user-indicator').textContent = firstInitial(name);
     document.getElementById('profile-avatar').textContent = firstInitial(name);
@@ -120,7 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
     fetchBikes(user.token);
     initMap();
     if (new URLSearchParams(location.search).get('ride') === 'published') {
-        showToast('Your ride is published and now appears on other riders’ dashboards.');
+        showToast('Your ride is published and now appears on other users’ dashboards.');
         history.replaceState(null, '', location.pathname);
     }
     document.querySelectorAll('.mobile-menu').forEach(button => button.addEventListener('click', () => document.querySelector('.workspace-sidebar')?.classList.toggle('mobile-open')));
@@ -145,8 +139,12 @@ async function fetchBikes(token) {
         const res = await fetch('/api/bikes');
         const bikes = await res.json();
         if (!res.ok) throw new Error(bikes.message);
-        renderBikes(container, bikes.length ? bikes : DEMO_BIKES);
-    } catch (error) { console.error('Fetch bikes error:', error); renderBikes(container, DEMO_BIKES); }
+        renderBikes(container, bikes);
+    } catch (error) {
+        console.error('Fetch bikes error:', error);
+        container.innerHTML = '<div class="empty-state error-state" role="status">Could not load bikes. <button type="button" class="retry-bikes">Try again</button></div>';
+        container.querySelector('.retry-bikes')?.addEventListener('click', () => void fetchBikes(token));
+    }
 }
 
 async function fetchMyRides(token) {
@@ -194,7 +192,7 @@ async function fetchAvailableRides(token) {
         }
         container.innerHTML = rides.map(ride => {
             const alreadyRequested = requestedRideIds.has(String(ride._id));
-            return '<article class="booking-item shared-ride-item"><div class="booking-details"><h4>' + escapeHtml(ride.from) + ' to ' + escapeHtml(ride.to) + '</h4><p>Driver: ' + escapeHtml(ride.driver?.fullname || 'RBike rider') + '</p><p>' + new Date(ride.date).toLocaleDateString() + ' at ' + escapeHtml(ride.time) + ' · ' + escapeHtml(ride.bikeDetails?.model || 'Bike') + '</p><p>' + (Number(ride.seatsAvailable) || 0) + ' seat available · ' + money(ride.pricePerSeat) + ' per passenger</p></div><div class="ride-action-area"><span class="booking-status status-open">Open</span><button type="button" class="primary-action ride-book-action" data-ride-id="' + escapeHtml(ride._id) + '" ' + (alreadyRequested ? 'disabled' : '') + '>' + (alreadyRequested ? 'Request sent' : 'Request to join') + '</button></div></article>';
+            return '<article class="booking-item shared-ride-item"><div class="booking-details"><h4>' + escapeHtml(ride.from) + ' to ' + escapeHtml(ride.to) + '</h4><p>Driver: ' + escapeHtml(ride.driver?.fullname || 'RBike user') + '</p><p>' + new Date(ride.date).toLocaleDateString() + ' at ' + escapeHtml(ride.time) + ' · ' + escapeHtml(ride.bikeDetails?.model || 'Bike') + '</p><p>' + (Number(ride.seatsAvailable) || 0) + ' seat available · ' + money(ride.pricePerSeat) + ' per passenger</p></div><div class="ride-action-area"><span class="booking-status status-open">Open</span><button type="button" class="primary-action ride-book-action" data-ride-id="' + escapeHtml(ride._id) + '" ' + (alreadyRequested ? 'disabled' : '') + '>' + (alreadyRequested ? 'Request sent' : 'Request to join') + '</button></div></article>';
         }).join('');
         container.querySelectorAll('[data-ride-id]').forEach(button => button.addEventListener('click', () => requestDashboardRide(button, token)));
     } catch (error) {
@@ -238,10 +236,12 @@ let routeMap;
 let routeLayers = [];
 function initMap() {
     const host = document.getElementById('route-map');
+    document.getElementById('route-search')?.addEventListener('click', searchRoute);
     if (!host || !window.L) return;
-    routeMap = L.map('live-map-inner', { zoomControl: true, attributionControl: true }).setView([18.5204, 73.8567], 11);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(routeMap);
-    document.getElementById('route-search').addEventListener('click', searchRoute);
+    try {
+        routeMap = L.map('live-map-inner', { zoomControl: true, attributionControl: true }).setView([18.5204, 73.8567], 11);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' }).addTo(routeMap);
+    } catch (error) { console.warn('Map display unavailable:', error); }
 }
 
 async function searchRoute() {
@@ -256,10 +256,12 @@ async function searchRoute() {
         const response = await fetch(`https://router.project-osrm.org/route/v1/driving/${start[1]},${start[0]};${end[1]},${end[0]}?overview=full&geometries=geojson`);
         const data = await response.json();
         if (!response.ok || !data.routes?.[0]) throw new Error('Route unavailable right now.');
-        routeLayers.forEach(layer => routeMap.removeLayer(layer));
         const route = data.routes[0];
-        routeLayers = [L.polyline(route.geometry.coordinates.map(([lon, lat]) => [lat, lon]), { color: '#0E7A45', weight: 5, opacity: .88 }).addTo(routeMap), L.marker(start).addTo(routeMap), L.marker(end).addTo(routeMap)];
-        routeMap.fitBounds(routeLayers[0].getBounds(), { padding: [24, 24] });
+        if (routeMap && window.L) {
+            routeLayers.forEach(layer => routeMap.removeLayer(layer));
+            routeLayers = [L.polyline(route.geometry.coordinates.map(([lon, lat]) => [lat, lon]), { color: '#0E7A45', weight: 5, opacity: .88 }).addTo(routeMap), L.marker(start).addTo(routeMap), L.marker(end).addTo(routeMap)];
+            routeMap.fitBounds(routeLayers[0].getBounds(), { padding: [24, 24] });
+        }
         status.textContent = `${(route.distance / 1000).toFixed(1)} km · ${Math.round(route.duration / 60)} min`; showToast('Route found near Pune.');
     } catch (error) { status.textContent = ''; status.hidden = true; showToast(error.message, true); }
 }

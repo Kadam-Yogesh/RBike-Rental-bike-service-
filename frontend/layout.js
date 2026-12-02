@@ -22,7 +22,8 @@
       ? 'partner'
       : 'rider';
   const isPrivate = protectedPages.has(page) || (page === 'bikes.html' && Boolean(session));
-  const displayName = String(session?.fullname || session?.name || (role === 'admin' ? 'Admin' : role === 'partner' ? 'Partner' : 'Rider'));
+  const roleLabel = role === 'admin' ? 'Admin' : role === 'partner' ? 'Bike Owner' : 'User';
+  const displayName = String(session?.fullname || session?.name || roleLabel);
   const initial = [...displayName.trim()][0]?.toLocaleUpperCase() || 'R';
   const pageTitle = document.title.split(/[—|]/)[0].trim() || 'RBike';
   const escapeHTML = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
@@ -89,7 +90,7 @@
 
   function roleItems() {
     if (role === 'admin') return [
-      ['Overview', 'admin.html', 'home', 'overview'], ['Partner applications', 'admin.html', 'review', 'owners'],
+      ['Overview', 'admin.html', 'home', 'overview'], ['Bike Owner applications', 'admin.html', 'review', 'owners'],
       ['Bookings', 'admin.html', 'bookings', 'bookings'], ['Bike review', 'admin.html', 'bike', 'pending-bikes'],
       ['Ride sharing', 'admin.html', 'route', 'rides'], ['Join approvals', 'admin.html', 'review', 'join-approvals'],
       ['Inventory', 'admin.html', 'fleet', 'bikes'], ['Users', 'admin.html', 'users', 'users'], ['Memberships', 'subscriptions.html', 'membership']
@@ -109,7 +110,7 @@
   function dashboardShell(nodes) {
     const shell = element('div', 'rb-app-shell');
     const sidebar = element('aside', 'rb-sidebar workspace-sidebar sidebar');
-    sidebar.setAttribute('aria-label', `${role} navigation`);
+    sidebar.setAttribute('aria-label', `${roleLabel} navigation`);
     const items = roleItems();
     const navItems = items.map(([label, href, iconName, section]) => {
       const current = href.split('#')[0] === page;
@@ -118,10 +119,10 @@
     }).join('');
     sidebar.innerHTML = `
       <a class="rb-brand" href="${roleHome}"><span class="rb-brand-mark">R</span><span>RB<span class="rb-brand-accent">ike</span></span></a>
-      <span class="rb-sidebar-label">${role === 'admin' ? 'Platform' : role === 'partner' ? 'Partner space' : 'Rider space'}</span>
+      <span class="rb-sidebar-label">${role === 'admin' ? 'Platform' : role === 'partner' ? 'Bike Owner space' : 'User space'}</span>
       <nav class="rb-sidebar-nav sidebar-menu" aria-label="Workspace">${navItems}</nav>
       <div class="rb-sidebar-bottom">
-        <div class="rb-sidebar-user"><span class="rb-avatar" aria-label="${escapeHTML(initial)}">${escapeHTML(initial)}</span><span class="rb-sidebar-user-copy"><strong>${escapeHTML(displayName)}</strong><small>${role[0].toUpperCase() + role.slice(1)}</small></span></div>
+      <div class="rb-sidebar-user"><span class="rb-avatar" aria-label="${escapeHTML(initial)}">${escapeHTML(initial)}</span><span class="rb-sidebar-user-copy"><strong>${escapeHTML(displayName)}</strong><small>${roleLabel}</small></span></div>
         <button class="rb-sidebar-logout" type="button">${icon('logout')}<span>Log out</span></button>
       </div>`;
     sidebar.querySelector('.rb-sidebar-logout').addEventListener('click', logout);
@@ -169,7 +170,7 @@
     nodes.forEach(node => content.append(node));
     body.append(content);
     const footer = element('footer', 'rb-public-footer');
-    footer.innerHTML = `<div class="rb-footer-inner"><div><a class="rb-brand" href="index.html"><span class="rb-brand-mark">R</span><span>RB<span class="rb-brand-accent">ike</span></span></a><p>Simple rides. A more connected city.</p></div><div class="rb-footer-links"><a href="bikes.html">Find a bike</a><a href="ride-sharing.html">Ride sharing</a><a href="terms-user.html">Rider terms</a><a href="terms-owner.html">Partner terms</a></div><small>© ${new Date().getFullYear()} RBike</small></div>`;
+    footer.innerHTML = `<div class="rb-footer-inner"><div><a class="rb-brand" href="index.html"><span class="rb-brand-mark">R</span><span>RB<span class="rb-brand-accent">ike</span></span></a><p>Simple rides. A more connected city.</p></div><div class="rb-footer-links"><a href="bikes.html">Find a bike</a><a href="ride-sharing.html">Ride sharing</a><a href="terms-user.html">User terms</a><a href="terms-owner.html">Bike Owner terms</a></div><small>© ${new Date().getFullYear()} RBike</small></div>`;
     body.append(footer);
   }
 

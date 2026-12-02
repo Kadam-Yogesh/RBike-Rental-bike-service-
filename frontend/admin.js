@@ -77,7 +77,7 @@ function showAdminState(id, message, error = false) {
 
 function portalName(user) {
     if (user.role === 'admin') return 'Admin';
-    return user.accountType === 'owner' || ['approved', 'pending'].includes(user.ownerStatus) ? 'Partner' : 'Rider';
+    return user.accountType === 'owner' || ['approved', 'pending'].includes(user.ownerStatus) ? 'Bike Owner' : 'User';
 }
 
 // --- Booking Queue Management ---

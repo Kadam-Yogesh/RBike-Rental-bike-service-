@@ -1,9 +1,9 @@
 'use strict';
 
 const portals = {
-    rider: { name: 'Rider', accountType: 'user', headline: 'Your next ride starts here.', description: 'Find a bike or shared ride that fits your day.', benefits: ['Browse available bikes', 'Book and track journeys', 'Manage payments and your profile'] },
-    partner: { name: 'Partner', accountType: 'owner', headline: 'Put your bike to work.', description: 'Manage your bikes, availability and rental requests.', benefits: ['Apply for verified Partner access', 'Add bikes and manage listings', 'Track rental bookings'] },
-    admin: { name: 'Admin', headline: 'Keep the community moving.', description: 'Your control center for a trusted riding community.', benefits: ['Review Partner applications', 'Approve bikes and bookings', 'Manage users and platform activity'] }
+    rider: { name: 'User', accountType: 'user', headline: 'Your next ride starts here.', description: 'Find a bike or shared ride that fits your day.', benefits: ['Browse available bikes', 'Book and track journeys', 'Manage payments and your profile'] },
+    partner: { name: 'Bike Owner', accountType: 'owner', headline: 'Put your bike to work.', description: 'Manage your bikes, availability and rental requests.', benefits: ['Apply for Bike Owner access', 'Add bikes and manage listings', 'Track rental bookings'] },
+    admin: { name: 'Admin', headline: 'Keep the community moving.', description: 'Your control center for a trusted riding community.', benefits: ['Review Bike Owner applications', 'Approve bikes and bookings', 'Manage users and platform activity'] }
 };
 let selectedPortal = null;
 let busy = false;
@@ -39,8 +39,8 @@ function choosePortal(portal, mode = 'register') {
     el('portal-description').textContent = data.description;
     el('portal-benefits').replaceChildren(...data.benefits.map(value => { const li = document.createElement('li'); li.textContent = value; return li; }));
     el('login-heading').textContent = `${data.name} login`;
-    el('register-heading').textContent = portal === 'partner' ? 'Become an RBike Partner' : 'Create your Rider account';
-    el('registration-description').textContent = portal === 'partner' ? 'Register first, then complete your Partner application after login.' : 'Join RBike to book bikes and shared rides.';
+    el('register-heading').textContent = portal === 'partner' ? 'Create a Bike Owner account' : 'Create your User account';
+    el('registration-description').textContent = portal === 'partner' ? 'Register first, then submit your Bike Owner application after login.' : 'Join RBike to book bikes and shared rides.';
     el('auth-tabs').hidden = portal === 'admin';
     el('admin-help').hidden = portal !== 'admin';
     el('registration-terms').href = portal === 'partner' ? 'terms-owner.html' : 'terms-user.html';
@@ -92,7 +92,7 @@ el('register-form').addEventListener('submit', event => {
         el('register-form').reset();
         el('login-identifier').value = email;
         switchAuthTab('login');
-        message(selectedPortal === 'partner' ? 'Partner account created. Log in to complete your application.' : 'Account created. Log in to book your first ride.');
+        message(selectedPortal === 'partner' ? 'Bike Owner account created. Log in to submit your application.' : 'Account created. Log in to book your first ride.');
         el('login-password').focus();
     });
 });

@@ -69,17 +69,17 @@ export default function Home() {
       <ServiceTile title="Share a Ride" subtitle="Travel & save" icon="users" onPress={() => router.push('/rides')} />
       <ServiceTile title="Subscription" subtitle="Explore future plans" icon="award" onPress={() => router.push('/feature/subscriptions')} />
     </View>
-    {persona !== 'customer' && <Button title={`Open ${persona === 'admin' ? 'Admin' : 'Partner'} Dashboard`} variant="secondary" onPress={() => router.push(persona === 'admin' ? '/admin' : '/owner')} />}
+    {persona !== 'customer' && <Button title={`Open ${persona === 'admin' ? 'Admin' : 'Bike Owner'} Dashboard`} variant="secondary" onPress={() => router.push(persona === 'admin' ? '/admin' : '/owner')} />}
     <Section title="Shared rides to book" action="See all" onPress={() => router.push('/rides')} />
     <DataState query={rides}>
-      {ridesToBook.length ? ridesToBook.map(ride => <RideCard key={ride._id} ride={ride} onJoin={preview || joiningRide ? undefined : () => void joinRide(ride._id)} />) : <Empty title="No shared rides available" body="New rider offers will appear here when they are published." action="Browse shared rides" onPress={() => router.push('/rides')} />}
+      {ridesToBook.length ? ridesToBook.map(ride => <RideCard key={ride._id} ride={ride} onJoin={preview || joiningRide ? undefined : () => void joinRide(ride._id)} />) : <Empty title="No shared rides available" body="New User offers will appear here when they are published." action="Browse shared rides" onPress={() => router.push('/rides')} />}
     </DataState>
     {rideMessage && <Notice warning={rideMessage.warning}>{rideMessage.text}</Notice>}
     {canPublishRide && <><Section title="Your published rides" action="Manage" onPress={() => router.push('/feature/my-rides')} /><DataState query={offeredRides}>{offeredRides.data?.length ? offeredRides.data.slice(0, 3).map(ride => <RideCard key={ride._id} ride={ride} />) : <Empty title="No rides published yet" body="Your ride offers will appear here after publication." />}</DataState></>}
-    {canPublishRide && <><Button title="Publish a shared ride" variant="secondary" icon="plus" onPress={() => router.push('/feature/offer-ride')} /><Notice>Publishing requires an approved bike booking and an active Rider membership with credits.</Notice></>}
+    {canPublishRide && <><Button title="Publish a shared ride" variant="secondary" icon="plus" onPress={() => router.push('/feature/offer-ride')} /><Notice>Publishing requires an approved bike booking and an active User membership with credits.</Notice></>}
     <Section title="Available Bikes" action="See all" onPress={() => router.push('/rentals')} />
     <DataState query={bikes} empty={!available.length}>{available.slice(0, 4).map(bike => <BikeListRow key={bike._id} bike={bike} />)}</DataState>
-    <Card style={{ backgroundColor: c.soft, borderColor: c.soft }}><Txt size={20} weight="bold">Your bike. A new opportunity.</Txt><Txt size={15} color={c.muted}>Apply to list your bike and manage rental requests.</Txt><Button title="Become a Partner" variant="secondary" onPress={() => router.push('/feature/owner-application')} /></Card>
+    <Card style={{ backgroundColor: c.soft, borderColor: c.soft }}><Txt size={20} weight="bold">Your bike. A new opportunity.</Txt><Txt size={15} color={c.muted}>Apply to list your bike and manage rental requests.</Txt><Button title="Become a Bike Owner" variant="secondary" onPress={() => router.push('/feature/owner-application')} /></Card>
     {previewAllowed && <Button title="View dashboard designs" variant="ghost" onPress={() => router.push('/gallery')} />}
   </Page>;
 }

@@ -3,10 +3,11 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Rider dashboard — RBike</title>
+    <title>User dashboard — RBike</title>
     <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="workspace.css">
     <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" data-rb-font>
@@ -18,8 +19,8 @@
     <div class="mobile-top"><a class="workspace-brand" href="index.html"><span>R</span>Bike</a><button class="mobile-menu" aria-label="Open navigation" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
     <aside class="workspace-sidebar">
         <a class="workspace-brand" href="index.html"><span>R</span>Bike</a>
-        <span class="sidebar-kicker">RIDER SPACE</span>
-        <nav aria-label="Rider navigation">
+        <span class="sidebar-kicker">USER SPACE</span>
+        <nav aria-label="User navigation">
             <a class="active" href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
             <a href="bikes.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17l3-8h4l5 8M9 9h5l-2-3M11 13h5"/></svg>Find a bike</a>
             <a href="ride-sharing.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 17c4 0 8-2 8-7M8 18h4M16 6h-4"/></svg>Ride sharing</a>
@@ -31,14 +32,14 @@
     </aside>
     <main class="workspace-main">
         <header class="workspace-header">
-            <div><span class="workspace-kicker" id="dashboard-date"></span><h1>Good morning, <span id="user-name-display">Rider</span>.</h1><p>Where are you headed today?</p></div>
-            <div class="header-actions"><button class="icon-button notification-button" aria-label="Notifications" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><b id="notification-dot" hidden></b></button><a class="avatar" id="nav-user-indicator" href="account.html" aria-label="Open profile">R</a></div>
+            <div><span class="workspace-kicker" id="dashboard-date"></span><h1>Good morning, <span id="user-name-display">User</span>.</h1><p>Where are you headed today?</p></div>
+            <div class="header-actions"><a class="avatar" id="nav-user-indicator" href="account.html" aria-label="Open profile">R</a></div>
         </header>
         <section class="route-planner">
             <div class="route-copy"><span class="eyebrow">PLAN YOUR NEXT MOVE</span><h2>Find your ride in a few taps.</h2><p>Tell us where you’re starting and where you’re going. We’ll calculate the route when both places are ready.</p><div class="route-form"><label for="ride-from"><span>From</span><input id="ride-from" placeholder="Enter pickup location" autocomplete="street-address"></label><label for="ride-to"><span>To</span><input id="ride-to" placeholder="Enter drop-off location" autocomplete="street-address"></label><button class="primary-action" id="route-search" type="button">Show route <span aria-hidden="true">↗</span></button><span class="route-status" id="route-status" aria-live="polite" hidden></span></div></div>
             <div class="route-map" id="route-map" aria-label="Pune route map"><div id="live-map-inner"></div><div class="map-label"><small>MAP VIEW</small><strong>Pune coverage</strong></div></div>
         </section>
-        <section class="profile-strip"><div class="avatar large" id="profile-avatar">R</div><div><span class="muted-label">YOUR RBIKE PROFILE</span><strong id="profile-fullname">Rider</strong><p id="profile-email">Complete your profile to unlock faster checkout.</p><small id="profile-address"></small></div><a class="soft-action" href="account.html">View profile <span aria-hidden="true">↗</span></a></section>
+        <section class="profile-strip"><div class="avatar large" id="profile-avatar">R</div><div><span class="muted-label">YOUR RBIKE PROFILE</span><strong id="profile-fullname">User</strong><p id="profile-email">Complete your profile to unlock faster checkout.</p><small id="profile-address"></small></div><a class="soft-action" href="account.html">View profile <span aria-hidden="true">↗</span></a></section>
         <section class="workspace-section"><div class="section-heading"><div><span class="muted-label">READY WHEN YOU ARE</span><h2>Available near you</h2></div><a href="bikes.html" class="section-link">See all bikes <span aria-hidden="true">↗</span></a></div><div class="bike-grid workspace-bike-grid" id="dashboard-bike-grid"><div class="loading-card">Loading available bikes...</div></div></section>
         <section class="workspace-section"><div class="section-heading"><div><span class="muted-label">SHARED MOBILITY</span><h2>Rides you can book</h2></div><div class="ride-section-actions"><a href="ride-sharing.html" class="section-link">Find all rides</a> <a href="ride-sharing.html?tab=offer" class="section-link">Publish a ride</a></div></div><div class="bookings-list workspace-list" id="available-shared-rides-container"><div class="loading-card">Loading shared rides...</div></div></section><section class="workspace-columns"><div><div class="section-heading"><div><span class="muted-label">YOUR JOURNEYS</span><h2>Active bookings</h2></div><a href="account.html" class="section-link">History <span aria-hidden="true">↗</span></a></div><div class="bookings-list workspace-list" id="my-bookings-container"><div class="loading-card">Loading your bookings...</div></div></div><div><div class="section-heading"><div><span class="muted-label">SHARED MOBILITY</span><h2>Rides you joined</h2></div><a href="ride-sharing.html" class="section-link">Find a ride <span aria-hidden="true">↗</span></a></div><div class="bookings-list workspace-list" id="my-joined-rides-container"><div class="loading-card">Loading shared rides...</div></div><div class="section-heading"><div><span class="muted-label">YOUR OFFERS</span><h2>Rides you published</h2></div></div><div class="bookings-list workspace-list" id="my-ride-offers-container"><div class="loading-card">Loading your offers...</div></div></div></section>
     </main>

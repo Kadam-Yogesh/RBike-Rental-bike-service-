@@ -160,6 +160,16 @@
             width: 100%;
         }
 
+        .rs-search-form {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(148px, .8fr);
+            align-items: end;
+            gap: 1rem;
+        }
+        .rs-search-form .input-group { min-width: 0; margin: 0; }
+        .rs-search-form input { box-sizing: border-box; height: 44px; }
+        .rs-search-form .btn-premium { align-self: end; height: 44px; min-height: 44px; margin: 0; }
+
         .btn-outline {border:1px solid var(--rb-border);
             padding: 0.6rem 1rem;
             border-radius: 10px;
@@ -296,12 +306,12 @@
             }
 
             /* Search Form Grid Stack */
-            #searchRideForm {
+            .rs-search-form {
                 grid-template-columns: 1fr !important;
                 gap: 1rem !important;
             }
 
-            #searchRideForm .btn-premium {
+            .rs-search-form .btn-premium {
                 width: 100%;
             }
 
@@ -376,7 +386,7 @@
 
     <div class="rs-hero">
         <h1>Share Your Ride.<br><span>Earn as You Go.</span></h1>
-        <p style=" font-size: 1.1rem;">The most advanced bike-pooling platform for real-world riders.</p>
+        <p style=" font-size: 1.1rem;">The most advanced bike-pooling platform for real-world users.</p>
     </div>
 
     <div class="rs-container">
@@ -391,7 +401,7 @@
         <!-- Section: Find Rides -->
         <section id="find-section" class="rs-section active">
             <div class="glass-card" style="margin-bottom: 3rem;">
-                <form id="searchRideForm" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;">
+                <form id="searchRideForm" class="rs-search-form">
                     <div class="input-group">
                         <label style="display:block; font-size: 0.8rem; margin-bottom: 5px;">From</label>
                         <input type="text" id="searchFrom" placeholder="Source" style="width:100%;border:1px solid var(--rb-border); padding:10px; border-radius:8px;">
@@ -404,7 +414,7 @@
                         <label style="display:block; font-size: 0.8rem; margin-bottom: 5px;">Date</label>
                         <input type="date" id="searchDate" style="width:100%;border:1px solid var(--rb-border); padding:10px; border-radius:8px;">
                     </div>
-                    <button type="submit" class="btn-premium" style="align-self: end;">Search Rides</button>
+                    <button type="submit" class="btn-premium">Search Rides</button>
                 </form>
             </div>
             
@@ -459,7 +469,7 @@
         <section id="offer-section" class="rs-section">
             <div class="glass-card" style="max-width: 600px; margin: 0 auto;">
                 <h2>Publish a Ride</h2>
-                <p>Riders can publish one passenger seat after their bike booking is approved and they have an active Rider membership with credits. <a href="subscriptions.html">View memberships and remaining credits</a>.</p>
+                <p>Users can publish one passenger seat after their bike booking is approved and they have an active User membership with credits. <a href="subscriptions.html">View memberships and remaining credits</a>.</p>
                 
                 <form id="offerRideForm" style="display: flex; flex-direction: column; gap: 1.5rem; margin-top: 2rem;">
                     <div style="display: flex; gap: 1rem;">
