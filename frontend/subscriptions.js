@@ -42,12 +42,8 @@ async function memberCheckout(plan) {
     if (!memberUser) { location.href = 'auth.html'; return; }
     memberState.busy = true; memberRender(); memberMessage('Preparing secure checkout…');
     try {
-        if (!window.Razorpay) throw new Error('Secure checkout did not load. Refresh and try again.');
         const order = await memberApi('subscriptions/checkout', 'POST', { planId: plan._id });
-        const result = await new Promise((resolve, reject) => {
-            const checkout = new window.Razorpay({ key: order.keyId, amount: order.amount, currency: order.currency, name: 'RBiKe', description: order.name, order_id: order.orderId, prefill: { name: memberUser.fullname, email: memberUser.email, contact: memberUser.phone }, theme: { color: '#ff5722' }, handler: resolve, modal: { ondismiss: () => reject(new Error('Checkout closed. You can resume your pending purchase.')) } });
-            checkout.on('payment.failed', () => reject(new Error('Payment failed. You can retry your checkout.'))); checkout.open();
-        });
+        const result = await window.RBikeCheckout.open({ key: order.keyId, amount: order.amount, currency: order.currency, name: 'RBiKe', description: order.name, order_id: order.orderId, prefill: { name: memberUser.fullname, email: memberUser.email, contact: memberUser.phone }, theme: { color: '#ff5722' } });
         const verified = await memberApi('payments/verify', 'POST', result);
         memberMessage(verified.status === 'captured' ? 'Payment verified. Your membership is active.' : 'Payment is awaiting confirmation. Refresh shortly; benefits activate after capture.');
     } catch (error) { memberMessage(error.message); }

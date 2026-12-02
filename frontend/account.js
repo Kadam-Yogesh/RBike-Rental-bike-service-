@@ -26,10 +26,10 @@ async function bookings() {
         });
         if (booking.status === 'approved' && booking.paymentStatus !== 'paid') action(row, 'Pay securely', async () => {
             const order = await request('/api/payments/orders', 'POST', { bookingId: booking._id });
-            if (!window.Razorpay) throw Error('Payment checkout could not load. Please retry.');
-            new window.Razorpay({ key: order.keyId, amount: order.amount, currency: order.currency, order_id: order.orderId, name: 'RBiKe', handler: async result => {
-                try { const verified = await request('/api/payments/verify', 'POST', result); message.textContent = verified.status === 'captured' ? 'Payment confirmed.' : 'Payment awaiting confirmation. Refresh the booking shortly.'; await bookings(); } catch (e) { message.textContent = e.message; }
-            } }).open();
+            const result = await window.RBikeCheckout.open({ key: order.keyId, amount: order.amount, currency: order.currency, order_id: order.orderId, name: 'RBiKe', prefill: { name: session.fullname, email: session.email, contact: session.phone || '' }, theme: { color: '#F15A29' } });
+            const verified = await request('/api/payments/verify', 'POST', result);
+            message.textContent = verified.status === 'captured' ? 'Payment confirmed.' : 'Payment awaiting confirmation. Refresh the booking shortly.';
+            await bookings();
         });
     }
 }

@@ -10,7 +10,9 @@ Use a Linux server with Docker Engine and the Compose plugin, a domain with its 
 
 ## Install
 
-Upload the release contents to a new application directory on your server. Keep the previous release for rollback. Copy deployment/production.env.example to .env.production. Set APP_DOMAIN, a new MONGO_URI and a new random JWT_SECRET directly on the server. Restrict that file with chmod 600. Never commit it.
+Upload the release contents to a new application directory on your server. Keep the previous release for rollback. Copy deployment/production.env.example to .env.production. Set APP_DOMAIN, a new MONGO_URI and a new random JWT_SECRET directly on the server. To accept payments, also set PAYMENT_PROVIDER=RAZORPAY and the matching Key ID and Key Secret from Razorpay's selected mode. Never use test credentials for live charges. Restrict that file with chmod 600. Never commit it.
+
+In the Razorpay Dashboard, enable automatic capture and add a webhook for `https://YOUR_DOMAIN/api/payments/webhook` with `payment.authorized`, `payment.captured` and `payment.failed`. Set `RAZORPAY_WEBHOOK_SECRET` in `.env.production` to the same webhook signing secret. Rebuild and restart the app after changing server environment variables. Keep all credentials out of the browser and mobile builds.
 
 Run from the release directory:
 

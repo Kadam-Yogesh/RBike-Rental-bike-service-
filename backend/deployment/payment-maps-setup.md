@@ -9,6 +9,7 @@ The integration currently covers **rental booking payments**, **prepaid monthly/
 3. Open `backend/.env` locally and set:
 
    ```dotenv
+   PAYMENT_PROVIDER=RAZORPAY
    RAZORPAY_KEY_ID=rzp_test_your_key_id
    RAZORPAY_KEY_SECRET=your_test_key_secret
    RAZORPAY_WEBHOOK_SECRET=your_own_webhook_signing_secret
