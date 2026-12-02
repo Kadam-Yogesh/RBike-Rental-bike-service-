@@ -64,7 +64,22 @@ export function OfferRide() {
     <Button title="Memberships & publishing credits" variant="secondary" onPress={() => router.push('/feature/subscriptions')} />
     {isOwnerAccount && <>
       <Txt size={12} weight="semibold">Choose an approved bike</Txt>
-      {ownerQuery.isPending ? <Notice>Loading your approved bikes…</Notice> : ownerQuery.isError ? <Notice warning>{errorMessage(ownerQuery.error)}</Notice> : approvedBikes.length > 0 ? <Chips values={approvedBikes.map(bike => bike.bikeNumber)} value={(approvedBikes.find(bike => bike._id === selectedBikeId) || approvedBikes[0]).bikeNumber} onChange={number => setSelectedBikeId(approvedBikes.find(bike => bike.bikeNumber === number)?._id || '')} /> : <><Notice warning>{isApprovedOwner ? 'No approved bikes are available for ride sharing yet.' : 'Only approved Bike Owners can publish rides.'}</Notice>{isApprovedOwner && <Button title="Add a bike" variant="secondary" onPress={() => router.push('/owner/add-bike')} />}</>}
+      {ownerQuery.isPending ? (
+        <Notice>Loading your approved bikes…</Notice>
+      ) : ownerQuery.isError ? (
+        <Notice warning>{errorMessage(ownerQuery.error)}</Notice>
+      ) : selectedBike ? (
+        <Chips
+          values={approvedBikes.map(bike => bike.bikeNumber)}
+          value={selectedBike.bikeNumber}
+          onChange={number => setSelectedBikeId(approvedBikes.find(bike => bike.bikeNumber === number)?._id || '')}
+        />
+      ) : (
+        <>
+          <Notice warning>{isApprovedOwner ? 'No approved bikes are available for ride sharing yet.' : 'Only approved Bike Owners can publish rides.'}</Notice>
+          {isApprovedOwner && <Button title="Add a bike" variant="secondary" onPress={() => router.push('/owner/add-bike')} />}
+        </>
+      )}
     </>}
     {[
       { key: 'from', label: 'Starting location', hint: 'Alandi' },
