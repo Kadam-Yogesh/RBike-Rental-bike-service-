@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { Page, Txt, Card, DataState, MenuItem, Button, Notice, Section } from '@/components/ui';
+import { Page, Txt, Card, DataState, MenuItem, Button, Notice, Section, useTheme } from '@/components/ui';
 import { DashboardHeader, DashboardMetric } from '@/components/dashboard';
 import { useData } from '@/hooks/useData';
 import { api } from '@/services/api';
 import { useSession } from '@/store/session';
 import { money } from '@/utils/format';
 export default function AdminDashboard() {
+  const c = useTheme();
   const { user, preview } = useSession(); const allowed = user?.role === 'admin' || preview === 'admin';
   const query = useData('admin-stats', api.adminStats, allowed);
   if (!allowed) return <Page title="Administrator access"><Notice warning>Sign in with an administrator account. This role cannot be selected during registration.</Notice><Button title="Sign in" onPress={() => router.push('/auth')} /></Page>;
