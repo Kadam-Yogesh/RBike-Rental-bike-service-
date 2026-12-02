@@ -19,7 +19,10 @@ test('membership checkout, verification, webhooks, discounts and concurrent publ
     const gateway = require('../services/razorpayClient');
     const orders = new Map(); const providerPayments = new Map(); let failNextOrder = false;
     t.mock.method(gateway, 'getRazorpayClient', () => ({
-        orders: { create: async body => { if (failNextOrder) { failNextOrder = false; throw new Error('Simulated provider outage'); } const order = { ...body, id: `order_${crypto.randomUUID()}` }; orders.set(order.id, order); return order; } },
+        orders: {
+            create: async body => { if (failNextOrder) { failNextOrder = false; throw new Error('Simulated provider outage'); } const order = { ...body, id: `order_${crypto.randomUUID()}` }; orders.set(order.id, order); return order; },
+            fetchPayments: async id => ({ items: [...providerPayments.values()].filter(payment => payment.order_id === id) })
+        },
         payments: { fetch: async id => providerPayments.get(id) }
     }));
     const app = require('../app');
@@ -42,8 +45,8 @@ test('membership checkout, verification, webhooks, discounts and concurrent publ
         const body = { razorpay_order_id: order.orderId, razorpay_payment_id: id, razorpay_signature: sign(`${order.orderId}|${id}`, process.env.RAZORPAY_KEY_SECRET) };
         return { result: await request('/api/payments/verify', 'POST', body, token), body, entity: providerPayments.get(id) };
     }
-    async function webhook(entity, eventId, secret = process.env.RAZORPAY_WEBHOOK_SECRET) {
-        const body = JSON.stringify({ event: 'payment.captured', payload: { payment: { entity } } });
+    async function webhook(entity, eventId, secret = process.env.RAZORPAY_WEBHOOK_SECRET, event = 'payment.captured') {
+        const body = JSON.stringify({ event, payload: { payment: { entity } } });
         return fetch(`${base}/api/payments/webhook`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-razorpay-event-id': eventId, 'x-razorpay-signature': sign(body, secret) }, body });
     }
     try {
@@ -144,7 +147,20 @@ test('membership checkout, verification, webhooks, discounts and concurrent publ
             assert.equal(booking.subtotal, 200); assert.equal(booking.discountAmount, 30); assert.equal(booking.totalPrice, 170);
             await Booking.updateOne({ _id: booking._id }, { $set: { status: 'approved' } });
             const order = await request('/api/payments/orders', 'POST', { bookingId: booking._id, amount: 1 }, token);
-            assert.equal(order.data.amount, 17000); assert.equal((await verify(order.data, token)).result.data.status, 'captured');
+            assert.equal(order.data.amount, 17000);
+            const failed = await verify(order.data, token, 'failed');
+            assert.equal(failed.result.data.status, 'failed');
+            assert.equal((await webhook(failed.entity, 'evt_rental_failed', undefined, 'payment.failed')).status, 200);
+            const retry = await request('/api/payments/orders', 'POST', { bookingId: booking._id }, token);
+            assert.equal(retry.data.orderId, order.data.orderId);
+            const auth = await verify(order.data, token, 'authorized');
+            assert.equal(auth.result.status, 202);
+            assert.equal((await request('/api/payments/orders', 'POST', { bookingId: booking._id }, token)).data.status, 'authorized');
+            auth.entity.status = 'captured';
+            const refreshed = await request(`/api/payments/booking/${booking._id}?refresh=true`, 'GET', null, token);
+            assert.equal(refreshed.data.paymentStatus, 'paid');
+            assert.equal((await webhook(failed.entity, 'evt_rental_late_failure', undefined, 'payment.failed')).status, 200);
+            assert.equal(await Payment.countDocuments({ booking: booking._id }), 1);
             assert.equal((await Booking.findById(booking._id)).paymentStatus, 'paid');
         });
         await t.test('expiry stops discounts and credits, and allows a new term', async () => {

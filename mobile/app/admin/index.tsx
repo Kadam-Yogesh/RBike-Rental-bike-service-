@@ -25,7 +25,7 @@ export default function AdminDashboard() {
       <MenuItem icon="file-text" title="Document & Bike Verification" subtitle="Review submitted bike listings" onPress={() => router.push('/admin/queue?kind=bikes')} />
       <MenuItem icon="calendar" title="Manage Bookings" onPress={() => router.push('/admin/queue?kind=bookings')} />
       <MenuItem icon="check-square" title="Final Ride Approvals" onPress={() => router.push('/admin/queue?kind=requests')} />
-      <MenuItem icon="credit-card" title="Payments & Refunds" subtitle="Provider setup required" onPress={() => router.push('/feature/admin-payments')} />
+      <MenuItem icon="credit-card" title="Payment records" onPress={() => router.push('/feature/admin-payments')} />
       <MenuItem icon="award" title="Subscriptions" subtitle="Not enabled yet" onPress={() => router.push('/feature/admin-subscriptions')} />
     </Card>
     <Section title="Payment Overview" /><DataState query={query}><Card><Txt size={15}>Captured payments · all time</Txt><Txt size={34} weight="display">{money(stats?.revenue || 0)}</Txt><Txt size={14}>Verified captured payments only; unpaid bookings are excluded.</Txt><Txt size={15}>{stats?.bookings || 0} total bookings</Txt></Card></DataState>

@@ -1,35 +1,45 @@
 const Booking = require('../models/Booking');
+const { isObjectIdOrHexString } = require('mongoose');
 const Payment = require('../models/Payment');
 const PaymentWebhookEvent = require('../models/PaymentWebhookEvent');
 const { getRazorpayClient, isRazorpayConfigured } = require('../services/razorpayClient');
 const { toPaise, verifyHmac } = require('../services/paymentSecurity');
-const { activateSubscription } = require('../services/subscriptions');
+const { matchesOrder, markCaptured, refreshOrderStatus } = require('../services/razorpayPayments');
 
-function orderResponse(payment) {
+function orderResponse(payment, status = payment.status) {
     return {
         paymentId: payment._id,
         orderId: payment.orderId,
         amount: payment.amount,
         currency: payment.currency,
         keyId: process.env.RAZORPAY_KEY_ID,
-        status: payment.status
+        status
     };
 }
 
-async function markCaptured(payment, providerPayment) {
-    if (payment.subscription) {
-        await activateSubscription(payment, providerPayment);
+function findBookingOrder(scope) {
+    // Older failed attempts may have released the active flag even though Razorpay can still accept the order.
+    return Payment.findOne({ ...scope, $or: [{ active: true }, { orderId: { $exists: true } }] })
+        .sort({ active: -1, createdAt: -1 });
+}
+
+async function reuseBookingOrder(res, payment, amount) {
+    if (!payment.orderId) {
+        return res.status(409).json({ message: 'Payment order creation is already in progress. Please retry shortly.' });
     }
-    await Payment.updateOne({ _id: payment._id }, { $set: { paymentId: providerPayment.id, status: 'captured', active: false } });
-    if (payment.booking) await Booking.updateOne(
-        { _id: payment.booking, user: payment.user },
-        { $set: { paymentStatus: 'paid' } }
-    );
+    if (payment.amount !== amount) {
+        return res.status(409).json({ message: 'The booking amount changed. Contact support before paying.' });
+    }
+    const status = await refreshOrderStatus(payment);
+    if (status === 'refunded') {
+        return res.status(409).json({ message: 'This payment was refunded. Contact support before paying again.' });
+    }
+    return res.json(orderResponse(payment, status));
 }
 
 exports.createOrder = async (req, res) => {
-    const { bookingId } = req.body;
-    if (!bookingId) return res.status(400).json({ message: 'A booking ID is required.' });
+    const { bookingId } = req.body ?? {};
+    if (!isObjectIdOrHexString(bookingId)) return res.status(400).json({ message: 'A valid booking ID is required.' });
     if (!isRazorpayConfigured()) {
         return res.status(503).json({ message: 'Razorpay is not configured on the backend yet.' });
     }
@@ -45,19 +55,15 @@ exports.createOrder = async (req, res) => {
         }
 
         const amount = toPaise(booking.totalPrice);
-        const captured = await Payment.findOne({ booking: booking._id, status: 'captured' }).sort({ createdAt: -1 });
-        if (captured) return res.json(orderResponse(captured));
-
-        const existing = await Payment.findOne({ booking: booking._id, active: true });
-        if (existing) {
-            if (existing.status === 'creating') {
-                return res.status(409).json({ message: 'Payment order creation is already in progress. Please retry shortly.' });
-            }
-            if (existing.amount !== amount) {
-                return res.status(409).json({ message: 'The booking amount changed. Contact support before paying.' });
-            }
-            return res.json(orderResponse(existing));
+        const scope = { booking: booking._id, user: req.user._id };
+        const captured = await Payment.findOne({ ...scope, status: 'captured' });
+        if (captured) {
+            await refreshOrderStatus(captured);
+            return res.json(orderResponse(captured));
         }
+
+        const existing = await findBookingOrder(scope);
+        if (existing) return await reuseBookingOrder(res, existing, amount);
 
         let payment;
         try {
@@ -71,8 +77,8 @@ exports.createOrder = async (req, res) => {
             });
         } catch (error) {
             if (error.code !== 11000) throw error;
-            const inProgress = await Payment.findOne({ booking: booking._id, active: true });
-            if (inProgress && inProgress.orderId) return res.json(orderResponse(inProgress));
+            const inProgress = await Payment.findOne({ ...scope, active: true });
+            if (inProgress) return await reuseBookingOrder(res, inProgress, amount);
             return res.status(409).json({ message: 'Payment order creation is already in progress. Please retry shortly.' });
         }
 
@@ -105,8 +111,8 @@ exports.createOrder = async (req, res) => {
 };
 
 exports.verifyPayment = async (req, res) => {
-    const { razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: signature } = req.body;
-    if (!orderId || !paymentId || !signature) {
+    const { razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: signature } = req.body ?? {};
+    if ([orderId, paymentId, signature].some(value => typeof value !== 'string' || !value)) {
         return res.status(400).json({ message: 'Razorpay payment verification details are required.' });
     }
     if (!isRazorpayConfigured()) {
@@ -116,18 +122,17 @@ exports.verifyPayment = async (req, res) => {
     try {
         const payment = await Payment.findOne({ orderId, user: req.user._id });
         if (!payment) return res.status(404).json({ message: 'Payment order not found.' });
-        if (!verifyHmac(`${orderId}|${paymentId}`, signature, process.env.RAZORPAY_KEY_SECRET)) {
+        if (!verifyHmac(`${payment.orderId}|${paymentId}`, signature, process.env.RAZORPAY_KEY_SECRET)) {
             return res.status(400).json({ message: 'Payment signature is invalid.' });
         }
         if (payment.status === 'captured') {
-            await markCaptured(payment, { id: payment.paymentId });
+            await refreshOrderStatus(payment);
             return res.json({ status: 'captured' });
         }
+        if (payment.status === 'refunded') return res.status(409).json({ message: 'This payment was refunded.' });
 
         const providerPayment = await getRazorpayClient().payments.fetch(paymentId);
-        if (providerPayment.order_id !== orderId ||
-            providerPayment.amount !== payment.amount ||
-            providerPayment.currency !== payment.currency) {
+        if (!matchesOrder(payment, providerPayment) || providerPayment.id !== paymentId) {
             return res.status(400).json({ message: 'Payment details do not match this order.' });
         }
 
@@ -136,12 +141,13 @@ exports.verifyPayment = async (req, res) => {
             return res.json({ status: 'captured' });
         }
         if (providerPayment.status === 'failed') {
-            await Payment.updateOne({ _id: payment._id, status: { $ne: 'captured' } }, { $set: { status: 'failed', active: Boolean(payment.subscription), failureCode: providerPayment.error_code } });
+            await recordFailedAttempt(payment, providerPayment);
             return res.json({ status: 'failed' });
         }
+        if (providerPayment.status === 'refunded') return res.status(409).json({ message: 'This payment was refunded.' });
 
         const status = providerPayment.status === 'authorized' ? 'authorized' : 'created';
-        await Payment.updateOne({ _id: payment._id, status: { $ne: 'captured' } }, { $set: { status } });
+        if (status === 'authorized') await recordAuthorization(payment, providerPayment);
         return res.status(202).json({ status, message: 'Payment is awaiting capture confirmation.' });
     } catch (error) {
         console.error('Payment verification failed:', error.name);
@@ -153,14 +159,39 @@ exports.getBookingPayment = async (req, res) => {
     try {
         const booking = await Booking.findOne({ _id: req.params.bookingId, user: req.user._id }).select('_id paymentStatus');
         if (!booking) return res.status(404).json({ message: 'Booking not found.' });
-        const payment = await Payment.findOne({ booking: booking._id }).sort({ createdAt: -1 }).select('status amount currency createdAt');
-        res.json({ paymentStatus: booking.paymentStatus || 'unpaid', payment });
+        const scope = { booking: booking._id, user: req.user._id };
+        const payment = await Payment.findOne({ ...scope, status: 'captured' }) ||
+            await findBookingOrder(scope) ||
+            await Payment.findOne(scope).sort({ createdAt: -1 });
+        let status = payment?.status;
+        if (payment && req.query.refresh === 'true' &&
+            (status === 'captured' || (payment.orderId && isRazorpayConfigured()))) {
+            status = await refreshOrderStatus(payment);
+        }
+        res.set('Cache-Control', 'no-store').json({
+            paymentStatus: status === 'captured' ? 'paid' : booking.paymentStatus || 'unpaid',
+            payment: payment && { _id: payment._id, status, amount: payment.amount, currency: payment.currency, createdAt: payment.createdAt }
+        });
     } catch (error) {
         if (error.name === 'CastError') return res.status(400).json({ message: 'Invalid booking ID.' });
         console.error('Payment status lookup failed:', error.name);
         res.status(500).json({ message: 'Unable to load payment status.' });
     }
 };
+
+function recordAuthorization(payment, attempt) {
+    return Payment.updateOne(
+        { _id: payment._id, status: { $nin: ['captured', 'refunded'] } },
+        { $set: { paymentId: attempt.id, status: 'authorized' }, $unset: { failureCode: 1 } }
+    );
+}
+
+function recordFailedAttempt(payment, attempt) {
+    return Payment.updateOne(
+        { _id: payment._id, status: { $nin: ['authorized', 'captured', 'refunded'] } },
+        { $set: { status: 'failed', failureCode: attempt.error_code } }
+    );
+}
 
 exports.getMyPayments = async (req, res) => {
     try {
@@ -212,18 +243,21 @@ exports.webhook = async (req, res) => {
             return res.json({ received: true });
         }
 
+        if (typeof entity.order_id !== 'string' || !entity.order_id) {
+            return res.status(400).json({ message: 'Webhook payment order ID is required.' });
+        }
         const payment = await Payment.findOne({ orderId: entity.order_id });
         if (!payment) return res.status(404).json({ message: 'Payment order is not registered.' });
-        if (entity.amount !== payment.amount || entity.currency !== payment.currency) {
-            return res.status(400).json({ message: 'Webhook payment amount does not match the order.' });
+        if (!matchesOrder(payment, entity)) {
+            return res.status(400).json({ message: 'Webhook payment details do not match the order.' });
         }
 
-        if (eventType === 'payment.captured') {
+        if (eventType === 'payment.captured' && payment.status !== 'refunded') {
             await markCaptured(payment, entity);
         } else if (eventType === 'payment.authorized') {
-            await Payment.updateOne({ _id: payment._id, status: { $ne: 'captured' } }, { $set: { paymentId: entity.id, status: 'authorized' } });
-        } else if (payment.status !== 'captured') {
-            await Payment.updateOne({ _id: payment._id, status: { $ne: 'captured' } }, { $set: { paymentId: entity.id, status: 'failed', active: Boolean(payment.subscription), failureCode: entity.error_code } });
+            await recordAuthorization(payment, entity);
+        } else if (eventType === 'payment.failed') {
+            await recordFailedAttempt(payment, entity);
         }
 
         try {

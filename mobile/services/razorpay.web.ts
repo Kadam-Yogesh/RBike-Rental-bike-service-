@@ -5,6 +5,7 @@ declare global {
     Razorpay?: new (options: CheckoutOptions & {
       handler: (result: CheckoutResult) => void;
       modal: { ondismiss: () => void };
+      retry: { enabled: boolean };
     }) => {
       open: () => void;
       on: (event: string, handler: (event: { error?: { description?: string } }) => void) => void;
@@ -39,6 +40,7 @@ export async function openRazorpayCheckout(options: CheckoutOptions): Promise<Ch
   return new Promise((resolve, reject) => {
     const checkout = new window.Razorpay!({
       ...options,
+      retry: { enabled: false },
       handler: resolve,
       modal: { ondismiss: () => reject(new Error('Payment checkout was closed.')) }
     });

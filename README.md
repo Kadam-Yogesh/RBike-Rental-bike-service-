@@ -33,6 +33,7 @@ Use these Render service settings:
 - Start command: `npm start`
 - Add `MONGO_URI`, `JWT_SECRET`, `PORT` and `SERVE_MOBILE_WEB=true` as environment variables.
 - Set `CORS_ORIGINS` to the comma-separated frontend origin(s) when the frontend is hosted separately.
+- For Razorpay test checkout, set `PAYMENT_PROVIDER=RAZORPAY`, the test `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in the Render service environment. Enable automatic capture and set `RAZORPAY_WEBHOOK_SECRET` to the signing secret configured for `https://<your-render-host>/api/payments/webhook`. See the [Razorpay setup guide](backend/deployment/payment-maps-setup.md) for the event list.
 - Keep Razorpay and Google Routes secrets server-side. Never commit `.env` files.
 - `SEED_ADMIN=true` and `SEED_DEMO=true` are safe only for intentional first bootstrapping; turn them off afterward. Both paths are non-destructive.
 

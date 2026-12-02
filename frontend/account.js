@@ -26,9 +26,23 @@ async function bookings() {
         });
         if (booking.status === 'approved' && booking.paymentStatus !== 'paid') action(row, 'Pay securely', async () => {
             const order = await request('/api/payments/orders', 'POST', { bookingId: booking._id });
+            if (order.status === 'captured') {
+                message.textContent = 'Payment confirmed.';
+                await bookings();
+                return;
+            }
+            if (order.status === 'authorized') {
+                message.textContent = 'Payment is awaiting capture. Check the payment status shortly.';
+                return;
+            }
             const result = await window.RBikeCheckout.open({ key: order.keyId, amount: order.amount, currency: order.currency, order_id: order.orderId, name: 'RBiKe', prefill: { name: session.fullname, email: session.email, contact: session.phone || '' }, theme: { color: '#F15A29' } });
             const verified = await request('/api/payments/verify', 'POST', result);
-            message.textContent = verified.status === 'captured' ? 'Payment confirmed.' : 'Payment awaiting confirmation. Refresh the booking shortly.';
+            message.textContent = verified.status === 'captured' ? 'Payment confirmed.' : verified.status === 'failed' ? 'Payment failed. You can try again.' : 'Payment is awaiting capture. Check the payment status shortly.';
+            await bookings();
+        });
+        if (booking.status === 'approved' && booking.paymentStatus !== 'paid') action(row, 'Check payment status', async () => {
+            const status = await request(`/api/payments/booking/${encodeURIComponent(booking._id)}?refresh=true`);
+            message.textContent = status.paymentStatus === 'paid' ? 'Payment confirmed.' : status.payment?.status === 'authorized' ? 'Payment is awaiting capture.' : 'There is no captured payment for this booking yet.';
             await bookings();
         });
     }

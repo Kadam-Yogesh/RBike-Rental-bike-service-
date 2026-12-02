@@ -32,6 +32,10 @@ export default function BookingDetails() {
         setPaymentMessage('This booking is already paid.');
         return;
       }
+      if (order.status === 'authorized') {
+        setPaymentMessage('Payment is awaiting capture. Check the payment status shortly.');
+        return;
+      }
       if (!order.orderId) throw new Error('Razorpay did not return a payment order.');
 
       const checkout = await openRazorpayCheckout({
@@ -55,7 +59,28 @@ export default function BookingDetails() {
       } else if (result.status === 'failed') {
         setPaymentError('Payment failed. You can try again.');
       } else {
-        setPaymentMessage('Payment is awaiting capture confirmation. Check this booking again shortly.');
+        setPaymentMessage('Payment is awaiting capture. Check the payment status shortly.');
+      }
+    } catch (error) {
+      setPaymentError(errorMessage(error));
+    } finally {
+      setPaying(false);
+    }
+  }
+
+  async function checkPayment() {
+    setPaying(true);
+    setPaymentMessage('');
+    setPaymentError('');
+    try {
+      const status = await api.bookingPayment(id);
+      if (status.paymentStatus === 'paid') {
+        await cache.invalidateQueries();
+        setPaymentMessage('Payment captured and verified.');
+      } else if (status.payment?.status === 'authorized') {
+        setPaymentMessage('Payment is awaiting capture.');
+      } else {
+        setPaymentMessage('There is no captured payment for this booking yet.');
       }
     } catch (error) {
       setPaymentError(errorMessage(error));
@@ -94,7 +119,10 @@ export default function BookingDetails() {
               {Boolean(query.data.discountAmount) && <Row style={{ justifyContent: 'space-between' }}><Txt>Membership savings ({query.data.discountPercent}%)</Txt><Txt weight="bold">{money(query.data.discountAmount!)}</Txt></Row>}
             </Card>
             {query.data.status === 'approved' && query.data.paymentStatus !== 'paid' && !preview
-              ? <Button title="Pay securely with Razorpay" icon="lock" busy={paying} onPress={() => void pay()} />
+              ? <>
+                <Button title="Pay securely with Razorpay" icon="lock" busy={paying} onPress={() => void pay()} />
+                <Button title="Check payment status" variant="secondary" disabled={paying} onPress={() => void checkPayment()} />
+              </>
               : null}
             {query.data.paymentStatus === 'paid' && <Notice>Payment has been captured for this booking.</Notice>}
             {paymentError ? <Notice warning>{paymentError}</Notice> : null}

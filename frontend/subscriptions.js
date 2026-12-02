@@ -45,9 +45,17 @@ async function memberCheckout(plan) {
     memberState.busy = true; memberRender(); memberMessage('Preparing secure checkout…');
     try {
         const order = await memberApi('subscriptions/checkout', 'POST', { planId: plan._id });
+        if (order.status === 'captured') {
+            memberMessage('Payment verified. Your membership is active.');
+            return;
+        }
+        if (order.status === 'authorized') {
+            memberMessage('Payment is awaiting capture. Check again shortly.');
+            return;
+        }
         const result = await window.RBikeCheckout.open({ key: order.keyId, amount: order.amount, currency: order.currency, name: 'RBiKe', description: order.name, order_id: order.orderId, prefill: { name: memberUser.fullname, email: memberUser.email, contact: memberUser.phone }, theme: { color: '#ff5722' } });
         const verified = await memberApi('payments/verify', 'POST', result);
-        memberMessage(verified.status === 'captured' ? 'Payment verified. Your membership is active.' : 'Payment is awaiting confirmation. Refresh shortly; benefits activate after capture.');
+        memberMessage(verified.status === 'captured' ? 'Payment verified. Your membership is active.' : verified.status === 'failed' ? 'Payment failed. You can resume checkout.' : 'Payment is awaiting capture. Check again shortly.');
     } catch (error) { memberMessage(error.message); }
     finally { memberState.busy = false; await memberLoad(false); }
 }

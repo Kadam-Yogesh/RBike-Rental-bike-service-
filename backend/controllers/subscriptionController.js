@@ -4,6 +4,7 @@ const Payment = require('../models/Payment');
 const { ensurePlans } = require('../services/subscriptions');
 const { getRazorpayClient, isRazorpayConfigured } = require('../services/razorpayClient');
 const { toPaise } = require('../services/paymentSecurity');
+const { refreshOrderStatus } = require('../services/razorpayPayments');
 
 exports.plans = async (req, res) => {
     await ensurePlans();
@@ -29,7 +30,7 @@ exports.updatePlan = async (req, res) => {
 exports.checkout = async (req, res) => {
     if (!isRazorpayConfigured()) return res.status(503).json({ message: 'Membership payments will be available once Razorpay credentials are configured.' });
     await ensurePlans();
-    if (typeof req.body.planId !== 'string') return res.status(400).json({ message: 'Select a plan.' });
+    if (typeof req.body?.planId !== 'string') return res.status(400).json({ message: 'Select a plan.' });
     const plan = await Plan.findOne({ _id: req.body.planId, enabled: true });
     if (!plan) return res.status(404).json({ message: 'Plan is unavailable.' });
     await Subscription.updateMany({ user: req.user._id, audience: plan.audience, open: true, status: 'active', expiresAt: { $lte: new Date() } }, { $set: { open: false } });
@@ -47,8 +48,16 @@ exports.checkout = async (req, res) => {
         }
     }
     let payment = await Payment.findOne({ subscription: sub._id });
-    if (payment?.status === 'captured') return res.status(409).json({ message: 'Payment is already captured. Refresh to see your membership.' });
-    if (payment?.orderId) return res.json(response(payment, sub));
+    if (payment?.status === 'captured' || payment?.orderId) {
+        try {
+            const status = await refreshOrderStatus(payment);
+            if (status === 'refunded') return res.status(409).json({ message: 'This payment was refunded. Contact support before paying again.' });
+            return res.json(response(payment, sub, status));
+        } catch (error) {
+            console.error('Razorpay membership payment lookup failed:', error.name);
+            return res.status(502).json({ message: 'Could not check the existing Razorpay order. Please retry.' });
+        }
+    }
     if (payment) {
         payment = await Payment.findOneAndUpdate({ _id: payment._id, status: 'failed', orderId: { $exists: false } }, { $set: { status: 'creating', active: true } }, { returnDocument: 'after' });
         if (!payment) return res.status(409).json({ message: 'Order creation is in progress. Please retry shortly.' });
@@ -71,6 +80,6 @@ exports.checkout = async (req, res) => {
         res.status(502).json({ message: 'Could not create the Razorpay order. Please retry.' });
     }
 };
-function response(payment, sub) {
-    return { orderId: payment.orderId, amount: payment.amount, currency: payment.currency, keyId: process.env.RAZORPAY_KEY_ID, subscriptionId: sub._id, name: sub.name };
+function response(payment, sub, status = payment.status) {
+    return { orderId: payment.orderId, amount: payment.amount, currency: payment.currency, keyId: process.env.RAZORPAY_KEY_ID, subscriptionId: sub._id, name: sub.name, status };
 }

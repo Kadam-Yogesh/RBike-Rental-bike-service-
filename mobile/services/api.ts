@@ -45,6 +45,8 @@ export const api = {
   createBooking: async (form: FormData): Promise<Booking> => (await client.post('/api/bookings', form)).data,
   createPaymentOrder: async (bookingId: string): Promise<{ paymentId: string; orderId?: string; amount: number; currency: 'INR'; keyId: string; status: string }> =>
     (await client.post('/api/payments/orders', { bookingId })).data,
+  bookingPayment: async (bookingId: string): Promise<{ paymentStatus: 'paid' | 'unpaid'; payment: Pick<PaymentRecord, 'status' | 'amount' | 'currency' | 'createdAt'> | null }> =>
+    (await client.get(`/api/payments/booking/${encodeURIComponent(bookingId)}`, { params: { refresh: true } })).data,
   verifyPayment: async (payload: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }): Promise<{ status: 'captured' | 'authorized' | 'created' | 'failed'; message?: string }> =>
     (await client.post('/api/payments/verify', payload)).data,
   payments: async (): Promise<PaymentRecord[]> => (await client.get('/api/payments/my-payments')).data,

@@ -38,6 +38,7 @@
             };
             const checkout = new global.Razorpay({
                 ...options,
+                retry: { enabled: false },
                 handler: result => finish(resolve, result),
                 modal: { ondismiss: () => finish(reject, new Error('Checkout closed. You can retry.')) }
             });

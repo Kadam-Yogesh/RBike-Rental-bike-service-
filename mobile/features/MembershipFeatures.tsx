@@ -20,10 +20,19 @@ export function Subscriptions({ detail: _detail = false }: { detail?: boolean })
     if (!user) { router.push('/auth'); return; }
     setBusy(true); setMessage('');
     try {
-      const { data: order } = await client.post<{ keyId: string; amount: number; currency: string; orderId: string; name: string }>('/api/subscriptions/checkout', { planId: plan._id });
+      const { data: order } = await client.post<{ keyId: string; amount: number; currency: string; orderId: string; name: string; status: string }>('/api/subscriptions/checkout', { planId: plan._id });
+      if (order.status === 'captured') {
+        await cache.invalidateQueries();
+        setMessage('Payment verified. Your membership is active.');
+        return;
+      }
+      if (order.status === 'authorized') {
+        setMessage('Payment is awaiting capture. Check again shortly.');
+        return;
+      }
       const result = await openRazorpayCheckout({ key: order.keyId, amount: String(order.amount), currency: order.currency, name: 'RBiKe', description: order.name, order_id: order.orderId, prefill: { name: user.fullname, email: user.email, contact: user.phone || '' }, theme: { color: '#F15A29' } });
       const verified = await api.verifyPayment(result);
-      setMessage(verified.status === 'captured' ? 'Payment verified. Your membership is active.' : 'Payment is awaiting capture. Your membership will update after confirmation.');
+      setMessage(verified.status === 'captured' ? 'Payment verified. Your membership is active.' : verified.status === 'failed' ? 'Payment failed. You can resume checkout.' : 'Payment is awaiting capture. Check again shortly.');
       await cache.invalidateQueries();
     } catch (error) { setMessage(errorMessage(error)); }
     finally { setBusy(false); await mine.refetch(); }

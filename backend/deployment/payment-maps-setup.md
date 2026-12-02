@@ -9,10 +9,10 @@ The integration currently covers **rental booking payments**, **prepaid monthly/
 3. Open `backend/.env` locally and set:
 
    ```dotenv
-   PAYMENT_PROVIDER=RAZORPAY
-   RAZORPAY_KEY_ID=rzp_test_your_key_id
-   RAZORPAY_KEY_SECRET=your_test_key_secret
-   RAZORPAY_WEBHOOK_SECRET=your_own_webhook_signing_secret
+PAYMENT_PROVIDER=RAZORPAY
+RAZORPAY_KEY_ID=rzp_test_TwpW7GzgFPmK71
+RAZORPAY_KEY_SECRET=eTEkZC4cmXRBXZh5e1K7NRwI
+RAZORPAY_WEBHOOK_SECRET=
    ```
 
    Keep the Key Secret and webhook secret on the backend only. Never put them in the mobile `.env`, source code, or a chat message.
@@ -21,7 +21,7 @@ The integration currently covers **rental booking payments**, **prepaid monthly/
 5. Add a webhook pointing to `https://<your-public-backend-host>/api/payments/webhook`, using the same webhook secret. Subscribe to `payment.authorized`, `payment.captured`, and `payment.failed`.
    Razorpay cannot deliver webhooks to localhost. Use a public HTTPS staging backend to test webhooks; the app's server-side payment verification still runs locally.
 
-The backend creates orders from the approved booking amount, verifies the checkout signature, checks the payment with Razorpay, and accepts captured-payment webhooks idempotently. The mobile app never supplies the amount or treats a checkout callback alone as proof of payment.
+The backend creates orders from stored booking and membership prices, verifies the checkout signature, checks the payment with Razorpay and processes signed webhooks. Checkout reuses an existing order after a failed attempt. To recover a delayed or interrupted checkout, open the approved booking and select **Check payment status**, or select **Resume payment** on the pending membership plan.
 
 ## 2. Configure Google Maps Platform
 
