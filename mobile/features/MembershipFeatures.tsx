@@ -9,7 +9,7 @@ import { dateLabel, money } from '@/utils/format';
 
 interface Plan { _id: string; name: string; audience: 'rider' | 'passenger'; period: 'monthly' | 'yearly'; price: number; rideLimit: number; discountPercent: number; enabled: boolean }
 interface Membership extends Plan { planId: string; status: string; expiresAt?: string; ridesRemaining: number }
-interface Catalog { plans: Plan[]; paymentConfigured: boolean }
+interface Catalog { plans: Plan[]; paymentConfigured: boolean; paymentMode?: 'test' | 'live' | 'unconfigured' }
 
 export function Subscriptions({ detail: _detail = false }: { detail?: boolean }) {
   const { user, preview } = useSession(); const cache = useQueryClient();
@@ -43,12 +43,14 @@ export function Subscriptions({ detail: _detail = false }: { detail?: boolean })
     {message ? <Notice>{message}</Notice> : null}
     {mine.isError && <Notice warning>{errorMessage(mine.error)}</Notice>}
     {mine.data?.filter(sub => sub.status === 'active').map(sub => <Card key={sub._id}><Badge status="Active" /><Txt size={22} weight="bold">{displayPlanName(sub.name)}</Txt><Txt>Expires {dateLabel(sub.expiresAt!)}</Txt><Txt>{sub.audience === 'rider' ? `${sub.ridesRemaining} of ${sub.rideLimit} publishing credits remaining` : `${sub.discountPercent}% off new bookings and shared ride requests`}</Txt></Card>)}
-    {catalog.data && !catalog.data.paymentConfigured && <Notice>Plans are ready to review. Checkout opens once the payment gateway is configured.</Notice>}
+    {catalog.data && !catalog.data.paymentConfigured && <Notice warning>Razorpay checkout is disabled because the connected backend has no configured keys. Configure PAYMENT_PROVIDER, RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET on the backend, then restart or redeploy it.</Notice>}
+    {catalog.data?.paymentConfigured && catalog.data.paymentMode === 'test' && <Notice>Razorpay Test Mode is enabled. Test payments will not charge real money.</Notice>}
+    {catalog.data?.paymentConfigured && catalog.data.paymentMode === 'live' && <Notice>Razorpay Live Mode is enabled.</Notice>}
     <DataState query={catalog}>
       {catalog.data?.plans.filter(plan => plan.enabled !== false).map(plan => {
         const active = mine.data?.some(sub => sub.audience === plan.audience && sub.status === 'active');
         const pending = mine.data?.find(sub => sub.audience === plan.audience && sub.status === 'pending');
-        return <Card key={plan._id}><Txt size={24} weight="bold">{displayPlanName(plan.name)}</Txt><Txt size={36} weight="display">{money(plan.price)}</Txt><Txt>One payment per {plan.period === 'monthly' ? 'month' : 'year'}</Txt><Txt>{plan.audience === 'rider' ? `${plan.rideLimit} rides to publish and advertise during this membership term. An approved bike rental is required.` : `${plan.discountPercent}% off new rental bookings and shared ride requests. Discounts are calculated automatically.`}</Txt><Button title={active ? 'Membership active' : pending?.planId === plan._id ? 'Resume payment' : !catalog.data?.paymentConfigured ? 'Payments unavailable' : user ? 'Pay with Razorpay' : 'Sign in to pay'} busy={busy} disabled={busy || Boolean(active) || Boolean(pending && pending.planId !== plan._id) || !catalog.data?.paymentConfigured || Boolean(user && (mine.isPending || mine.isError))} onPress={() => void purchase(plan)} /></Card>;
+        return <Card key={plan._id}><Txt size={24} weight="bold">{displayPlanName(plan.name)}</Txt><Txt size={36} weight="display">{money(plan.price)}</Txt><Txt>One payment per {plan.period === 'monthly' ? 'month' : 'year'}</Txt><Txt>{plan.audience === 'rider' ? `${plan.rideLimit} rides to publish and advertise during this membership term. Users need an approved bike booking; Bike Owners can publish from an approved bike in their collection.` : `${plan.discountPercent}% off new rental bookings and shared ride requests. Discounts are calculated automatically.`}</Txt><Button title={active ? 'Membership active' : !catalog.data?.paymentConfigured ? 'Payments unavailable' : pending?.planId === plan._id ? 'Resume payment' : user ? 'Pay with Razorpay' : 'Sign in to pay'} busy={busy} disabled={busy || Boolean(active) || Boolean(pending && pending.planId !== plan._id) || !catalog.data?.paymentConfigured || Boolean(user && (mine.isPending || mine.isError))} onPress={() => void purchase(plan)} /></Card>;
       })}
     </DataState>
     <Notice>Publishing credits apply across the entire membership term and expire with it. Discounts are saved at booking time. Existing bookings retain their original price.</Notice>

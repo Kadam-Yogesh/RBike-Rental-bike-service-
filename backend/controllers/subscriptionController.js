@@ -8,7 +8,12 @@ const { refreshOrderStatus } = require('../services/razorpayPayments');
 
 exports.plans = async (req, res) => {
     await ensurePlans();
-    res.json({ plans: await Plan.find(req.user?.role === 'admin' ? {} : { enabled: true }).sort({ audience: 1, price: 1 }), paymentConfigured: isRazorpayConfigured() });
+    const paymentConfigured = isRazorpayConfigured();
+    res.set('Cache-Control', 'no-store').json({
+        plans: await Plan.find(req.user?.role === 'admin' ? {} : { enabled: true }).sort({ audience: 1, price: 1 }),
+        paymentConfigured,
+        paymentMode: paymentConfigured ? (process.env.RAZORPAY_KEY_ID.trim().startsWith('rzp_test_') ? 'test' : 'live') : 'unconfigured'
+    });
 };
 exports.mine = async (req, res) => {
     const subscriptions = await Subscription.find({ user: req.user._id }).sort({ createdAt: -1 }).limit(50);

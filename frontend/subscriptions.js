@@ -1,7 +1,7 @@
 /* Membership prices and eligibility always come from the server. */
 const theme = document.createElement('script'); theme.src = 'theme-loader.js'; document.head.appendChild(theme);
 const memberUser = JSON.parse(localStorage.getItem('user') || 'null');
-const memberState = { plans: [], subscriptions: [], configured: false, busy: false };
+const memberState = { plans: [], subscriptions: [], configured: false, paymentMode: 'unconfigured', busy: false };
 const memberMoney = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(value);
 const memberDate = value => new Date(value).toLocaleDateString('en-IN');
 const memberPlanName = name => String(name || '').replace(/\bRider\b/gi, 'User').replace(/\bPartner\b/gi, 'Bike Owner');
@@ -25,7 +25,7 @@ function memberRender() {
         card.append(memberElement('p', plan.audience === 'rider' ? `${plan.rideLimit} rides to publish and advertise in the ride marketplace during this term.` : `${plan.discountPercent}% off new rental bookings and shared ride requests.`));
         const active = memberState.subscriptions.find(sub => sub.audience === plan.audience && sub.status === 'active');
         const pending = memberState.subscriptions.find(sub => sub.audience === plan.audience && sub.status === 'pending');
-        const button = memberElement('button', active ? 'Membership active' : pending?.planId === plan._id ? 'Resume payment' : !memberState.configured ? 'Payments unavailable' : memberUser ? 'Pay with Razorpay' : 'Sign in to pay');
+        const button = memberElement('button', active ? 'Membership active' : !memberState.configured ? 'Payments unavailable' : pending?.planId === plan._id ? 'Resume payment' : memberUser ? 'Pay with Razorpay' : 'Sign in to pay');
         button.type = 'button';
         button.disabled = memberState.busy || Boolean(active) || !memberState.configured || Boolean(pending && pending.planId !== plan._id);
         button.addEventListener('click', () => void memberCheckout(plan)); card.append(button); plans.append(card);
@@ -83,8 +83,9 @@ function memberAdmin() {
 async function memberLoad(initial = true) {
     try {
         const [catalog, subscriptions] = await Promise.all([memberApi(memberUser?.role === 'admin' ? 'subscriptions/admin/plans' : 'subscriptions/plans'), memberUser ? memberApi('subscriptions/mine') : Promise.resolve([])]);
-        Object.assign(memberState, { plans: catalog.plans, configured: catalog.paymentConfigured, subscriptions }); memberRender(); memberAdmin();
-        if (initial && !catalog.paymentConfigured) memberMessage('Plans are ready to review. Online purchase will open when the payment gateway is configured.');
+        Object.assign(memberState, { plans: catalog.plans, configured: catalog.paymentConfigured, paymentMode: catalog.paymentMode || (catalog.paymentConfigured ? 'live' : 'unconfigured'), subscriptions }); memberRender(); memberAdmin();
+        if (!catalog.paymentConfigured) memberMessage('Checkout is disabled because Razorpay keys are not configured on this server. Configure PAYMENT_PROVIDER, RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in the backend environment, then restart or redeploy the backend.');
+        else if (initial) memberMessage(catalog.paymentMode === 'test' ? 'Razorpay Test Mode is enabled. Test payments will not charge real money.' : 'Razorpay Live Mode is enabled.');
     } catch (error) { memberMessage(error.message); document.getElementById('plans').replaceChildren(memberElement('p', error.message, 'membership-empty')); }
 }
 void memberLoad();

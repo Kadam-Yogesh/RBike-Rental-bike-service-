@@ -13,7 +13,7 @@ export function RideCard({ ride, onJoin }: { ride: Ride; onJoin?: () => void }) 
   const [showRoute, setShowRoute] = useState(false);
   return (
     <Card>
-      <Row style={{ justifyContent: 'space-between' }}><Badge status={ride.status} /><Txt size={11} color={c.muted}>{dateLabel(ride.date)} · {ride.time}</Txt></Row>
+      <Row style={{ justifyContent: 'space-between' }}><Badge status={ride.adminStatus === 'pending' ? 'pending' : ride.adminStatus === 'rejected' ? 'rejected' : ride.status} /><Txt size={11} color={c.muted}>{dateLabel(ride.date)} · {ride.time}</Txt></Row>
       <Row>
         <View style={{ alignItems: 'center', gap: 3 }}>
           <View style={{ width: 9, height: 9, borderRadius: 5, borderWidth: 2, borderColor: c.primary }} />

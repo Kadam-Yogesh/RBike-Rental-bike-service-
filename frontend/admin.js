@@ -456,7 +456,7 @@ async function loadRides() {
                 <td>${new Date(r.date).toLocaleDateString()}</td>
                 <td>${r.passengers ? r.passengers.length : 0} passengers</td>
                 <td><span class="status-pill status-${r.adminStatus}">${r.adminStatus === 'pending' && !r.booking ? 'Needs review' : r.adminStatus}</span></td>
-                <td>${!r.booking && r.adminStatus === 'pending' ? `<button type="button" onclick="reviewOwnerRide('${r._id}', 'approve')">Approve</button> <button type="button" onclick="reviewOwnerRide('${r._id}', 'reject')">Reject</button>` : '—'}</td>
+                <td>${!r.booking && r.adminStatus === 'pending' && /^[a-f\d]{24}$/i.test(r._id) ? `<button type="button" onclick="reviewOwnerRide('${r._id}', 'approve')">Approve</button> <button type="button" onclick="reviewOwnerRide('${r._id}', 'reject')">Reject</button>` : '—'}</td>
             </tr>
         `).join('');
     } catch (err) { console.error(err); showAdminState('rides-list', 'Unable to load rides. Please try again.', true); }
