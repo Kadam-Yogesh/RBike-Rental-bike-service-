@@ -154,6 +154,11 @@
 
         .btn:hover { transform: translateY(-2px); }
 
+        .pricing-info-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
         @media (max-width: 800px) {
             body {
                 padding: 10px;
@@ -175,6 +180,13 @@
                 grid-template-columns: 1fr !important;
                 gap: 15px;
             }
+            .info-item {
+                grid-column: auto !important;
+            }
+            .pricing-info-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
             .signature-area {
                 flex-direction: column;
                 align-items: center;
@@ -190,6 +202,12 @@
                 right: auto;
                 margin-top: 30px;
                 justify-content: center;
+                flex-wrap: wrap;
+            }
+        }
+        @media (max-width: 420px) {
+            .pricing-info-grid {
+                grid-template-columns: 1fr;
             }
         }
 
@@ -267,7 +285,7 @@
 
         <div class="section-block">
             <h3 class="section-title">Agreed Pricing (in ₹)</h3>
-            <div class="info-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <div class="pricing-info-grid">
                 <div class="info-item">
                     <div class="label">Hourly</div>
                     <div class="value" id="price-h">0</div>

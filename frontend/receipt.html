@@ -211,6 +211,16 @@
             cursor: not-allowed;
         }
 
+        .vehicle-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+        }
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
         @media (max-width: 800px) {
             body {
                 padding: 10px;
@@ -220,6 +230,7 @@
                 padding: 20px;
                 border-radius: 8px;
             }
+            .receipt-header,
             .header {
                 flex-direction: column;
                 align-items: flex-start;
@@ -231,6 +242,12 @@
             .grid {
                 grid-template-columns: 1fr;
                 gap: 15px;
+            }
+            .vehicle-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .invoice-table {
+                min-width: 520px;
             }
             .signature-section {
                 flex-direction: column;
@@ -247,6 +264,12 @@
                 right: auto;
                 margin-top: 30px;
                 justify-content: center;
+                flex-wrap: wrap;
+            }
+        }
+        @media (max-width: 480px) {
+            .vehicle-grid {
+                grid-template-columns: 1fr;
             }
         }
 
@@ -321,7 +344,7 @@
         <!-- Bike Details -->
         <div class="section-block">
             <h3 class="section-title">Vehicle Information</h3>
-            <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap: 15px;">
+            <div class="vehicle-grid">
                 <div class="info-group">
                     <div class="info-label">Vehicle Name</div>
                     <div class="info-value" id="r-bike-title">---</div>
@@ -344,6 +367,7 @@
         <!-- Invoice Table -->
         <div class="section-block">
             <h3 class="section-title">Payment Summary</h3>
+            <div class="table-scroll">
             <table class="invoice-table">
                 <thead>
                     <tr>
@@ -368,6 +392,7 @@
                     </tr>
                 </tbody>
             </table>
+            </div>
         </div>
 
         <!-- Terms -->

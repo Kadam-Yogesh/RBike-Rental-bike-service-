@@ -112,7 +112,8 @@
         /* Tables & Elements */
         .content-card {
             border-radius: 12px;border:1px solid var(--rb-border);
-            overflow: hidden;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
             margin-top: 1rem;
         }
 
@@ -289,6 +290,15 @@
         .owner-review-card { padding: 22px 0;border-bottom:1px solid var(--rb-border); }
         .owner-review-card p { margin: 10px 0; font-size: 14px; overflow-wrap: anywhere; }
         .owner-review-card button { margin: 12px 12px 0 0; }
+        @media (max-width: 1180px) {
+            .top-stats {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1rem;
+            }
+            .admin-shortcuts {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
         @media (max-width: 900px) { .admin-shortcuts { grid-template-columns: 1fr; } }
 </style>
     <link rel="stylesheet" href="workspace.css">

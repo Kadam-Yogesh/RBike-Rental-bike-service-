@@ -261,7 +261,7 @@ body[data-rb-layout] .rb-sidebar-nav :where(a, button)[aria-current="page"] { bo
 .rb-sidebar-logout svg { width:19px; height:19px; flex:none; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; }
 .rb-shell-main { min-width:0; }
 .rb-topbar { position:sticky; z-index:900; top:0; display:flex; min-height:72px; align-items:center; justify-content:space-between; gap:var(--rb-space-16); border-bottom:1px solid var(--rb-border); background:var(--rb-white) !important; padding:var(--rb-space-12) clamp(18px, 3vw, 40px); }
-.rb-topbar-title { min-width:0; margin:0; color:var(--rb-ink) !important; font-size:var(--rb-text-18) !important; }
+.rb-topbar-title { flex:1; min-width:0; overflow:hidden; margin:0; color:var(--rb-ink) !important; font-size:var(--rb-text-18) !important; text-overflow:ellipsis; white-space:nowrap; }
 body[data-rb-layout] .rb-topbar-title { font-size:var(--rb-text-18) !important; line-height:1.2 !important; }
 .rb-topbar-user { display:flex; align-items:center; gap:var(--rb-space-12); color:var(--rb-ink) !important; }
 .rb-topbar-user span { color:var(--rb-muted) !important; font-size:var(--rb-text-14) !important; }
@@ -297,10 +297,14 @@ body[data-rb-layout] :where(.empty-state) { padding:var(--rb-space-24) !importan
 body[data-rb-page="index"] .rb-reveal { opacity:0; transform:translateY(12px); transition:opacity 220ms ease, transform 220ms ease; }
 body[data-rb-page="index"] .rb-reveal.is-visible { opacity:1; transform:none; }
 
+@media (max-width: 960px) {
+  body[data-rb-layout] :where(.workspace-columns, .profile-grid) { grid-template-columns:minmax(0, 1fr) !important; }
+}
+
 @media (max-width: 860px) {
   body[data-rb-page="index"] .hero h1 { font-size:var(--rb-text-32) !important; }
   .rb-public-nav { flex-wrap:wrap; gap:var(--rb-space-12); padding-inline:20px; }
-  .rb-public-links { gap:var(--rb-space-12); }
+  .rb-public-links { flex-wrap:wrap; gap:var(--rb-space-12); }
   .rb-app-shell { grid-template-columns:minmax(0, 1fr); }
   .rb-sidebar { position:fixed; inset:0 auto 0 0; width:min(290px, 86vw); height:100dvh; transform:translateX(-105%); transition:transform var(--rb-ease); box-shadow:var(--rb-shadow-raised); }
   .rb-sidebar.is-open { transform:translateX(0); }
@@ -312,11 +316,11 @@ body[data-rb-page="index"] .rb-reveal.is-visible { opacity:1; transform:none; }
 
 @media (max-width: 600px) {
   body[data-rb-layout] .rb-topbar-title { font-size:var(--rb-text-16) !important; }
-  .rb-public-nav { min-height:64px; }
-  .rb-public-links { order:3; width:100%; justify-content:center; }
+  .rb-public-nav { min-height:64px; padding-inline:16px; }
+  .rb-public-links { order:3; width:100%; justify-content:center; gap:10px 14px; }
   .rb-public-links a { font-size:var(--rb-text-12) !important; }
-  .rb-nav-actions { margin-left:auto; }
-  .rb-footer-inner { align-items:flex-start; flex-direction:column; }
+  .rb-nav-actions { margin-left:auto; flex-wrap:wrap; }
+  .rb-footer-inner { align-items:flex-start; flex-direction:column; padding-inline:16px; }
   .rb-page-content { padding:18px 16px 30px; }
   .rb-topbar { min-height:64px; padding:10px 16px; }
   .rb-topbar-user span { display:none; }

@@ -49,7 +49,8 @@
 .dashboard-page .book-now:disabled { opacity:.45; cursor:not-allowed; transform:none; }
 .dashboard-toast { position:fixed; right:24px; bottom:24px; z-index:1100; max-width:340px; padding:13px 16px; border-radius:11px; font-size:13px; }
 .dashboard-toast.error { }
-@media (max-width:1099px) and (min-width:700px) { .dashboard-page .workspace-bike-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width:1099px) { .dashboard-page .route-planner { grid-template-columns:1fr; } .dashboard-page .route-map { min-height:240px; } }
+@media (max-width:1099px) and (min-width:700px) { .dashboard-page .workspace-bike-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .dashboard-page .route-form { grid-template-columns:1fr 1fr; } .dashboard-page .route-form button { grid-column:1 / -1; width:100%; } }
 @media (max-width:699px) { .dashboard-page .workspace-bike-grid { grid-template-columns:1fr; } .dashboard-page .route-planner { grid-template-columns:1fr; } .dashboard-page .route-form { grid-template-columns:1fr; } .dashboard-page .route-form button,.dashboard-page .route-status { grid-column:auto; width:100%; } .dashboard-page .route-map { min-height:230px; } .dashboard-page .workspace-bike-grid .bike-image { aspect-ratio:16 / 10; } }
 
 .dashboard-page .shared-ride-item { display:flex; align-items:center; justify-content:space-between; gap:18px; }

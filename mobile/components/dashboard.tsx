@@ -3,23 +3,132 @@ import { Pressable, View, Image } from 'react-native';
 import { router } from 'expo-router';
 import { Card, Icon, Row, Txt, useTheme, type IconName } from './ui';
 import { VehicleArt } from './VehicleArt';
+import { useResponsive } from '@/hooks/useResponsive';
 import { useSession } from '@/store/session';
 import { money } from '@/utils/format';
 import type { Bike } from '@/types';
 
 export function DashboardHeader({ role = '', subtitle }: { role?: string; subtitle?: string }) {
-  const c = useTheme(); const user = useSession(s => s.user);
-  return <View style={{ gap: 6 }}><Row style={{ justifyContent: 'space-between' }}><Row style={{ gap: 6 }}><Txt size={30} weight="display" color={c.deep} style={{ fontStyle: 'italic' }}>RBiKe</Txt>{role ? <Txt size={25} weight="bold">{role}</Txt> : null}</Row><Pressable accessibilityRole="button" accessibilityLabel="Your profile" onPress={() => router.push('/profile')} style={{ height: 40, width: 40, borderRadius: 20, backgroundColor: c.soft, alignItems: 'center', justifyContent: 'center' }}><Txt weight="bold" color={c.deep}>{user?.fullname.charAt(0).toUpperCase() || 'R'}</Txt></Pressable></Row>{subtitle && <Txt size={16}>{subtitle}</Txt>}</View>;
+  const c = useTheme();
+  const user = useSession(s => s.user);
+  const r = useResponsive();
+  return (
+    <View style={{ gap: 6 }}>
+      <Row style={{ justifyContent: 'space-between', flexWrap: 'wrap' }}>
+        <Row style={{ gap: 8, flex: 1, minWidth: 0 }}>
+          <Txt size={r.isVerySmall ? 26 : 30} weight="display" color={c.deep} style={{ fontStyle: 'italic' }}>
+            RBiKe
+          </Txt>
+          {role ? <Txt size={r.isVerySmall ? 20 : 25} weight="bold">{role}</Txt> : null}
+        </Row>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Your profile"
+          onPress={() => router.push('/profile')}
+          style={{
+            height: 42,
+            width: 42,
+            borderRadius: 21,
+            backgroundColor: c.soft,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Txt weight="bold" color={c.deep}>{user?.fullname.charAt(0).toUpperCase() || 'R'}</Txt>
+        </Pressable>
+      </Row>
+      {subtitle && <Txt size={r.isCompact ? 15 : 16} color={c.muted}>{subtitle}</Txt>}
+    </View>
+  );
 }
+
 export function DashboardMetric({ title, value, icon, onPress }: { title: string; value: number; icon: IconName; onPress?: () => void }) {
   const c = useTheme();
-  const content = <Row style={{ alignItems: 'flex-start' }}><Icon name={icon} size={27} color={c.primary} /><View style={{ flex: 1 }}><Txt size={14} weight="semibold">{title}</Txt><Txt size={29} weight="bold">{value.toLocaleString('en-IN')}</Txt></View></Row>;
-  const style = { width: '47%' as const, flexGrow: 1 as const, flexShrink: 1 as const, minWidth: 0, backgroundColor: c.soft, borderRadius: 18, padding: 18, minHeight: 110 };
-  return onPress ? <Pressable accessibilityRole="button" accessibilityLabel={`${title}: ${value}`} onPress={onPress} style={style}>{content}</Pressable> : <View style={style}>{content}</View>;
+  const content = (
+    <Row style={{ alignItems: 'flex-start' }}>
+      <Icon name={icon} size={26} color={c.primary} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Txt size={13} weight="semibold">{title}</Txt>
+        <Txt size={28} weight="bold">{value.toLocaleString('en-IN')}</Txt>
+      </View>
+    </Row>
+  );
+  const style = {
+    width: '100%' as const,
+    flex: 1,
+    minWidth: 0,
+    backgroundColor: c.soft,
+    borderRadius: 18,
+    padding: 18,
+    minHeight: 108,
+    justifyContent: 'center' as const,
+  };
+  return onPress ? (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${title}: ${value}`} onPress={onPress} style={style}>
+      {content}
+    </Pressable>
+  ) : (
+    <View style={style}>{content}</View>
+  );
 }
+
 export function ServiceTile({ title, subtitle, icon, onPress }: { title: string; subtitle: string; icon: IconName; onPress: () => void }) {
-  const c = useTheme(); return <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => ({ width: '47%', flexGrow: 1, flexShrink: 1, minWidth: 0, padding: 18, minHeight: 124, backgroundColor: c.soft, borderRadius: 17, alignItems: 'center', justifyContent: 'center', gap: 4, opacity: pressed ? 0.7 : 1 })}><Icon name={icon} size={30} color={c.primary} /><Txt size={17} weight="bold">{title}</Txt><Txt size={14} color={c.muted} style={{ textAlign: 'center' }}>{subtitle}</Txt></Pressable>;
+  const c = useTheme();
+  const r = useResponsive();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={({ pressed }) => ({
+        width: '100%',
+        flex: 1,
+        minWidth: 0,
+        padding: r.isVerySmall ? 14 : 18,
+        minHeight: 122,
+        backgroundColor: c.soft,
+        borderRadius: 17,
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 4,
+        opacity: pressed ? 0.7 : 1,
+      })}
+    >
+      <Icon name={icon} size={28} color={c.primary} />
+      <Txt size={r.isVerySmall ? 15 : 17} weight="bold" style={{ textAlign: 'center' }}>{title}</Txt>
+      <Txt size={13} color={c.muted} style={{ textAlign: 'center' }}>{subtitle}</Txt>
+    </Pressable>
+  );
 }
+
 export function BikeListRow({ bike }: { bike: Bike }) {
-  const c = useTheme(); return <Card onPress={() => router.push(`/bike/${bike._id}`)} style={{ padding: 12, borderRadius: 18 }}><Row><View style={{ width: 105 }}>{bike.imageUrl ? <Image source={{ uri: bike.imageUrl.startsWith('/') ? API_URL + bike.imageUrl : bike.imageUrl }} accessibilityLabel={bike.title} style={{ height: 85, width: 105, borderRadius: 12 }} resizeMode="contain" /> : <VehicleArt compact />}</View><View style={{ flex: 1, gap: 3 }}><Txt size={16} weight="bold">{bike.title}</Txt><Txt size={14} color={c.muted}>{bike.location}</Txt><Txt size={18} weight="bold" color={c.deep}>{money(bike.pricing.daily)}<Txt size={14} color={c.muted}> / day</Txt></Txt></View><Icon name="chevron-right" size={20} /></Row></Card>;
+  const c = useTheme();
+  const r = useResponsive();
+  const thumbWidth = r.isVerySmall ? 84 : 105;
+  return (
+    <Card onPress={() => router.push(`/bike/${bike._id}`)} style={{ padding: 12, borderRadius: 18, flex: 1 }}>
+      <Row>
+        <View style={{ width: thumbWidth }}>
+          {bike.imageUrl ? (
+            <Image
+              source={{ uri: bike.imageUrl.startsWith('/') ? API_URL + bike.imageUrl : bike.imageUrl }}
+              accessibilityLabel={bike.title}
+              style={{ height: 82, width: thumbWidth, borderRadius: 12 }}
+              resizeMode="contain"
+            />
+          ) : (
+            <VehicleArt compact />
+          )}
+        </View>
+        <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
+          <Txt size={16} weight="bold" lines={1}>{bike.title}</Txt>
+          <Txt size={14} color={c.muted} lines={1}>{bike.location}</Txt>
+          <Txt size={18} weight="bold" color={c.deep}>
+            {money(bike.pricing.daily)}
+            <Txt size={14} color={c.muted}> / day</Txt>
+          </Txt>
+        </View>
+        <Icon name="chevron-right" size={20} />
+      </Row>
+    </Card>
+  );
 }

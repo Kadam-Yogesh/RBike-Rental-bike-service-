@@ -107,7 +107,7 @@ nav.nav-scrolled {
 
 .modal-image-side {
     flex: 1;
-    min-width: 350px;
+    min-width: min(100%, 300px);
 
     display: flex;
     align-items: center;
@@ -123,8 +123,9 @@ nav.nav-scrolled {
 .modal-info-side {
     flex: 1.2;
     padding: 3rem;
-    min-width: 350px;
-    overflow: scroll;
+    min-width: min(100%, 300px);
+    max-height: 85vh;
+    overflow-y: auto;
 }
 
 .modal-info-side h2 {
@@ -320,7 +321,7 @@ nav.nav-scrolled {
 
 .grid-3 {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     gap: 2rem;
     max-width: 1200px;
     margin: 0 auto;
@@ -455,7 +456,7 @@ footer {border-top:1px solid var(--rb-border);
 
 .bike-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
     gap: 2rem;
     padding: 0 5% 4rem;
     max-width: 1200px;
