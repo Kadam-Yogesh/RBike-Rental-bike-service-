@@ -101,7 +101,7 @@
         .stat-label { font-size: 0.9rem; margin-bottom: 0.5rem; }
         .stat-value { font-size: 2rem; font-weight: 700; }
 
-        .admin-section { display: none; animation: fadeIn 0.4s ease; }
+        .admin-section { display: none; min-width: 0; max-width: 100%; animation: fadeIn 0.4s ease; }
         .admin-section.active { display: block; }
 
         @keyframes fadeIn {
@@ -111,6 +111,8 @@
 
         /* Tables & Elements */
         .content-card {
+            width: 100%;
+            max-width: 100%;
             border-radius: 12px;border:1px solid var(--rb-border);
             overflow-x: auto;
             -webkit-overflow-scrolling: touch;

@@ -2,16 +2,24 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Page, Row, Txt, Icon, Section, Card, Button, DataState, useTheme, Notice, Empty, ResponsiveGrid, SplitPane } from '@/components/ui';
-import { DashboardHeader, ServiceTile, BikeListRow } from '@/components/dashboard';
+import { Page, Row, Txt, Icon, Section, Card, Button, DataState, useTheme, Notice, Empty, ResponsiveGrid, SplitPane, Badge } from '@/components/ui';
+import { DashboardHeader, ServiceTile, ShowcaseBikeCard } from '@/components/dashboard';
 import { RideCard } from '@/components/domain';
 import { VehicleArt } from '@/components/VehicleArt';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useSession, previewAllowed } from '@/store/session';
 import { useData } from '@/hooks/useData';
 import { api, errorMessage } from '@/services/api';
-import { getPersona, money } from '@/utils/format';
+import { dateLabel, getPersona, money } from '@/utils/format';
 import { RoleWelcome } from '@/components/RoleWelcome';
+
+type ShowcasePlan = 'hourly' | 'daily' | 'weekly' | 'monthly';
+const SHOWCASE_PLANS: { key: ShowcasePlan; label: string }[] = [
+  { key: 'hourly', label: 'Hourly' },
+  { key: 'daily', label: 'Daily' },
+  { key: 'weekly', label: 'Weekly' },
+  { key: 'monthly', label: 'Monthly' },
+];
 
 function recentRidesFirst(left: { createdAt?: string; date: string }, right: { createdAt?: string; date: string }) {
   const leftPublished = Date.parse(left.createdAt || '') || 0;
@@ -28,12 +36,19 @@ export default function Home() {
   const cache = useQueryClient();
   const [joiningRide, setJoiningRide] = useState<string | null>(null);
   const [rideMessage, setRideMessage] = useState<{ text: string; warning?: boolean } | null>(null);
+  const [showcasePlan, setShowcasePlan] = useState<ShowcasePlan>('daily');
+  const [showcasePage, setShowcasePage] = useState(0);
   const bikes = useData('bikes', api.bikes, Boolean(user || preview));
   const rides = useData('home-rides', () => api.rides(), Boolean(user || preview));
+  const joinedRides = useData('home-joined-rides', api.requests, Boolean(user || preview));
   const offeredRides = useData('home-offered-rides', api.offered, canPublishRide);
   const ridesToBook = [...(rides.data || [])].sort(recentRidesFirst).slice(0, 3);
   const available = bikes.data?.filter(b => b.isAvailable && b.status === 'approved') || [];
   const dailyPrices = available.map(b => b.pricing.daily).filter(p => Number.isFinite(p) && p > 0);
+  const pageSize = r.isCompact ? 2 : 4;
+  const totalPages = Math.max(1, Math.ceil(available.length / pageSize));
+  const safePage = Math.min(showcasePage, totalPages - 1);
+  const visibleBikes = available.slice(safePage * pageSize, (safePage + 1) * pageSize);
 
   async function joinRide(id: string) {
     if (!user) {
@@ -103,7 +118,100 @@ export default function Home() {
   return (
     <Page back={false}>
       <DashboardHeader />
+      <ResponsiveGrid compact={1} medium={2} expanded={2}>
+        <Card
+          onPress={() => router.push('/rides')}
+          style={{ flex: 1, backgroundColor: c.soft, borderColor: c.soft, justifyContent: 'space-between' }}
+        >
+          <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Txt size={11} weight="bold" color={c.deep}>SHARED MOBILITY</Txt>
+              <Txt size={20} weight="bold" color={c.deep}>Join Bike</Txt>
+              <Txt size={13} color={c.muted}>Find a shared bike ride going your way and request a seat.</Txt>
+            </View>
+            <View style={{ padding: 10, borderRadius: 12, backgroundColor: c.card }}>
+              <Icon name="users" size={22} color={c.primary} />
+            </View>
+          </Row>
+          <Button title="Join Bike" icon="arrow-right" onPress={() => router.push('/rides')} />
+        </Card>
+        <Card
+          onPress={() => router.push('/feature/offer-ride')}
+          style={{ flex: 1, justifyContent: 'space-between' }}
+        >
+          <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <View style={{ flex: 1, gap: 4 }}>
+              <Txt size={11} weight="bold" color={c.primary}>SHARE YOUR ROUTE</Txt>
+              <Txt size={20} weight="bold">Publish Ride</Txt>
+              <Txt size={13} color={c.muted}>Offer a seat on your trip and split ride costs with fellow riders.</Txt>
+            </View>
+            <View style={{ padding: 10, borderRadius: 12, backgroundColor: c.soft }}>
+              <Icon name="plus-circle" size={22} color={c.primary} />
+            </View>
+          </Row>
+          <Button title="Publish Ride" variant="secondary" icon="plus" onPress={() => router.push('/feature/offer-ride')} />
+        </Card>
+      </ResponsiveGrid>
+
+      <SplitPane
+        minBreakpoint="medium"
+        leftFlex={1}
+        rightFlex={1}
+        left={
+          <View style={{ gap: 10 }}>
+            <Section title="Rides you joined" action="Find a ride" onPress={() => router.push('/rides')} />
+            <DataState query={joinedRides}>
+              {joinedRides.data?.length ? (
+                <View style={{ gap: 10 }}>
+                  {joinedRides.data.slice(0, 3).map(req => (
+                    <Card key={req._id} onPress={() => router.push('/feature/my-requests')}>
+                      <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <View style={{ flex: 1, minWidth: 0, gap: 4 }}>
+                          <Txt size={16} weight="bold" lines={1}>
+                            {req.ride ? `${req.ride.from} to ${req.ride.to}` : 'Ride unavailable'}
+                          </Txt>
+                          <Txt size={12} color={c.muted} lines={1}>
+                            Driver: {req.ride?.driver?.fullname || req.driver?.fullname || 'Driver'}
+                          </Txt>
+                          <Txt size={12} color={c.muted}>
+                            {req.ride?.date ? `${dateLabel(req.ride.date)} at ${req.ride.time}` : 'Date unavailable'}
+                          </Txt>
+                        </View>
+                        <Badge status={req.status} />
+                      </Row>
+                    </Card>
+                  ))}
+                </View>
+              ) : (
+                <Empty title="No joined rides yet" body="Find a shared ride going your way and request a seat." action="Find a ride" onPress={() => router.push('/rides')} />
+              )}
+            </DataState>
+          </View>
+        }
+        right={
+          <View style={{ gap: 10 }}>
+            <Section title="Rides you published" action="Publish a ride" onPress={() => router.push('/feature/offer-ride')} />
+            {canPublishRide ? (
+              <DataState query={offeredRides}>
+                {offeredRides.data?.length ? (
+                  <View style={{ gap: 10 }}>
+                    {offeredRides.data.slice(0, 3).map(ride => (
+                      <RideCard key={ride._id} ride={ride} />
+                    ))}
+                  </View>
+                ) : (
+                  <Empty title="You have not published a ride yet" body="Share your route when you have an approved booking and active membership." action="Publish a ride" onPress={() => router.push('/feature/offer-ride')} />
+                )}
+              </DataState>
+            ) : (
+              <Empty title="You have not published a ride yet" body="Publish a ride from your approved booking or collection." action="Publish a ride" onPress={() => router.push('/feature/offer-ride')} />
+            )}
+          </View>
+        }
+      />
+
       <SplitPane left={greetingBlock} right={promoBanner} leftFlex={1} rightFlex={1.1} minBreakpoint="expanded" />
+
       <ResponsiveGrid compact={2} medium={4} expanded={4}>
         <ServiceTile title="Rent a Bike" subtitle="Self-drive rental" icon="key" onPress={() => router.push('/rentals')} />
         <ServiceTile title="Book a Ride" subtitle="Bike taxi · coming soon" icon="navigation" onPress={() => router.push('/feature/instant-ride')} />
@@ -117,6 +225,105 @@ export default function Home() {
           onPress={() => router.push(persona === 'admin' ? '/admin' : '/owner')}
         />
       )}
+
+      <View style={{ gap: 14, marginTop: 6 }}>
+        <View style={{ alignItems: 'center', gap: 12 }}>
+          <Txt size={r.isCompact ? 22 : 28} weight="display" style={{ textAlign: 'center' }}>
+            Popular Bikes & Scooters in {city.split(',')[0]}
+          </Txt>
+          <Row style={{ flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
+            {SHOWCASE_PLANS.map(item => {
+              const active = showcasePlan === item.key;
+              return (
+                <Pressable
+                  key={item.key}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
+                  onPress={() => setShowcasePlan(item.key)}
+                  style={{
+                    paddingHorizontal: 16,
+                    paddingVertical: 9,
+                    borderRadius: 10,
+                    backgroundColor: active ? c.soft : c.card,
+                    borderWidth: 1,
+                    borderColor: active ? c.primary : c.line,
+                  }}
+                >
+                  <Txt size={13} weight={active ? 'bold' : 'medium'} color={active ? c.deep : c.muted}>
+                    {item.label}
+                  </Txt>
+                </Pressable>
+              );
+            })}
+          </Row>
+        </View>
+
+        <DataState query={bikes} empty={!available.length}>
+          <ResponsiveGrid compact={1} medium={2} expanded={4}>
+            {visibleBikes.map(bike => <ShowcaseBikeCard key={bike._id} bike={bike} plan={showcasePlan} />)}
+          </ResponsiveGrid>
+          {totalPages > 1 && (
+            <Row style={{ justifyContent: 'center', gap: 14, marginTop: 4 }}>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Previous bikes"
+                disabled={safePage <= 0}
+                onPress={() => setShowcasePage(p => Math.max(0, p - 1))}
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 10,
+                  borderWidth: 1,
+                  borderColor: c.line,
+                  backgroundColor: c.card,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  opacity: safePage <= 0 ? 0.4 : 1,
+                }}
+              >
+                <Icon name="chevron-left" size={18} color={c.muted} />
+              </Pressable>
+              <Row style={{ gap: 6 }}>
+                {Array.from({ length: totalPages }, (_, index) => {
+                  const active = index === safePage;
+                  return (
+                    <Pressable
+                      key={index}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Page ${index + 1}`}
+                      onPress={() => setShowcasePage(index)}
+                      style={{
+                        width: active ? 20 : 7,
+                        height: 7,
+                        borderRadius: 4,
+                        backgroundColor: active ? c.primary : c.line,
+                      }}
+                    />
+                  );
+                })}
+              </Row>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Next bikes"
+                disabled={safePage >= totalPages - 1}
+                onPress={() => setShowcasePage(p => Math.min(totalPages - 1, p + 1))}
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 10,
+                  backgroundColor: c.primary,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  opacity: safePage >= totalPages - 1 ? 0.4 : 1,
+                }}
+              >
+                <Icon name="chevron-right" size={18} color={c.background} />
+              </Pressable>
+            </Row>
+          )}
+        </DataState>
+      </View>
+
       <Section title="Shared rides to book" action="See all" onPress={() => router.push('/rides')} />
       <DataState query={rides}>
         {ridesToBook.length ? (
@@ -131,31 +338,8 @@ export default function Home() {
       </DataState>
       {rideMessage && <Notice warning={rideMessage.warning}>{rideMessage.text}</Notice>}
       {canPublishRide && (
-        <>
-          <Section title="Your published rides" action="Manage" onPress={() => router.push('/feature/my-rides')} />
-          <DataState query={offeredRides}>
-            {offeredRides.data?.length ? (
-              <ResponsiveGrid compact={1} medium={2} expanded={3}>
-                {offeredRides.data.slice(0, 3).map(ride => <RideCard key={ride._id} ride={ride} />)}
-              </ResponsiveGrid>
-            ) : (
-              <Empty title="No rides published yet" body="Your ride offers will appear here after publication." />
-            )}
-          </DataState>
-        </>
+        <Notice>Publishing requires an approved bike booking and an active User membership with credits.</Notice>
       )}
-      {canPublishRide && (
-        <>
-          <Button title="Publish a shared ride" variant="secondary" icon="plus" onPress={() => router.push('/feature/offer-ride')} />
-          <Notice>Publishing requires an approved bike booking and an active User membership with credits.</Notice>
-        </>
-      )}
-      <Section title="Available Bikes" action="See all" onPress={() => router.push('/rentals')} />
-      <DataState query={bikes} empty={!available.length}>
-        <ResponsiveGrid compact={1} medium={2} expanded={2}>
-          {available.slice(0, 4).map(bike => <BikeListRow key={bike._id} bike={bike} />)}
-        </ResponsiveGrid>
-      </DataState>
       <Card style={{ backgroundColor: c.soft, borderColor: c.soft }}>
         <Txt size={20} weight="bold">Your bike. A new opportunity.</Txt>
         <Txt size={15} color={c.muted}>Apply to list your bike and manage rental requests.</Txt>

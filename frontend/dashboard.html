@@ -35,13 +35,59 @@
             <div><span class="workspace-kicker" id="dashboard-date"></span><h1>Good morning, <span id="user-name-display">User</span>.</h1><p>Where are you headed today?</p></div>
             <div class="header-actions"><a class="avatar" id="nav-user-indicator" href="account.html" aria-label="Open profile">R</a></div>
         </header>
+        <section class="dashboard-quick-actions" aria-label="Quick ride actions">
+            <a class="quick-action-card quick-action-card--primary" href="ride-sharing.html">
+                <div class="quick-action-copy">
+                    <span class="muted-label">SHARED MOBILITY</span>
+                    <strong>Join Bike</strong>
+                    <p>Find a shared bike ride going your way and request a seat.</p>
+                </div>
+                <span class="quick-action-cta">Join Bike <span aria-hidden="true">↗</span></span>
+            </a>
+            <a class="quick-action-card quick-action-card--secondary" href="ride-sharing.html?tab=offer">
+                <div class="quick-action-copy">
+                    <span class="muted-label">SHARE YOUR ROUTE</span>
+                    <strong>Publish Ride</strong>
+                    <p>Offer a seat on your trip and split ride costs with fellow riders.</p>
+                </div>
+                <span class="quick-action-cta">Publish Ride <span aria-hidden="true">↗</span></span>
+            </a>
+        </section>
+        <section class="workspace-columns dashboard-top-rides" aria-label="Your shared rides">
+            <div>
+                <div class="section-heading"><div><span class="muted-label">SHARED MOBILITY</span><h2>Rides you joined</h2></div><a href="ride-sharing.html" class="section-link">Find a ride <span aria-hidden="true">↗</span></a></div>
+                <div class="bookings-list workspace-list" id="my-joined-rides-container"><div class="loading-card">Loading shared rides...</div></div>
+            </div>
+            <div>
+                <div class="section-heading"><div><span class="muted-label">YOUR OFFERS</span><h2>Rides you published</h2></div><a href="ride-sharing.html?tab=offer" class="section-link">Publish a ride <span aria-hidden="true">↗</span></a></div>
+                <div class="bookings-list workspace-list" id="my-ride-offers-container"><div class="loading-card">Loading your offers...</div></div>
+            </div>
+        </section>
+        <section class="workspace-section showcase-section">
+            <div class="showcase-header">
+                <h2 id="showcase-heading">Popular Bikes &amp; Scooters in Pune</h2>
+                <div class="showcase-plan-tabs" id="showcase-plan-tabs" role="tablist" aria-label="Rental duration plans">
+                    <button type="button" class="showcase-plan-tab" data-plan="hourly" role="tab" aria-selected="false">Hourly</button>
+                    <button type="button" class="showcase-plan-tab is-active" data-plan="daily" role="tab" aria-selected="true">Daily</button>
+                    <button type="button" class="showcase-plan-tab" data-plan="weekly" role="tab" aria-selected="false">Weekly</button>
+                    <button type="button" class="showcase-plan-tab" data-plan="monthly" role="tab" aria-selected="false">Monthly</button>
+                </div>
+                <a href="bikes.html" class="section-link showcase-see-all">See all bikes <span aria-hidden="true">↗</span></a>
+            </div>
+            <div class="bike-grid workspace-bike-grid showcase-bike-grid" id="dashboard-bike-grid"><div class="loading-card">Loading available bikes...</div></div>
+            <div class="showcase-pagination" id="bike-carousel-controls" hidden>
+                <button type="button" class="showcase-nav-btn" id="bike-prev-btn" aria-label="Previous bikes">&lsaquo;</button>
+                <div class="showcase-dots" id="bike-carousel-dots" role="tablist" aria-label="Bike showcase pages"></div>
+                <button type="button" class="showcase-nav-btn showcase-nav-btn--next" id="bike-next-btn" aria-label="Next bikes">&rsaquo;</button>
+            </div>
+        </section>
         <section class="route-planner">
             <div class="route-copy"><span class="eyebrow">PLAN YOUR NEXT MOVE</span><h2>Find your ride in a few taps.</h2><p>Tell us where you’re starting and where you’re going. We’ll calculate the route when both places are ready.</p><div class="route-form"><label for="ride-from"><span>From</span><input id="ride-from" placeholder="Enter pickup location" autocomplete="street-address"></label><label for="ride-to"><span>To</span><input id="ride-to" placeholder="Enter drop-off location" autocomplete="street-address"></label><button class="primary-action" id="route-search" type="button">Show route <span aria-hidden="true">↗</span></button><span class="route-status" id="route-status" aria-live="polite" hidden></span></div></div>
             <div class="route-map" id="route-map" aria-label="Pune route map"><div id="live-map-inner"></div><div class="map-label"><small>MAP VIEW</small><strong>Pune coverage</strong></div></div>
         </section>
         <section class="profile-strip"><div class="avatar large" id="profile-avatar">R</div><div><span class="muted-label">YOUR RBIKE PROFILE</span><strong id="profile-fullname">User</strong><p id="profile-email">Complete your profile to unlock faster checkout.</p><small id="profile-address"></small></div><a class="soft-action" href="account.html">View profile <span aria-hidden="true">↗</span></a></section>
-        <section class="workspace-section"><div class="section-heading"><div><span class="muted-label">READY WHEN YOU ARE</span><h2>Available near you</h2></div><a href="bikes.html" class="section-link">See all bikes <span aria-hidden="true">↗</span></a></div><div class="bike-grid workspace-bike-grid" id="dashboard-bike-grid"><div class="loading-card">Loading available bikes...</div></div></section>
-        <section class="workspace-section"><div class="section-heading"><div><span class="muted-label">SHARED MOBILITY</span><h2>Rides you can book</h2></div><div class="ride-section-actions"><a href="ride-sharing.html" class="section-link">Find all rides</a> <a href="ride-sharing.html?tab=offer" class="section-link">Publish a ride</a></div></div><div class="bookings-list workspace-list" id="available-shared-rides-container"><div class="loading-card">Loading shared rides...</div></div></section><section class="workspace-columns"><div><div class="section-heading"><div><span class="muted-label">YOUR JOURNEYS</span><h2>Active bookings</h2></div><a href="account.html" class="section-link">History <span aria-hidden="true">↗</span></a></div><div class="bookings-list workspace-list" id="my-bookings-container"><div class="loading-card">Loading your bookings...</div></div></div><div><div class="section-heading"><div><span class="muted-label">SHARED MOBILITY</span><h2>Rides you joined</h2></div><a href="ride-sharing.html" class="section-link">Find a ride <span aria-hidden="true">↗</span></a></div><div class="bookings-list workspace-list" id="my-joined-rides-container"><div class="loading-card">Loading shared rides...</div></div><div class="section-heading"><div><span class="muted-label">YOUR OFFERS</span><h2>Rides you published</h2></div></div><div class="bookings-list workspace-list" id="my-ride-offers-container"><div class="loading-card">Loading your offers...</div></div></div></section>
+        <section class="workspace-section"><div class="section-heading"><div><span class="muted-label">SHARED MOBILITY</span><h2>Rides you can book</h2></div><div class="ride-section-actions"><a href="ride-sharing.html" class="section-link">Find all rides</a> <a href="ride-sharing.html?tab=offer" class="section-link">Publish a ride</a></div></div><div class="bookings-list workspace-list" id="available-shared-rides-container"><div class="loading-card">Loading shared rides...</div></div></section>
+        <section class="workspace-section"><div class="section-heading"><div><span class="muted-label">YOUR JOURNEYS</span><h2>Active bookings</h2></div><a href="account.html" class="section-link">History <span aria-hidden="true">↗</span></a></div><div class="bookings-list workspace-list" id="my-bookings-container"><div class="loading-card">Loading your bookings...</div></div></section>
     </main>
     <div id="dashboard-toast" class="dashboard-toast" role="status" aria-live="polite" hidden></div>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="dashboard.js"></script>

@@ -132,3 +132,81 @@ export function BikeListRow({ bike }: { bike: Bike }) {
     </Card>
   );
 }
+
+const PLAN_UNITS = { hourly: 'hour', daily: 'day', weekly: 'week', monthly: 'month' } as const;
+
+export function ShowcaseBikeCard({
+  bike,
+  plan,
+}: {
+  bike: Bike;
+  plan: 'hourly' | 'daily' | 'weekly' | 'monthly';
+}) {
+  const c = useTheme();
+  const rate = bike.pricing[plan] || bike.pricing.daily;
+  const unit = PLAN_UNITS[plan];
+  return (
+    <Card
+      onPress={() => router.push(`/bike/${bike._id}`)}
+      style={{ padding: 0, borderRadius: 18, overflow: 'hidden', flex: 1, justifyContent: 'space-between' }}
+    >
+      <View style={{ paddingTop: 22, paddingHorizontal: 14, paddingBottom: 8, backgroundColor: c.card, position: 'relative', alignItems: 'center' }}>
+        <View
+          style={{
+            position: 'absolute',
+            top: 12,
+            right: 0,
+            backgroundColor: '#F6ECCD',
+            paddingHorizontal: 12,
+            paddingVertical: 4,
+            borderTopLeftRadius: 999,
+            borderBottomLeftRadius: 999,
+          }}
+        >
+          <Txt size={10} weight="bold" color="#6E510B">{bike.category || 'Bike'}</Txt>
+        </View>
+        {bike.imageUrl ? (
+          <Image
+            source={{ uri: bike.imageUrl.startsWith('/') ? API_URL + bike.imageUrl : bike.imageUrl }}
+            accessibilityLabel={bike.title}
+            style={{ height: 132, width: '100%', borderRadius: 10 }}
+            resizeMode="contain"
+          />
+        ) : (
+          <VehicleArt color={c.primary} />
+        )}
+      </View>
+      <View style={{ padding: 16, paddingTop: 6, gap: 4, flex: 1, justifyContent: 'space-between' }}>
+        <View style={{ gap: 2 }}>
+          <Txt size={16} weight="bold" lines={1}>{bike.title}</Txt>
+          <Txt size={12} color={c.muted} lines={1}>{bike.location}</Txt>
+        </View>
+        <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 10, gap: 8 }}>
+          <View style={{ minWidth: 0, flex: 1 }}>
+            <Txt size={10} color={c.muted}>Starts From</Txt>
+            <Txt size={16} weight="bold" color={c.primary} lines={1}>
+              {money(rate)}/{unit}
+            </Txt>
+          </View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Book ${bike.title}`}
+            onPress={() => router.push(`/bike/${bike._id}`)}
+            style={({ pressed }) => ({
+              backgroundColor: c.primary,
+              paddingHorizontal: 14,
+              paddingVertical: 10,
+              borderRadius: 9,
+              minHeight: 38,
+              justifyContent: 'center',
+              alignItems: 'center',
+              opacity: pressed ? 0.75 : 1,
+            })}
+          >
+            <Txt size={12} weight="bold" color={c.background}>Book Now</Txt>
+          </Pressable>
+        </Row>
+      </View>
+    </Card>
+  );
+}

@@ -8,6 +8,16 @@ const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, character =>
 const money = value => `₹${Number(value || 0).toLocaleString('en-IN')}`;
 const firstInitial = name => String(name || 'R').trim().charAt(0).toUpperCase() || 'R';
 let requestedRideIds = new Set();
+let allShowcaseBikes = [];
+let selectedShowcasePlan = 'daily';
+let showcasePage = 0;
+
+const PLAN_LABELS = {
+    hourly: 'hour',
+    daily: 'day',
+    weekly: 'week',
+    monthly: 'month'
+};
 
 function showToast(text, error = false) {
     const toast = document.getElementById('dashboard-toast');
@@ -25,10 +35,10 @@ function fallbackForCategory(category) {
     const paths = {
         scooter: '<path d="M75 150h150c8 0 15-7 15-15s-7-15-15-15h-35l-18-48h38l30 48h25"/><circle cx="93" cy="153" r="25"/><circle cx="213" cy="153" r="25"/><path d="M174 72h-32l-20 48m51-48 14-20h18"/>',
         motorbike: '<path d="M67 151h165M90 151l28-62h38l31 62M118 89h52l-12-25M176 89h26l23 62"/><circle cx="90" cy="153" r="25"/><circle cx="213" cy="153" r="25"/>',
-        electric: '<path d="M79 151h146M106 151l24-57h42l28 57M130 94l-9-25h38l-15 25M195 94h21l16 57"/><circle cx="94" cy="153" r="24"/><circle cx="215" cy="153" r="24"/><path d="m161 78-17 28h16l-10 25 30-38h-17z" fill="%2308733e" stroke="none"/>',
+        electric: '<path d="M79 151h146M106 151l24-57h42l28 57M130 94l-9-25h38l-15 25M195 94h21l16 57"/><circle cx="94" cy="153" r="24"/><circle cx="215" cy="153" r="24"/><path d="m161 78-17 28h16l-10 25 30-38h-17z" fill="#08733e" stroke="none"/>',
         bicycle: '<circle cx="94" cy="151" r="25"/><circle cx="215" cy="151" r="25"/><path d="m94 151 42-57 38 57m-38-57h42l37 57m-79-57h-25m25 0 11-20h19"/>'
     };
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" fill="%23D9F2E3"/><g fill="none" stroke="%230E7A45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${paths[type]}</g><text x="160" y="34" text-anchor="middle" fill="%230B2E22" font-family="Inter,sans-serif" font-size="16" font-weight="700">RBike</text></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" rx="16" fill="#EDF7F0"/><g fill="none" stroke="#0E7A45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${paths[type]}</g><text x="160" y="34" text-anchor="middle" fill="#0B2E22" font-family="Inter,sans-serif" font-size="16" font-weight="700">RBike</text></svg>`;
     return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
@@ -46,53 +56,135 @@ function getSpecs(bike) {
     return `${cc} · ${transmission}`;
 }
 
-function bikeCard(bike) {
-    const id = escapeHtml(bike._id);
-    const hourly = Number(bike.pricing?.hourly || 0);
-    const daily = Number(bike.pricing?.daily || 0);
-    return `<article class="bike-card" data-bike-id="${id}" data-hourly="${hourly}" data-daily="${daily}">
-        <div class="bike-image"><span class="bike-tag">${escapeHtml(bike.category || 'Bike')}</span><img data-category="${escapeHtml(bike.category)}" src="${escapeHtml(bike.imageUrl || '')}" alt="${escapeHtml(bike.title || 'RBike')}"></div>
-        <div class="bike-info"><h3 class="bike-title">${escapeHtml(bike.title || bike.model || 'RBike bike')}</h3><p class="bike-specs">${escapeHtml(getSpecs(bike))}</p><p class="bike-owner-line">Bike Owner · ${escapeHtml(bike.owner?.fullname || 'Bike Owner')}</p>
-            <div class="bike-footer"><div class="price-chips"><div class="price-chip"><small>Hourly</small><strong>${money(hourly)}</strong></div><div class="price-chip"><small>Daily</small><strong>${money(daily)}</strong></div></div>
-                <div class="booking-controls"><label>Plan<select class="booking-plan" aria-label="Choose booking plan"><option value="hourly">Hourly</option><option value="daily">Daily</option></select></label><label>Duration<input class="booking-duration" type="number" min="1" step="1" value="1" aria-label="Booking duration"></label></div>
-                <div class="booking-action-row"><span class="booking-total">Total ${money(hourly)}</span><button class="book-now" type="button">Book Now</button></div>
-            </div></div></article>`;
+function getShowcasePageSize() {
+    if (window.innerWidth < 680) return 2;
+    return 4;
 }
 
-function bindBookingControls(container) {
-    container.querySelectorAll('.bike-card').forEach(card => {
-        const plan = card.querySelector('.booking-plan');
-        const duration = card.querySelector('.booking-duration');
-        const total = card.querySelector('.booking-total');
-        const button = card.querySelector('.book-now');
-        const update = () => {
-            const value = Number(duration.value);
-            const valid = Number.isInteger(value) && value >= 1 && value <= 365;
-            const rate = Number(card.dataset[plan.value]);
-            total.textContent = `Total ${valid ? money(rate * value) : '—'}`;
-            button.disabled = !valid;
-        };
-        plan.addEventListener('change', update);
-        duration.addEventListener('input', update);
+function showcaseBikeCard(bike) {
+    const id = escapeHtml(bike._id);
+    const rate = Number(bike.pricing?.[selectedShowcasePlan] || 0);
+    const unit = PLAN_LABELS[selectedShowcasePlan] || 'day';
+    const badgeText = bike.category || 'Bike';
+    const subtitle = [bike.location, getSpecs(bike)].filter(Boolean).join(' · ');
+    const imageSrc = bike.imageUrl ? escapeHtml(bike.imageUrl) : fallbackForCategory(bike.category);
+    return `<article class="bike-card showcase-bike-card" data-bike-id="${id}">
+        <span class="showcase-ribbon">${escapeHtml(badgeText)}</span>
+        <div class="showcase-image-wrap">
+            <img data-category="${escapeHtml(bike.category)}" src="${imageSrc}" alt="${escapeHtml(bike.title || 'RBike')}">
+        </div>
+        <div class="showcase-card-body">
+            <h3 class="showcase-bike-title">${escapeHtml(bike.title || bike.model || 'RBike bike')}</h3>
+            <p class="showcase-bike-meta">${escapeHtml(subtitle)}</p>
+            <div class="showcase-card-footer">
+                <div class="showcase-price-block">
+                    <small>Starts From</small>
+                    <strong>${money(rate)}/${unit}</strong>
+                </div>
+                <button class="book-now showcase-book-btn" type="button">Book Now</button>
+            </div>
+        </div>
+    </article>`;
+}
+
+function bindShowcaseControls(container) {
+    container.querySelectorAll('.showcase-book-btn').forEach(button => {
         button.addEventListener('click', () => {
-            const value = Number(duration.value);
-            if (!Number.isInteger(value) || value < 1 || value > 365) return showToast('Enter a duration from 1 to 365.', true);
-            const params = new URLSearchParams({ bikeId: card.dataset.bikeId, pricingType: plan.value, duration: String(value) });
+            const card = button.closest('.showcase-bike-card');
+            const bikeId = card?.dataset.bikeId;
+            if (!bikeId) return;
+            const params = new URLSearchParams({ bikeId, pricingType: selectedShowcasePlan, duration: '1' });
             showToast('Bike selected. Opening booking details…');
-            setTimeout(() => { window.location.href = `booking-details.html?${params.toString()}`; }, 450);
+            setTimeout(() => { window.location.href = `booking-details.html?${params.toString()}`; }, 350);
         });
-        update();
+    });
+}
+
+function renderShowcasePagination(totalPages) {
+    const controls = document.getElementById('bike-carousel-controls');
+    const dotsHost = document.getElementById('bike-carousel-dots');
+    const prevBtn = document.getElementById('bike-prev-btn');
+    const nextBtn = document.getElementById('bike-next-btn');
+    if (!controls || !dotsHost || !prevBtn || !nextBtn) return;
+
+    if (totalPages <= 1) {
+        controls.hidden = true;
+        return;
+    }
+
+    controls.hidden = false;
+    prevBtn.disabled = showcasePage <= 0;
+    nextBtn.disabled = showcasePage >= totalPages - 1;
+    dotsHost.innerHTML = Array.from({ length: totalPages }, (_, index) =>
+        `<button type="button" class="showcase-dot${index === showcasePage ? ' is-active' : ''}" data-page="${index}" aria-label="Show page ${index + 1}" aria-selected="${index === showcasePage ? 'true' : 'false'}"></button>`
+    ).join('');
+
+    dotsHost.querySelectorAll('.showcase-dot').forEach(dot => {
+        dot.addEventListener('click', () => {
+            showcasePage = Number(dot.dataset.page || 0);
+            renderBikes(document.getElementById('dashboard-bike-grid'), allShowcaseBikes);
+        });
     });
 }
 
 function renderBikes(container, bikes) {
-    if (!Array.isArray(bikes) || bikes.length === 0) {
+    allShowcaseBikes = Array.isArray(bikes) ? bikes : [];
+    const controls = document.getElementById('bike-carousel-controls');
+    if (allShowcaseBikes.length === 0) {
+        if (controls) controls.hidden = true;
         container.innerHTML = '<div class="empty-state">No bikes are available near you right now.</div>';
         return;
     }
-    container.innerHTML = bikes.map(bikeCard).join('');
+
+    const pageSize = getShowcasePageSize();
+    const totalPages = Math.max(1, Math.ceil(allShowcaseBikes.length / pageSize));
+    if (showcasePage >= totalPages) showcasePage = totalPages - 1;
+    if (showcasePage < 0) showcasePage = 0;
+
+    const visibleBikes = allShowcaseBikes.slice(showcasePage * pageSize, (showcasePage + 1) * pageSize);
+    container.innerHTML = visibleBikes.map(showcaseBikeCard).join('');
     addImageFallbacks(container);
-    bindBookingControls(container);
+    bindShowcaseControls(container);
+    renderShowcasePagination(totalPages);
+}
+
+function initShowcaseControls() {
+    document.querySelectorAll('#showcase-plan-tabs .showcase-plan-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+            selectedShowcasePlan = tab.dataset.plan || 'daily';
+            document.querySelectorAll('#showcase-plan-tabs .showcase-plan-tab').forEach(btn => {
+                const active = btn === tab;
+                btn.classList.toggle('is-active', active);
+                btn.setAttribute('aria-selected', String(active));
+            });
+            const container = document.getElementById('dashboard-bike-grid');
+            if (container && allShowcaseBikes.length) renderBikes(container, allShowcaseBikes);
+        });
+    });
+
+    document.getElementById('bike-prev-btn')?.addEventListener('click', () => {
+        if (showcasePage > 0) {
+            showcasePage -= 1;
+            renderBikes(document.getElementById('dashboard-bike-grid'), allShowcaseBikes);
+        }
+    });
+
+    document.getElementById('bike-next-btn')?.addEventListener('click', () => {
+        const totalPages = Math.max(1, Math.ceil(allShowcaseBikes.length / getShowcasePageSize()));
+        if (showcasePage < totalPages - 1) {
+            showcasePage += 1;
+            renderBikes(document.getElementById('dashboard-bike-grid'), allShowcaseBikes);
+        }
+    });
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            const container = document.getElementById('dashboard-bike-grid');
+            if (container && allShowcaseBikes.length) renderBikes(container, allShowcaseBikes);
+        }, 120);
+    });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -111,6 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (user.address) document.getElementById('profile-address').textContent = `📍 ${user.address}`;
     fetchBookings(user.token);
     loadDashboardRides(user.token);
+    initShowcaseControls();
     fetchBikes(user.token);
     initMap();
     if (new URLSearchParams(location.search).get('ride') === 'published') {
