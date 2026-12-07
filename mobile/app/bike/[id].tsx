@@ -7,17 +7,19 @@ import { VehicleArt } from '@/components/VehicleArt';
 import { useResponsive } from '@/hooks/useResponsive';
 import { api } from '@/services/api';
 import { useData } from '@/hooks/useData';
-import { money, validateDuration } from '@/utils/format';
+import { money, resolveBikeImageUri, validateDuration } from '@/utils/format';
 
 export default function BikeDetails() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, plan: initialPlan, duration: initialDuration } = useLocalSearchParams<{ id: string; plan?: string; duration?: string }>();
   const c = useTheme();
   const r = useResponsive();
   const query = useData('bikes', api.bikes);
   const bike = query.data?.find(b => b._id === id);
-  const [plan, setPlan] = useState<'hourly' | 'daily' | 'weekly' | 'monthly'>('daily');
-  const [duration, setDuration] = useState('1');
+  const validInitialPlan = initialPlan === 'hourly' || initialPlan === 'daily' || initialPlan === 'weekly' || initialPlan === 'monthly' ? initialPlan : 'daily';
+  const [plan, setPlan] = useState<'hourly' | 'daily' | 'weekly' | 'monthly'>(validInitialPlan);
+  const [duration, setDuration] = useState(initialDuration && /^\d+$/.test(initialDuration) ? initialDuration : '1');
   const [error, setError] = useState('');
+  const imageUri = resolveBikeImageUri(bike?.imageUrl, API_URL);
 
   return (
     <Page title="Your next ride" subtitle="BIKE DETAILS">
@@ -32,9 +34,9 @@ export default function BikeDetails() {
             left={
               <>
                 <View style={{ backgroundColor: c.soft, borderRadius: 24, padding: 20 }}>
-                  {bike.imageUrl ? (
+                  {imageUri ? (
                     <Image
-                      source={{ uri: bike.imageUrl.startsWith('/') ? API_URL + bike.imageUrl : bike.imageUrl }}
+                      source={{ uri: imageUri }}
                       accessibilityLabel={bike.title}
                       style={{ height: r.isCompact ? 220 : 280, width: '100%', borderRadius: 15 }}
                       resizeMode="cover"

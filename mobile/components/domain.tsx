@@ -6,10 +6,11 @@ import type { Bike, Booking, Ride } from '@/types';
 import { Badge, Button, Card, Icon, Row, Txt, useTheme } from './ui';
 import { VehicleArt } from './VehicleArt';
 import { GoogleRouteMap } from './GoogleRouteMap';
-import { dateLabel, money } from '@/utils/format';
+import { dateLabel, money, resolveBikeImageUri } from '@/utils/format';
 
 export function BikeCard({ bike }: { bike: Bike }) {
   const c = useTheme();
+  const imageUri = resolveBikeImageUri(bike.imageUrl, API_URL);
   return (
     <Card onPress={() => router.push(`/bike/${bike._id}`)} style={{ padding: 0, overflow: 'hidden', flex: 1 }}>
       <View style={{ backgroundColor: c.soft, padding: 14 }}>
@@ -17,10 +18,10 @@ export function BikeCard({ bike }: { bike: Bike }) {
           <Badge status={bike.category === 'Electric' ? 'Electric' : 'City favourite'} />
           <Icon name="arrow-up-right" size={18} color={c.deep} />
         </Row>
-        {bike.imageUrl ? (
+        {imageUri ? (
           <Image
             accessibilityLabel={bike.title}
-            source={{ uri: bike.imageUrl.startsWith('/') ? API_URL + bike.imageUrl : bike.imageUrl }}
+            source={{ uri: imageUri }}
             style={{ height: 150, width: '100%', borderRadius: 10, marginTop: 8 }}
             resizeMode="cover"
           />

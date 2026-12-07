@@ -1,11 +1,12 @@
 import { API_URL } from '@/services/api';
+import { useState } from 'react';
 import { Pressable, View, Image } from 'react-native';
 import { router } from 'expo-router';
 import { Card, Icon, Row, Txt, useTheme, type IconName } from './ui';
 import { VehicleArt } from './VehicleArt';
 import { useResponsive } from '@/hooks/useResponsive';
 import { useSession } from '@/store/session';
-import { money } from '@/utils/format';
+import { money, resolveBikeImageUri } from '@/utils/format';
 import type { Bike } from '@/types';
 
 export function DashboardHeader({ role = '', subtitle }: { role?: string; subtitle?: string }) {
@@ -133,21 +134,28 @@ export function BikeListRow({ bike }: { bike: Bike }) {
   );
 }
 
-const PLAN_UNITS = { hourly: 'hour', daily: 'day', weekly: 'week', monthly: 'month' } as const;
+export type ShowcasePlanKey = 'daily' | 'weekly' | 'fifteenDays' | 'monthly';
 
 export function ShowcaseBikeCard({
   bike,
   plan,
 }: {
   bike: Bike;
-  plan: 'hourly' | 'daily' | 'weekly' | 'monthly';
+  plan: ShowcasePlanKey;
 }) {
   const c = useTheme();
-  const rate = bike.pricing[plan] || bike.pricing.daily;
-  const unit = PLAN_UNITS[plan];
+  const [imageFailed, setImageFailed] = useState(false);
+  const imageUri = resolveBikeImageUri(bike.imageUrl, API_URL);
+  const isFifteen = plan === 'fifteenDays';
+  const rate = isFifteen ? (bike.pricing.daily || 0) * 15 : (bike.pricing[plan] || bike.pricing.daily || 0);
+  const unit = isFifteen ? '15 days' : plan === 'weekly' ? 'week' : plan === 'monthly' ? 'month' : 'day';
+  const detailHref = isFifteen
+    ? `/bike/${bike._id}?plan=daily&duration=15`
+    : `/bike/${bike._id}?plan=${plan}&duration=1`;
+
   return (
     <Card
-      onPress={() => router.push(`/bike/${bike._id}`)}
+      onPress={() => router.push(detailHref)}
       style={{ padding: 0, borderRadius: 18, overflow: 'hidden', flex: 1, justifyContent: 'space-between' }}
     >
       <View style={{ paddingTop: 22, paddingHorizontal: 14, paddingBottom: 8, backgroundColor: c.card, position: 'relative', alignItems: 'center' }}>
@@ -156,6 +164,7 @@ export function ShowcaseBikeCard({
             position: 'absolute',
             top: 12,
             right: 0,
+            zIndex: 2,
             backgroundColor: '#F6ECCD',
             paddingHorizontal: 12,
             paddingVertical: 4,
@@ -165,12 +174,13 @@ export function ShowcaseBikeCard({
         >
           <Txt size={10} weight="bold" color="#6E510B">{bike.category || 'Bike'}</Txt>
         </View>
-        {bike.imageUrl ? (
+        {imageUri && !imageFailed ? (
           <Image
-            source={{ uri: bike.imageUrl.startsWith('/') ? API_URL + bike.imageUrl : bike.imageUrl }}
+            source={{ uri: imageUri }}
             accessibilityLabel={bike.title}
-            style={{ height: 132, width: '100%', borderRadius: 10 }}
+            style={{ height: 165, width: '100%', borderRadius: 10 }}
             resizeMode="contain"
+            onError={() => setImageFailed(true)}
           />
         ) : (
           <VehicleArt color={c.primary} />
@@ -178,32 +188,32 @@ export function ShowcaseBikeCard({
       </View>
       <View style={{ padding: 16, paddingTop: 6, gap: 4, flex: 1, justifyContent: 'space-between' }}>
         <View style={{ gap: 2 }}>
-          <Txt size={16} weight="bold" lines={1}>{bike.title}</Txt>
+          <Txt size={17} weight="bold" lines={1}>{bike.title}</Txt>
           <Txt size={12} color={c.muted} lines={1}>{bike.location}</Txt>
         </View>
-        <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 10, gap: 8 }}>
+        <Row style={{ justifyContent: 'space-between', alignItems: 'flex-end', marginTop: 12, gap: 8 }}>
           <View style={{ minWidth: 0, flex: 1 }}>
-            <Txt size={10} color={c.muted}>Starts From</Txt>
-            <Txt size={16} weight="bold" color={c.primary} lines={1}>
+            <Txt size={11} color={c.muted}>Starts From</Txt>
+            <Txt size={17} weight="bold" color={c.primary} lines={1}>
               {money(rate)}/{unit}
             </Txt>
           </View>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Book ${bike.title}`}
-            onPress={() => router.push(`/bike/${bike._id}`)}
+            onPress={() => router.push(detailHref)}
             style={({ pressed }) => ({
               backgroundColor: c.primary,
-              paddingHorizontal: 14,
+              paddingHorizontal: 16,
               paddingVertical: 10,
               borderRadius: 9,
-              minHeight: 38,
+              minHeight: 40,
               justifyContent: 'center',
               alignItems: 'center',
               opacity: pressed ? 0.75 : 1,
             })}
           >
-            <Txt size={12} weight="bold" color={c.background}>Book Now</Txt>
+            <Txt size={13} weight="bold" color={c.background}>Book Now</Txt>
           </Pressable>
         </Row>
       </View>

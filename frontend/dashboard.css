@@ -85,31 +85,37 @@
 .dashboard-page .quick-action-card--secondary .quick-action-cta { background:var(--rb-mint); color:var(--rb-deep); }
 
 /* Popular Bikes & Scooters showcase overview */
-.dashboard-page .showcase-section { margin-top:8px; margin-bottom:32px; border:0 !important; background:transparent !important; padding:0 !important; box-shadow:none !important; }
-.dashboard-page .showcase-header { display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px; margin-bottom:24px; position:relative; }
-.dashboard-page .showcase-header h2 { margin:0; font-size:clamp(24px,3vw,34px) !important; font-weight:800; color:var(--rb-deep) !important; letter-spacing:-.03em; }
-.dashboard-page .showcase-plan-tabs { display:inline-flex; flex-wrap:wrap; justify-content:center; gap:10px; }
-.dashboard-page .showcase-plan-tab { min-height:40px !important; padding:8px 18px !important; border:1px solid #E3EAE5 !important; border-radius:10px !important; background:#FFFFFF !important; color:var(--rb-muted) !important; font-size:13px !important; font-weight:600 !important; cursor:pointer; box-shadow:none !important; transition:background .15s ease, color .15s ease, border-color .15s ease; }
+.dashboard-page .showcase-section { margin-top:8px; margin-bottom:32px; scroll-margin-top:84px; border:0 !important; background:transparent !important; padding:0 !important; box-shadow:none !important; min-width:0; max-width:100%; overflow:hidden; }
+.dashboard-page .showcase-header { display:flex; flex-direction:column; align-items:flex-start; text-align:left; gap:14px; margin-bottom:20px; position:relative; }
+.dashboard-page .showcase-header-top { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; flex-wrap:wrap; }
+.dashboard-page .showcase-header h2 { margin:0; font-size:clamp(22px,2.8vw,32px) !important; font-weight:800; color:var(--rb-deep) !important; letter-spacing:-.03em; }
+.dashboard-page .showcase-plan-tabs { display:flex; flex-wrap:wrap; justify-content:flex-start; gap:10px; }
+.dashboard-page .showcase-plan-tab { min-height:38px !important; padding:8px 16px !important; border:1px solid #E3EAE5 !important; border-radius:10px !important; background:#F1F3F2 !important; color:var(--rb-muted) !important; font-size:13px !important; font-weight:600 !important; cursor:pointer; box-shadow:none !important; transition:background .15s ease, color .15s ease, border-color .15s ease; }
 .dashboard-page .showcase-plan-tab:hover { border-color:var(--rb-primary) !important; color:var(--rb-deep) !important; }
 .dashboard-page .showcase-plan-tab.is-active { background:var(--rb-mint) !important; border-color:#B7E4C9 !important; color:var(--rb-deep) !important; font-weight:700 !important; }
-.dashboard-page .showcase-see-all { font-size:13px; font-weight:700; color:var(--rb-primary); text-decoration:none; }
+.dashboard-page .showcase-see-all { font-size:13px; font-weight:700; color:var(--rb-primary); text-decoration:none; white-space:nowrap; }
 
-.dashboard-page .showcase-bike-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
-.dashboard-page .showcase-bike-card { position:relative; display:flex; flex-direction:column; min-width:0; overflow:hidden; border:1px solid #E3EAE5 !important; border-radius:16px; background:#FFFFFF; box-shadow:0 8px 24px rgb(16 35 26 / 6%); transition:transform .18s ease, box-shadow .18s ease; }
+.dashboard-page .showcase-bike-carousel { display:flex !important; flex-direction:row; flex-wrap:nowrap; align-items:stretch; gap:18px; width:100%; max-width:100%; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scroll-behavior:smooth; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding:6px 2px 14px; }
+.dashboard-page .showcase-bike-carousel::-webkit-scrollbar { display:none; }
+.dashboard-page .showcase-bike-carousel > .empty-state,
+.dashboard-page .showcase-bike-carousel > .loading-card { flex:1 0 100%; }
+
+.dashboard-page .showcase-bike-card { position:relative; flex:0 0 calc((100% - 36px) / 3); display:flex; flex-direction:column; min-width:0; overflow:hidden; border:1px solid #E3EAE5 !important; border-radius:16px; background:#FFFFFF; box-shadow:0 6px 20px rgb(16 35 26 / 6%); scroll-snap-align:start; transition:transform .18s ease, box-shadow .18s ease; }
 .dashboard-page .showcase-bike-card:hover { transform:translateY(-3px); box-shadow:0 12px 28px rgb(16 35 26 / 10%); }
 .dashboard-page .showcase-ribbon { position:absolute; top:12px; right:0; z-index:2; padding:5px 12px 5px 14px; border-radius:999px 0 0 999px; background:#F6ECCD; color:#6E510B; font-size:11px; font-weight:700; letter-spacing:.01em; }
-.dashboard-page .showcase-image-wrap { display:flex; align-items:center; justify-content:center; height:175px; padding:26px 18px 12px; background:#FFFFFF; }
-.dashboard-page .showcase-image-wrap img { display:block; width:100%; height:100%; max-height:142px; object-fit:contain; }
+.dashboard-page .showcase-image-wrap { display:flex; align-items:center; justify-content:center; width:100%; height:205px; padding:24px 18px 12px; background:#FFFFFF; }
+.dashboard-page .showcase-image-wrap img { display:block; width:100%; height:100%; max-height:175px; object-fit:contain; border-radius:10px; }
 .dashboard-page .showcase-card-body { display:flex; flex:1; flex-direction:column; padding:10px 18px 18px; gap:4px; }
-.dashboard-page .showcase-bike-title { margin:0; font-size:17px !important; font-weight:700; color:var(--rb-ink); line-height:1.3; }
+.dashboard-page .showcase-bike-title { margin:0; font-size:17px !important; font-weight:700; color:var(--rb-ink); line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .dashboard-page .showcase-bike-meta { margin:0; font-size:12px; color:var(--rb-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .dashboard-page .showcase-card-footer { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-top:auto; padding-top:14px; }
+.dashboard-page .showcase-price-block { min-width:0; }
 .dashboard-page .showcase-price-block small { display:block; font-size:11px; font-weight:500; color:var(--rb-muted); }
-.dashboard-page .showcase-price-block strong { display:block; margin-top:2px; font-size:17px; font-weight:800; color:var(--rb-primary); line-height:1.2; }
-.dashboard-page .showcase-book-btn { width:auto !important; min-width:104px; min-height:40px !important; height:40px !important; padding:0 16px !important; border:0 !important; border-radius:9px !important; background:var(--rb-primary) !important; color:#FFFFFF !important; font-size:13px !important; font-weight:700 !important; cursor:pointer; white-space:nowrap; transition:background .15s ease; }
+.dashboard-page .showcase-price-block strong { display:block; margin-top:2px; font-size:17px; font-weight:800; color:var(--rb-primary); line-height:1.2; white-space:nowrap; }
+.dashboard-page .showcase-book-btn { width:auto !important; flex:none; min-width:104px; min-height:40px !important; height:40px !important; padding:0 16px !important; border:0 !important; border-radius:9px !important; background:var(--rb-primary) !important; color:#FFFFFF !important; font-size:13px !important; font-weight:700 !important; cursor:pointer; white-space:nowrap; transition:background .15s ease; }
 .dashboard-page .showcase-book-btn:hover { background:var(--rb-deep) !important; }
 
-.dashboard-page .showcase-pagination { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:22px; }
+.dashboard-page .showcase-pagination { display:flex; align-items:center; justify-content:center; gap:14px; margin-top:18px; }
 .dashboard-page .showcase-nav-btn { display:inline-flex !important; align-items:center !important; justify-content:center !important; width:38px !important; min-width:38px !important; height:38px !important; min-height:38px !important; padding:0 !important; border:1px solid var(--rb-border) !important; border-radius:10px !important; background:#FFFFFF !important; color:var(--rb-muted) !important; font-size:22px !important; line-height:1 !important; cursor:pointer; box-shadow:none !important; }
 .dashboard-page .showcase-nav-btn:disabled { opacity:.4; cursor:not-allowed; }
 .dashboard-page .showcase-nav-btn--next { border-color:var(--rb-primary) !important; background:var(--rb-primary) !important; color:#FFFFFF !important; }
@@ -117,14 +123,18 @@
 .dashboard-page .showcase-dot { width:7px !important; min-width:7px !important; height:7px !important; min-height:7px !important; padding:0 !important; border:0 !important; border-radius:999px !important; background:#C9D6CE !important; cursor:pointer; box-shadow:none !important; transition:width .18s ease, background .18s ease; }
 .dashboard-page .showcase-dot.is-active { width:20px !important; background:var(--rb-primary) !important; }
 
-@media (max-width:1180px) and (min-width:680px) {
-  .dashboard-page .showcase-bike-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media (max-width:1023px) and (min-width:640px) {
+  .dashboard-page .showcase-bike-card { flex:0 0 calc((100% - 18px) / 2); }
 }
 @media (max-width:780px) {
   .dashboard-page .dashboard-quick-actions { grid-template-columns:1fr; }
 }
-@media (max-width:679px) {
-  .dashboard-page .showcase-bike-grid { grid-template-columns:1fr; }
+@media (max-width:639px) {
+  .dashboard-page .showcase-bike-carousel { gap:14px; padding:4px 2px 12px; }
+  .dashboard-page .showcase-bike-card { flex:0 0 80%; }
+  .dashboard-page .showcase-bike-card:only-child { flex:0 0 100%; }
+  .dashboard-page .showcase-image-wrap { height:180px; padding:20px 14px 10px; }
+  .dashboard-page .showcase-image-wrap img { max-height:150px; }
   .dashboard-page .quick-action-card { flex-direction:column; align-items:flex-start; }
   .dashboard-page .quick-action-cta { width:100%; }
 }

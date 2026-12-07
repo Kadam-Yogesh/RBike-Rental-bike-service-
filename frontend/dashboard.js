@@ -12,12 +12,22 @@ let allShowcaseBikes = [];
 let selectedShowcasePlan = 'daily';
 let showcasePage = 0;
 
-const PLAN_LABELS = {
-    hourly: 'hour',
-    daily: 'day',
-    weekly: 'week',
-    monthly: 'month'
+const SHOWCASE_PLANS = {
+    daily: { pricingType: 'daily', duration: 1, unit: 'day', getPrice: bike => Number(bike.pricing?.daily || 0) },
+    weekly: { pricingType: 'weekly', duration: 1, unit: 'week', getPrice: bike => Number(bike.pricing?.weekly || 0) },
+    fifteenDays: { pricingType: 'daily', duration: 15, unit: '15 days', getPrice: bike => Number(bike.pricing?.fifteenDays || (Number(bike.pricing?.daily || 0) * 15)) },
+    monthly: { pricingType: 'monthly', duration: 1, unit: 'month', getPrice: bike => Number(bike.pricing?.monthly || 0) }
 };
+
+function resolveBikeImageUrl(bike) {
+    const raw = bike?.imageUrl || bike?.image || bike?.photo || (Array.isArray(bike?.photos) ? bike.photos[0] : '') || '';
+    let value = String(raw).trim().replace(/\\/g, '/');
+    if (!value) return '';
+    value = value.replace(/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/(?:bike-photos|uploads\/bikes)\/.+)$/i, '$1');
+    if (/^\/?uploads\/bikes\/([^/?#]+)$/i.test(value)) return `/bike-photos/${value.replace(/^\/?uploads\/bikes\//i, '')}`;
+    if (/^bike-photos\/([^/?#]+)$/i.test(value)) return `/${value}`;
+    return value;
+}
 
 function showToast(text, error = false) {
     const toast = document.getElementById('dashboard-toast');
@@ -43,10 +53,16 @@ function fallbackForCategory(category) {
 }
 
 function addImageFallbacks(container) {
-    container.querySelectorAll('img[data-category]').forEach(image => image.addEventListener('error', () => {
-        image.onerror = null;
-        image.src = fallbackForCategory(image.dataset.category);
-    }));
+    container.querySelectorAll('img[data-category]').forEach(image => {
+        const applyFallback = () => {
+            if (image.dataset.fallbackApplied === 'true') return;
+            image.dataset.fallbackApplied = 'true';
+            image.onerror = null;
+            image.src = fallbackForCategory(image.dataset.category);
+        };
+        image.addEventListener('error', applyFallback);
+        if (image.complete && image.naturalWidth === 0) applyFallback();
+    });
 }
 
 function getSpecs(bike) {
@@ -56,22 +72,24 @@ function getSpecs(bike) {
     return `${cc} · ${transmission}`;
 }
 
-function getShowcasePageSize() {
-    if (window.innerWidth < 680) return 2;
-    return 4;
+function getShowcaseCardsPerView() {
+    if (window.innerWidth >= 1024) return 3;
+    if (window.innerWidth >= 640) return 2;
+    return 1;
 }
 
 function showcaseBikeCard(bike) {
     const id = escapeHtml(bike._id);
-    const rate = Number(bike.pricing?.[selectedShowcasePlan] || 0);
-    const unit = PLAN_LABELS[selectedShowcasePlan] || 'day';
+    const planMeta = SHOWCASE_PLANS[selectedShowcasePlan] || SHOWCASE_PLANS.daily;
+    const rate = planMeta.getPrice(bike);
     const badgeText = bike.category || 'Bike';
     const subtitle = [bike.location, getSpecs(bike)].filter(Boolean).join(' · ');
-    const imageSrc = bike.imageUrl ? escapeHtml(bike.imageUrl) : fallbackForCategory(bike.category);
+    const resolvedUrl = resolveBikeImageUrl(bike);
+    const imageSrc = resolvedUrl ? escapeHtml(resolvedUrl) : fallbackForCategory(bike.category);
     return `<article class="bike-card showcase-bike-card" data-bike-id="${id}">
         <span class="showcase-ribbon">${escapeHtml(badgeText)}</span>
         <div class="showcase-image-wrap">
-            <img data-category="${escapeHtml(bike.category)}" src="${imageSrc}" alt="${escapeHtml(bike.title || 'RBike')}">
+            <img data-category="${escapeHtml(bike.category)}" src="${imageSrc}" alt="${escapeHtml(bike.title || 'RBike')}" referrerpolicy="no-referrer" loading="eager">
         </div>
         <div class="showcase-card-body">
             <h3 class="showcase-bike-title">${escapeHtml(bike.title || bike.model || 'RBike bike')}</h3>
@@ -79,7 +97,7 @@ function showcaseBikeCard(bike) {
             <div class="showcase-card-footer">
                 <div class="showcase-price-block">
                     <small>Starts From</small>
-                    <strong>${money(rate)}/${unit}</strong>
+                    <strong>${money(rate)}/${planMeta.unit}</strong>
                 </div>
                 <button class="book-now showcase-book-btn" type="button">Book Now</button>
             </div>
@@ -93,26 +111,40 @@ function bindShowcaseControls(container) {
             const card = button.closest('.showcase-bike-card');
             const bikeId = card?.dataset.bikeId;
             if (!bikeId) return;
-            const params = new URLSearchParams({ bikeId, pricingType: selectedShowcasePlan, duration: '1' });
+            const planMeta = SHOWCASE_PLANS[selectedShowcasePlan] || SHOWCASE_PLANS.daily;
+            const params = new URLSearchParams({
+                bikeId,
+                pricingType: planMeta.pricingType,
+                duration: String(planMeta.duration)
+            });
             showToast('Bike selected. Opening booking details…');
             setTimeout(() => { window.location.href = `booking-details.html?${params.toString()}`; }, 350);
         });
     });
 }
 
-function renderShowcasePagination(totalPages) {
+function getShowcaseTotalPages() {
+    if (!allShowcaseBikes.length) return 0;
+    return Math.max(1, Math.ceil(allShowcaseBikes.length / getShowcaseCardsPerView()));
+}
+
+function updateShowcasePaginationUI() {
     const controls = document.getElementById('bike-carousel-controls');
     const dotsHost = document.getElementById('bike-carousel-dots');
     const prevBtn = document.getElementById('bike-prev-btn');
     const nextBtn = document.getElementById('bike-next-btn');
     if (!controls || !dotsHost || !prevBtn || !nextBtn) return;
 
+    const totalPages = getShowcaseTotalPages();
     if (totalPages <= 1) {
         controls.hidden = true;
         return;
     }
 
     controls.hidden = false;
+    if (showcasePage >= totalPages) showcasePage = totalPages - 1;
+    if (showcasePage < 0) showcasePage = 0;
+
     prevBtn.disabled = showcasePage <= 0;
     nextBtn.disabled = showcasePage >= totalPages - 1;
     dotsHost.innerHTML = Array.from({ length: totalPages }, (_, index) =>
@@ -120,10 +152,31 @@ function renderShowcasePagination(totalPages) {
     ).join('');
 
     dotsHost.querySelectorAll('.showcase-dot').forEach(dot => {
-        dot.addEventListener('click', () => {
-            showcasePage = Number(dot.dataset.page || 0);
-            renderBikes(document.getElementById('dashboard-bike-grid'), allShowcaseBikes);
-        });
+        dot.addEventListener('click', () => scrollToShowcasePage(Number(dot.dataset.page || 0)));
+    });
+}
+
+function scrollToShowcasePage(pageIndex) {
+    const track = document.getElementById('dashboard-bike-grid');
+    if (!track) return;
+    const totalPages = getShowcaseTotalPages();
+    const clamped = Math.max(0, Math.min(pageIndex, totalPages - 1));
+    const cards = track.querySelectorAll('.showcase-bike-card');
+    const perView = getShowcaseCardsPerView();
+    const targetCard = cards[clamped * perView];
+    showcasePage = clamped;
+    if (targetCard) {
+        track.scrollTo({ left: Math.max(0, targetCard.offsetLeft - track.offsetLeft), behavior: 'smooth' });
+    }
+    updateShowcasePaginationUI();
+}
+
+function updateShowcasePricesOnly(container) {
+    const planMeta = SHOWCASE_PLANS[selectedShowcasePlan] || SHOWCASE_PLANS.daily;
+    container.querySelectorAll('.showcase-bike-card').forEach(card => {
+        const bike = allShowcaseBikes.find(b => String(b._id) === card.dataset.bikeId);
+        const priceEl = card.querySelector('.showcase-price-block strong');
+        if (bike && priceEl) priceEl.textContent = `${money(planMeta.getPrice(bike))}/${planMeta.unit}`;
     });
 }
 
@@ -136,19 +189,15 @@ function renderBikes(container, bikes) {
         return;
     }
 
-    const pageSize = getShowcasePageSize();
-    const totalPages = Math.max(1, Math.ceil(allShowcaseBikes.length / pageSize));
-    if (showcasePage >= totalPages) showcasePage = totalPages - 1;
-    if (showcasePage < 0) showcasePage = 0;
-
-    const visibleBikes = allShowcaseBikes.slice(showcasePage * pageSize, (showcasePage + 1) * pageSize);
-    container.innerHTML = visibleBikes.map(showcaseBikeCard).join('');
+    container.innerHTML = allShowcaseBikes.map(showcaseBikeCard).join('');
     addImageFallbacks(container);
     bindShowcaseControls(container);
-    renderShowcasePagination(totalPages);
+    updateShowcasePaginationUI();
 }
 
 function initShowcaseControls() {
+    const track = document.getElementById('dashboard-bike-grid');
+
     document.querySelectorAll('#showcase-plan-tabs .showcase-plan-tab').forEach(tab => {
         tab.addEventListener('click', () => {
             selectedShowcasePlan = tab.dataset.plan || 'daily';
@@ -157,32 +206,46 @@ function initShowcaseControls() {
                 btn.classList.toggle('is-active', active);
                 btn.setAttribute('aria-selected', String(active));
             });
-            const container = document.getElementById('dashboard-bike-grid');
-            if (container && allShowcaseBikes.length) renderBikes(container, allShowcaseBikes);
+            if (track && allShowcaseBikes.length) updateShowcasePricesOnly(track);
         });
     });
 
     document.getElementById('bike-prev-btn')?.addEventListener('click', () => {
-        if (showcasePage > 0) {
-            showcasePage -= 1;
-            renderBikes(document.getElementById('dashboard-bike-grid'), allShowcaseBikes);
-        }
+        if (showcasePage > 0) scrollToShowcasePage(showcasePage - 1);
     });
 
     document.getElementById('bike-next-btn')?.addEventListener('click', () => {
-        const totalPages = Math.max(1, Math.ceil(allShowcaseBikes.length / getShowcasePageSize()));
-        if (showcasePage < totalPages - 1) {
-            showcasePage += 1;
-            renderBikes(document.getElementById('dashboard-bike-grid'), allShowcaseBikes);
-        }
+        const totalPages = getShowcaseTotalPages();
+        if (showcasePage < totalPages - 1) scrollToShowcasePage(showcasePage + 1);
     });
+
+    if (track) {
+        let scrollTimer;
+        track.addEventListener('scroll', () => {
+            clearTimeout(scrollTimer);
+            scrollTimer = setTimeout(() => {
+                const cards = track.querySelectorAll('.showcase-bike-card');
+                if (!cards.length) return;
+                const step = cards[0].offsetWidth + 16;
+                const perView = getShowcaseCardsPerView();
+                const maxScroll = Math.max(1, track.scrollWidth - track.clientWidth);
+                const nearEnd = track.scrollLeft >= maxScroll - 8;
+                const totalPages = getShowcaseTotalPages();
+                const inferred = nearEnd ? totalPages - 1 : Math.round(track.scrollLeft / Math.max(1, step * perView));
+                const next = Math.max(0, Math.min(inferred, totalPages - 1));
+                if (next !== showcasePage) {
+                    showcasePage = next;
+                    updateShowcasePaginationUI();
+                }
+            }, 60);
+        }, { passive: true });
+    }
 
     let resizeTimer;
     window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
-            const container = document.getElementById('dashboard-bike-grid');
-            if (container && allShowcaseBikes.length) renderBikes(container, allShowcaseBikes);
+            if (allShowcaseBikes.length) updateShowcasePaginationUI();
         }, 120);
     });
 }

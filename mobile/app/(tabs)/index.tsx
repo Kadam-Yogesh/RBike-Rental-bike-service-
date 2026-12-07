@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import { router } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Page, Row, Txt, Icon, Section, Card, Button, DataState, useTheme, Notice, Empty, ResponsiveGrid, SplitPane, Badge } from '@/components/ui';
-import { DashboardHeader, ServiceTile, ShowcaseBikeCard } from '@/components/dashboard';
+import { DashboardHeader, ServiceTile, ShowcaseBikeCard, type ShowcasePlanKey } from '@/components/dashboard';
 import { RideCard } from '@/components/domain';
 import { VehicleArt } from '@/components/VehicleArt';
 import { useResponsive } from '@/hooks/useResponsive';
@@ -13,11 +13,10 @@ import { api, errorMessage } from '@/services/api';
 import { dateLabel, getPersona, money } from '@/utils/format';
 import { RoleWelcome } from '@/components/RoleWelcome';
 
-type ShowcasePlan = 'hourly' | 'daily' | 'weekly' | 'monthly';
-const SHOWCASE_PLANS: { key: ShowcasePlan; label: string }[] = [
-  { key: 'hourly', label: 'Hourly' },
+const SHOWCASE_PLANS: { key: ShowcasePlanKey; label: string }[] = [
   { key: 'daily', label: 'Daily' },
   { key: 'weekly', label: 'Weekly' },
+  { key: 'fifteenDays', label: '15 Days' },
   { key: 'monthly', label: 'Monthly' },
 ];
 
@@ -36,7 +35,7 @@ export default function Home() {
   const cache = useQueryClient();
   const [joiningRide, setJoiningRide] = useState<string | null>(null);
   const [rideMessage, setRideMessage] = useState<{ text: string; warning?: boolean } | null>(null);
-  const [showcasePlan, setShowcasePlan] = useState<ShowcasePlan>('daily');
+  const [showcasePlan, setShowcasePlan] = useState<ShowcasePlanKey>('daily');
   const [showcasePage, setShowcasePage] = useState(0);
   const bikes = useData('bikes', api.bikes, Boolean(user || preview));
   const rides = useData('home-rides', () => api.rides(), Boolean(user || preview));
@@ -45,10 +44,11 @@ export default function Home() {
   const ridesToBook = [...(rides.data || [])].sort(recentRidesFirst).slice(0, 3);
   const available = bikes.data?.filter(b => b.isAvailable && b.status === 'approved') || [];
   const dailyPrices = available.map(b => b.pricing.daily).filter(p => Number.isFinite(p) && p > 0);
-  const pageSize = r.isCompact ? 2 : 4;
+  const pageSize = r.isExpanded ? 3 : r.isMedium ? 2 : 1;
   const totalPages = Math.max(1, Math.ceil(available.length / pageSize));
   const safePage = Math.min(showcasePage, totalPages - 1);
   const visibleBikes = available.slice(safePage * pageSize, (safePage + 1) * pageSize);
+  const compactCardWidth = Math.round(Math.max(240, (r.width - r.pagePadding * 2) * 0.8));
 
   async function joinRide(id: string) {
     if (!user) {
@@ -227,11 +227,16 @@ export default function Home() {
       )}
 
       <View style={{ gap: 14, marginTop: 6 }}>
-        <View style={{ alignItems: 'center', gap: 12 }}>
-          <Txt size={r.isCompact ? 22 : 28} weight="display" style={{ textAlign: 'center' }}>
-            Popular Bikes & Scooters in {city.split(',')[0]}
-          </Txt>
-          <Row style={{ flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
+        <View style={{ gap: 12 }}>
+          <Row style={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
+            <Txt size={r.isCompact ? 21 : 28} weight="display">
+              Popular Bikes & Scooters in {city.split(',')[0]}
+            </Txt>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/rentals')}>
+              <Txt size={13} weight="bold" color={c.primary}>See all bikes →</Txt>
+            </Pressable>
+          </Row>
+          <Row style={{ flexWrap: 'wrap', gap: 8 }}>
             {SHOWCASE_PLANS.map(item => {
               const active = showcasePlan === item.key;
               return (
@@ -259,67 +264,85 @@ export default function Home() {
         </View>
 
         <DataState query={bikes} empty={!available.length}>
-          <ResponsiveGrid compact={1} medium={2} expanded={4}>
-            {visibleBikes.map(bike => <ShowcaseBikeCard key={bike._id} bike={bike} plan={showcasePlan} />)}
-          </ResponsiveGrid>
-          {totalPages > 1 && (
-            <Row style={{ justifyContent: 'center', gap: 14, marginTop: 4 }}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Previous bikes"
-                disabled={safePage <= 0}
-                onPress={() => setShowcasePage(p => Math.max(0, p - 1))}
-                style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: 10,
-                  borderWidth: 1,
-                  borderColor: c.line,
-                  backgroundColor: c.card,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  opacity: safePage <= 0 ? 0.4 : 1,
-                }}
-              >
-                <Icon name="chevron-left" size={18} color={c.muted} />
-              </Pressable>
-              <Row style={{ gap: 6 }}>
-                {Array.from({ length: totalPages }, (_, index) => {
-                  const active = index === safePage;
-                  return (
-                    <Pressable
-                      key={index}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Page ${index + 1}`}
-                      onPress={() => setShowcasePage(index)}
-                      style={{
-                        width: active ? 20 : 7,
-                        height: 7,
-                        borderRadius: 4,
-                        backgroundColor: active ? c.primary : c.line,
-                      }}
-                    />
-                  );
-                })}
-              </Row>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Next bikes"
-                disabled={safePage >= totalPages - 1}
-                onPress={() => setShowcasePage(p => Math.min(totalPages - 1, p + 1))}
-                style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: 10,
-                  backgroundColor: c.primary,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  opacity: safePage >= totalPages - 1 ? 0.4 : 1,
-                }}
-              >
-                <Icon name="chevron-right" size={18} color={c.background} />
-              </Pressable>
-            </Row>
+          {r.isCompact ? (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              snapToInterval={compactCardWidth + 14}
+              decelerationRate="fast"
+              contentContainerStyle={{ gap: 14, paddingVertical: 4, paddingRight: 16 }}
+            >
+              {available.map(bike => (
+                <View key={bike._id} style={{ width: available.length === 1 ? r.width - r.pagePadding * 2 : compactCardWidth }}>
+                  <ShowcaseBikeCard bike={bike} plan={showcasePlan} />
+                </View>
+              ))}
+            </ScrollView>
+          ) : (
+            <>
+              <ResponsiveGrid compact={1} medium={2} expanded={3}>
+                {visibleBikes.map(bike => <ShowcaseBikeCard key={bike._id} bike={bike} plan={showcasePlan} />)}
+              </ResponsiveGrid>
+              {totalPages > 1 && (
+                <Row style={{ justifyContent: 'center', gap: 14, marginTop: 4 }}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Previous bikes"
+                    disabled={safePage <= 0}
+                    onPress={() => setShowcasePage(p => Math.max(0, p - 1))}
+                    style={{
+                      width: 38,
+                      height: 38,
+                      borderRadius: 10,
+                      borderWidth: 1,
+                      borderColor: c.line,
+                      backgroundColor: c.card,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      opacity: safePage <= 0 ? 0.4 : 1,
+                    }}
+                  >
+                    <Icon name="chevron-left" size={18} color={c.muted} />
+                  </Pressable>
+                  <Row style={{ gap: 6 }}>
+                    {Array.from({ length: totalPages }, (_, index) => {
+                      const active = index === safePage;
+                      return (
+                        <Pressable
+                          key={index}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Page ${index + 1}`}
+                          onPress={() => setShowcasePage(index)}
+                          style={{
+                            width: active ? 20 : 7,
+                            height: 7,
+                            borderRadius: 4,
+                            backgroundColor: active ? c.primary : c.line,
+                          }}
+                        />
+                      );
+                    })}
+                  </Row>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel="Next bikes"
+                    disabled={safePage >= totalPages - 1}
+                    onPress={() => setShowcasePage(p => Math.min(totalPages - 1, p + 1))}
+                    style={{
+                      width: 38,
+                      height: 38,
+                      borderRadius: 10,
+                      backgroundColor: c.primary,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      opacity: safePage >= totalPages - 1 ? 0.4 : 1,
+                    }}
+                  >
+                    <Icon name="chevron-right" size={18} color={c.background} />
+                  </Pressable>
+                </Row>
+              )}
+            </>
           )}
         </DataState>
       </View>

@@ -65,16 +65,18 @@
         </section>
         <section class="workspace-section showcase-section">
             <div class="showcase-header">
-                <h2 id="showcase-heading">Popular Bikes &amp; Scooters in Pune</h2>
+                <div class="showcase-header-top">
+                    <h2 id="showcase-heading">Popular Bikes &amp; Scooters in Pune</h2>
+                    <a href="bikes.html" class="section-link showcase-see-all">See all bikes <span aria-hidden="true">↗</span></a>
+                </div>
                 <div class="showcase-plan-tabs" id="showcase-plan-tabs" role="tablist" aria-label="Rental duration plans">
-                    <button type="button" class="showcase-plan-tab" data-plan="hourly" role="tab" aria-selected="false">Hourly</button>
                     <button type="button" class="showcase-plan-tab is-active" data-plan="daily" role="tab" aria-selected="true">Daily</button>
                     <button type="button" class="showcase-plan-tab" data-plan="weekly" role="tab" aria-selected="false">Weekly</button>
+                    <button type="button" class="showcase-plan-tab" data-plan="fifteenDays" role="tab" aria-selected="false">15 Days</button>
                     <button type="button" class="showcase-plan-tab" data-plan="monthly" role="tab" aria-selected="false">Monthly</button>
                 </div>
-                <a href="bikes.html" class="section-link showcase-see-all">See all bikes <span aria-hidden="true">↗</span></a>
             </div>
-            <div class="bike-grid workspace-bike-grid showcase-bike-grid" id="dashboard-bike-grid"><div class="loading-card">Loading available bikes...</div></div>
+            <div class="bike-grid workspace-bike-grid showcase-bike-carousel" id="dashboard-bike-grid" role="region" aria-label="Popular bikes carousel"><div class="loading-card">Loading available bikes...</div></div>
             <div class="showcase-pagination" id="bike-carousel-controls" hidden>
                 <button type="button" class="showcase-nav-btn" id="bike-prev-btn" aria-label="Previous bikes">&lsaquo;</button>
                 <div class="showcase-dots" id="bike-carousel-dots" role="tablist" aria-label="Bike showcase pages"></div>

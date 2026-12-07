@@ -1,5 +1,25 @@
 const Bike = require('../models/Bike');
 
+function normalizeBikeImageUrl(rawUrl) {
+    if (typeof rawUrl !== 'string') return '';
+    let value = rawUrl.trim().replace(/\\/g, '/');
+    if (!value) return '';
+    value = value.replace(/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/(?:bike-photos|uploads\/bikes)\/.+)$/i, '$1');
+    if (/^\/?uploads\/bikes\/([^/?#]+)$/i.test(value)) {
+        return `/bike-photos/${value.replace(/^\/?uploads\/bikes\//i, '')}`;
+    }
+    if (/^bike-photos\/([^/?#]+)$/i.test(value)) {
+        return `/${value}`;
+    }
+    return value;
+}
+
+function serializeBike(bike) {
+    const plain = typeof bike?.toObject === 'function' ? bike.toObject() : { ...bike };
+    plain.imageUrl = normalizeBikeImageUrl(plain.imageUrl);
+    return plain;
+}
+
 // @desc    Get all available and approved bikes
 // @route   GET /api/bikes
 // @access  Public
@@ -9,7 +29,7 @@ exports.getBikes = async (req, res) => {
             isAvailable: true, 
             status: 'approved' 
         }).populate('owner', 'fullname email phone address');
-        res.json(bikes);
+        res.json(bikes.map(serializeBike));
     } catch (error) {
         console.error('Fetch bikes error:', error);
         res.status(500).json({ message: 'Server Error' });
@@ -30,7 +50,8 @@ exports.addBike = async (req, res) => {
         if (['hourly', 'daily', 'weekly', 'monthly'].some(key => typeof pricing[key] !== 'number' || !Number.isFinite(pricing[key]) || pricing[key] <= 0)) {
             return res.status(400).json({ message: 'Each rental price must be a positive number.' });
         }
-        if (typeof imageUrl !== 'string' || !(/^https:\/\//i.test(imageUrl) || /^\/bike-photos\/[a-f0-9-]+\.(jpg|png|webp)$/.test(imageUrl))) {
+        const normalizedImageUrl = normalizeBikeImageUrl(imageUrl);
+        if (!normalizedImageUrl || !(/^https:\/\//i.test(normalizedImageUrl) || /^\/bike-photos\/[a-f0-9-]+\.(jpg|png|webp)$/i.test(normalizedImageUrl))) {
             return res.status(400).json({ message: 'Provide an HTTPS bike image URL.' });
         }
  
@@ -47,7 +68,7 @@ exports.addBike = async (req, res) => {
             category,
             location,
             pricing,
-            imageUrl,
+            imageUrl: normalizedImageUrl,
             specs: specs || {},
             details,
             rentalPolicy,
@@ -88,7 +109,7 @@ exports.getBikeById = async (req, res) => {
 
         if (isRider) bike.owner = { _id: bike.owner._id, fullname: bike.owner.fullname };
 
-        res.json(bike);
+        res.json(serializeBike(bike));
     } catch (error) {
         console.error('Fetch bike detail error:', error);
         res.status(500).json({ message: 'Server Error' });

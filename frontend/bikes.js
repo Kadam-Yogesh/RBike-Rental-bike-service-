@@ -42,6 +42,15 @@ async function fetchBikes() {
     }
 }
 
+function normalizeBikeImage(url) {
+    let value = String(url || '').trim().replace(/\\/g, '/');
+    if (!value) return '';
+    value = value.replace(/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/(?:bike-photos|uploads\/bikes)\/.+)$/i, '$1');
+    if (/^\/?uploads\/bikes\/([^/?#]+)$/i.test(value)) return `/bike-photos/${value.replace(/^\/?uploads\/bikes\//i, '')}`;
+    if (/^bike-photos\/([^/?#]+)$/i.test(value)) return `/${value}`;
+    return value;
+}
+
 function renderBikes(bikes) {
     const grid = document.getElementById('bike-grid');
     if (!bikes.length) {
@@ -52,7 +61,7 @@ function renderBikes(bikes) {
         <div class="bike-card">
             <div class="bike-image">
                 <div class="bike-tag">${bike.category}</div>
-                <img src="${bike.imageUrl}" alt="${bike.title}">
+                <img src="${normalizeBikeImage(bike.imageUrl)}" alt="${bike.title}" referrerpolicy="no-referrer">
             </div>
             <div class="bike-info">
                 <h3 class="bike-title">${bike.title}</h3>

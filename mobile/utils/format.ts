@@ -11,3 +11,14 @@ export function getPersona(user: { role: string; ownerStatus?: string } | null):
   return user?.role === 'owner' || user?.ownerStatus === 'approved' ? 'owner' : 'customer';
 }
 export function safeReturnPath(value: unknown): string { return typeof value === 'string' && /^\/(rentals|rides|bookings|profile)(\/[^?]*)?$/.test(value) ? value : '/'; }
+export function resolveBikeImageUri(rawUrl: string | undefined | null, apiUrl: string): string {
+  let value = String(rawUrl || '').trim().replace(/\\/g, '/');
+  if (!value) return '';
+  value = value.replace(/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?(\/(?:bike-photos|uploads\/bikes)\/.+)$/i, '$1');
+  if (/^\/?uploads\/bikes\/([^/?#]+)$/i.test(value)) {
+    value = `/bike-photos/${value.replace(/^\/?uploads\/bikes\//i, '')}`;
+  } else if (/^bike-photos\/([^/?#]+)$/i.test(value)) {
+    value = `/${value}`;
+  }
+  return value.startsWith('/') ? `${apiUrl}${value}` : value;
+}

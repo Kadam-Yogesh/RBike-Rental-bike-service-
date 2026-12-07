@@ -24,7 +24,15 @@ const frontendDirectory = path.join(__dirname, '../frontend');
 const webDirectory = process.env.SERVE_MOBILE_WEB === 'true' && fs.existsSync(mobileDirectory)
     ? mobileDirectory : frontendDirectory;
 app.use(express.static(webDirectory, { index: 'index.html' }));
-app.use('/bike-photos', express.static(path.join(__dirname, '../uploads/bikes'), { dotfiles: 'deny', index: false, setHeaders: res => res.setHeader('X-Content-Type-Options', 'nosniff') }));
+const bikePhotoDirs = [
+    path.join(__dirname, '../uploads/bikes'),
+    path.join(__dirname, 'uploads/bikes'),
+];
+const bikePhotoStaticOpts = { dotfiles: 'deny', index: false, setHeaders: res => res.setHeader('X-Content-Type-Options', 'nosniff') };
+for (const dir of bikePhotoDirs) {
+    app.use('/bike-photos', express.static(dir, bikePhotoStaticOpts));
+    app.use('/uploads/bikes', express.static(dir, bikePhotoStaticOpts));
+}
 app.use('/api/account', require('./routes/accountRoutes'));
 app.use('/api/bike-photos', require('./routes/photoRoutes'));
 // Identity uploads are not served as public static files.
