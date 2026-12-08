@@ -60,7 +60,7 @@
 .dashboard-page .ride-section-actions { display:flex; gap:18px; flex-wrap:wrap; }
 @media(max-width:650px) { .dashboard-page .shared-ride-item { align-items:flex-start; flex-direction:column; } .dashboard-page .ride-action-area { width:100%; display:flex; justify-content:space-between; align-items:center; } .dashboard-page .ride-section-actions { justify-content:flex-end; } }
 
-.dashboard-page .header-actions { display:flex; align-items:center; justify-content:flex-end; gap:12px; }
+.dashboard-page .header-actions { display:none; }
 .dashboard-page .section-heading { align-items:center; gap:12px; }
 .dashboard-page .section-link { display:inline-flex; min-height:40px; align-items:center; justify-content:center; padding:8px 10px; border-radius:10px; text-align:center; }
 .dashboard-page .ride-section-actions { align-items:center; justify-content:flex-end; gap:8px; }
@@ -70,19 +70,18 @@
 .dashboard-page .book-now { min-height:44px; font-size:14px; }
 @media(max-width:699px) { .dashboard-page .route-form button { width:100%; min-width:0; } .dashboard-page .section-heading { align-items:flex-start; } .dashboard-page .ride-section-actions { justify-content:flex-start; } }
 
-/* Starting quick actions: Join Bike & Publish Ride */
-.dashboard-page .dashboard-quick-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-bottom:20px; }
-.dashboard-page .dashboard-top-rides { margin-bottom:28px; align-items:start; }
-.dashboard-page .quick-action-card { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 20px; border:1px solid var(--rb-border); border-radius:18px; background:var(--rb-white); text-decoration:none; color:var(--rb-ink); box-shadow:0 6px 18px rgb(11 46 34 / 5%); transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+/* Starting dashboard hub: Publish Ride & Rides you joined */
+.dashboard-page .dashboard-top-hub { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:20px; align-items:start; margin-bottom:28px; }
+.dashboard-page .top-joined-panel { min-width:0; }
+.dashboard-page .top-joined-panel .section-heading { margin-bottom:12px; }
+.dashboard-page .quick-action-card { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:20px 22px; border:1px solid var(--rb-border); border-radius:18px; background:var(--rb-white); text-decoration:none; color:var(--rb-ink); box-shadow:0 6px 18px rgb(11 46 34 / 5%); transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
 .dashboard-page .quick-action-card:hover { transform:translateY(-2px); border-color:var(--rb-primary); box-shadow:0 10px 24px rgb(14 122 69 / 12%); }
-.dashboard-page .quick-action-card--primary { background:linear-gradient(135deg,#F2FBF5 0%,#FFFFFF 100%); }
-.dashboard-page .quick-action-card--secondary { background:linear-gradient(135deg,#F7FAF8 0%,#FFFFFF 100%); }
+.dashboard-page .quick-action-card--secondary { background:linear-gradient(135deg,#F2FBF5 0%,#FFFFFF 100%); }
 .dashboard-page .quick-action-copy { min-width:0; }
 .dashboard-page .quick-action-copy strong { display:block; margin:4px 0; font-size:20px; font-weight:800; color:var(--rb-deep); letter-spacing:-.02em; }
 .dashboard-page .quick-action-copy p { margin:0; font-size:13px; color:var(--rb-muted); line-height:1.45; }
 .dashboard-page .quick-action-cta { flex:none; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:42px; padding:10px 16px; border-radius:10px; font-size:13px; font-weight:700; white-space:nowrap; }
-.dashboard-page .quick-action-card--primary .quick-action-cta { background:var(--rb-primary); color:#FFFFFF; }
-.dashboard-page .quick-action-card--secondary .quick-action-cta { background:var(--rb-mint); color:var(--rb-deep); }
+.dashboard-page .quick-action-card--secondary .quick-action-cta { background:var(--rb-primary); color:#FFFFFF; }
 
 /* Popular Bikes & Scooters showcase overview */
 .dashboard-page .showcase-section { margin-top:8px; margin-bottom:32px; scroll-margin-top:84px; border:0 !important; background:transparent !important; padding:0 !important; box-shadow:none !important; min-width:0; max-width:100%; overflow:hidden; }
@@ -126,8 +125,8 @@
 @media (max-width:1023px) and (min-width:640px) {
   .dashboard-page .showcase-bike-card { flex:0 0 calc((100% - 18px) / 2); }
 }
-@media (max-width:780px) {
-  .dashboard-page .dashboard-quick-actions { grid-template-columns:1fr; }
+@media (max-width:960px) {
+  .dashboard-page .dashboard-top-hub { grid-template-columns:1fr; gap:18px; }
 }
 @media (max-width:639px) {
   .dashboard-page .showcase-bike-carousel { gap:14px; padding:4px 2px 12px; }
@@ -135,6 +134,6 @@
   .dashboard-page .showcase-bike-card:only-child { flex:0 0 100%; }
   .dashboard-page .showcase-image-wrap { height:180px; padding:20px 14px 10px; }
   .dashboard-page .showcase-image-wrap img { max-height:150px; }
-  .dashboard-page .quick-action-card { flex-direction:column; align-items:flex-start; }
+  .dashboard-page .quick-action-card { flex-direction:column; align-items:flex-start; padding:18px; }
   .dashboard-page .quick-action-cta { width:100%; }
 }

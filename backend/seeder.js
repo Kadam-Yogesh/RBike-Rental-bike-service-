@@ -77,16 +77,11 @@ const seedData = async () => {
                 { $setOnInsert: { driver: demoOwner._id, bike: bikes[1]._id, booking: demoBooking._id, bikeDetails: { model: bikes[1].model, number: bikes[1].bikeNumber }, from: 'Alandi', to: 'Hadapsar', date: new Date(Date.now() + 86400000), time: '08:30', seatsTotal: 1, seatsAvailable: 1, pricePerSeat: 89, adminStatus: 'approved', status: 'open', route: { distanceMeters: 24000, durationSeconds: 3600 } } },
                 { upsert: true }
             );
-            const planFixtures = [
-                { _id: 'basic-monthly', name: 'RBiKe Basic', audience: 'rider', period: 'monthly', price: 1, rideLimit: 0, discountPercent: 0 },
-                { _id: 'student-monthly', name: 'RBiKe Student', audience: 'rider', period: 'monthly', price: 149, rideLimit: 10, discountPercent: 10 },
-                { _id: 'plus-monthly', name: 'RBiKe Plus', audience: 'rider', period: 'monthly', price: 299, rideLimit: 25, discountPercent: 15 },
-                { _id: 'premium-yearly', name: 'RBiKe Premium', audience: 'rider', period: 'yearly', price: 2499, rideLimit: 100, discountPercent: 20 }
-            ];
-            for (const plan of planFixtures) await SubscriptionPlan.findOneAndUpdate({ _id: plan._id }, { $setOnInsert: { ...plan, enabled: true } }, { upsert: true });
+            const { ensurePlans } = require('./services/subscriptions');
+            await ensurePlans();
             const activeSubscription = await Subscription.findOneAndUpdate(
                 { user: demoUser._id, audience: 'rider' },
-                { $setOnInsert: { user: demoUser._id, planId: 'plus-monthly', name: 'RBiKe Plus', audience: 'rider', period: 'monthly', price: 299, rideLimit: 25, ridesUsed: 4, discountPercent: 15, status: 'active', open: true, startsAt: new Date(Date.now() - 7 * 86400000), expiresAt: new Date(Date.now() + 23 * 86400000) } },
+                { $setOnInsert: { user: demoUser._id, planId: 'rider-monthly', name: 'User Monthly', audience: 'rider', period: 'monthly', price: 299, rideLimit: 30, ridesUsed: 4, discountPercent: 0, status: 'active', open: true, startsAt: new Date(Date.now() - 7 * 86400000), expiresAt: new Date(Date.now() + 23 * 86400000) } },
                 { upsert: true, new: true }
             );
             await Payment.findOneAndUpdate(

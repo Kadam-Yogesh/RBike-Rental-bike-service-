@@ -40,7 +40,6 @@ export default function Home() {
   const bikes = useData('bikes', api.bikes, Boolean(user || preview));
   const rides = useData('home-rides', () => api.rides(), Boolean(user || preview));
   const joinedRides = useData('home-joined-rides', api.requests, Boolean(user || preview));
-  const offeredRides = useData('home-offered-rides', api.offered, canPublishRide);
   const ridesToBook = [...(rides.data || [])].sort(recentRidesFirst).slice(0, 3);
   const available = bikes.data?.filter(b => b.isAvailable && b.status === 'approved') || [];
   const dailyPrices = available.map(b => b.pricing.daily).filter(p => Number.isFinite(p) && p > 0);
@@ -118,46 +117,29 @@ export default function Home() {
   return (
     <Page back={false}>
       <DashboardHeader />
-      <ResponsiveGrid compact={1} medium={2} expanded={2}>
-        <Card
-          onPress={() => router.push('/rides')}
-          style={{ flex: 1, backgroundColor: c.soft, borderColor: c.soft, justifyContent: 'space-between' }}
-        >
-          <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <View style={{ flex: 1, gap: 4 }}>
-              <Txt size={11} weight="bold" color={c.deep}>SHARED MOBILITY</Txt>
-              <Txt size={20} weight="bold" color={c.deep}>Join Bike</Txt>
-              <Txt size={13} color={c.muted}>Find a shared bike ride going your way and request a seat.</Txt>
-            </View>
-            <View style={{ padding: 10, borderRadius: 12, backgroundColor: c.card }}>
-              <Icon name="users" size={22} color={c.primary} />
-            </View>
-          </Row>
-          <Button title="Join Bike" icon="arrow-right" onPress={() => router.push('/rides')} />
-        </Card>
-        <Card
-          onPress={() => router.push('/feature/offer-ride')}
-          style={{ flex: 1, justifyContent: 'space-between' }}
-        >
-          <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <View style={{ flex: 1, gap: 4 }}>
-              <Txt size={11} weight="bold" color={c.primary}>SHARE YOUR ROUTE</Txt>
-              <Txt size={20} weight="bold">Publish Ride</Txt>
-              <Txt size={13} color={c.muted}>Offer a seat on your trip and split ride costs with fellow riders.</Txt>
-            </View>
-            <View style={{ padding: 10, borderRadius: 12, backgroundColor: c.soft }}>
-              <Icon name="plus-circle" size={22} color={c.primary} />
-            </View>
-          </Row>
-          <Button title="Publish Ride" variant="secondary" icon="plus" onPress={() => router.push('/feature/offer-ride')} />
-        </Card>
-      </ResponsiveGrid>
-
       <SplitPane
         minBreakpoint="medium"
         leftFlex={1}
-        rightFlex={1}
+        rightFlex={1.15}
         left={
+          <Card
+            onPress={() => router.push('/feature/offer-ride')}
+            style={{ justifyContent: 'space-between', backgroundColor: c.soft, borderColor: c.soft }}
+          >
+            <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Txt size={11} weight="bold" color={c.deep}>SHARE YOUR ROUTE</Txt>
+                <Txt size={20} weight="bold" color={c.deep}>Publish Ride</Txt>
+                <Txt size={13} color={c.muted}>Offer a seat on your trip and split ride costs with fellow riders.</Txt>
+              </View>
+              <View style={{ padding: 10, borderRadius: 12, backgroundColor: c.card }}>
+                <Icon name="plus-circle" size={22} color={c.primary} />
+              </View>
+            </Row>
+            <Button title="Publish Ride" icon="plus" onPress={() => router.push('/feature/offer-ride')} />
+          </Card>
+        }
+        right={
           <View style={{ gap: 10 }}>
             <Section title="Rides you joined" action="Find a ride" onPress={() => router.push('/rides')} />
             <DataState query={joinedRides}>
@@ -186,26 +168,6 @@ export default function Home() {
                 <Empty title="No joined rides yet" body="Find a shared ride going your way and request a seat." action="Find a ride" onPress={() => router.push('/rides')} />
               )}
             </DataState>
-          </View>
-        }
-        right={
-          <View style={{ gap: 10 }}>
-            <Section title="Rides you published" action="Publish a ride" onPress={() => router.push('/feature/offer-ride')} />
-            {canPublishRide ? (
-              <DataState query={offeredRides}>
-                {offeredRides.data?.length ? (
-                  <View style={{ gap: 10 }}>
-                    {offeredRides.data.slice(0, 3).map(ride => (
-                      <RideCard key={ride._id} ride={ride} />
-                    ))}
-                  </View>
-                ) : (
-                  <Empty title="You have not published a ride yet" body="Share your route when you have an approved booking and active membership." action="Publish a ride" onPress={() => router.push('/feature/offer-ride')} />
-                )}
-              </DataState>
-            ) : (
-              <Empty title="You have not published a ride yet" body="Publish a ride from your approved booking or collection." action="Publish a ride" onPress={() => router.push('/feature/offer-ride')} />
-            )}
           </View>
         }
       />

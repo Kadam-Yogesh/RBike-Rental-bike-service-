@@ -17,10 +17,10 @@ const os = require('node:os');
         const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
         const errors = []; page.on('pageerror', error => errors.push(error.message));
         const plans = [
-            { _id: 'rider-monthly', name: 'Rider Monthly', audience: 'rider', period: 'monthly', price: 299, rideLimit: 30, discountPercent: 0, enabled: true },
-            { _id: 'rider-yearly', name: 'Rider Yearly', audience: 'rider', period: 'yearly', price: 2999, rideLimit: 360, discountPercent: 0, enabled: true },
-            { _id: 'passenger-monthly', name: 'Passenger Monthly', audience: 'passenger', period: 'monthly', price: 199, rideLimit: 0, discountPercent: 10, enabled: true },
-            { _id: 'passenger-yearly', name: 'Passenger Yearly', audience: 'passenger', period: 'yearly', price: 1999, rideLimit: 0, discountPercent: 15, enabled: true }
+            { _id: 'rider-monthly', name: 'User Monthly', audience: 'rider', period: 'monthly', price: 299, rideLimit: 30, discountPercent: 0, enabled: true },
+            { _id: 'rider-yearly', name: 'User Yearly', audience: 'rider', period: 'yearly', price: 2999, rideLimit: 360, discountPercent: 0, enabled: true },
+            { _id: 'owner-monthly', name: 'Bike Owner Monthly', audience: 'owner', period: 'monthly', price: 299, rideLimit: 30, discountPercent: 0, enabled: true },
+            { _id: 'owner-yearly', name: 'Bike Owner Yearly', audience: 'owner', period: 'yearly', price: 2999, rideLimit: 360, discountPercent: 0, enabled: true }
         ];
         let memberships = []; let saves = 0; let verifications = 0;
         await page.route('**/api/mobile/me', route => route.fulfill({ json: { role: 'admin', accountType: 'user', fullname: 'Browser Test' } }));
@@ -53,20 +53,19 @@ const os = require('node:os');
         if (!await page.getByRole('heading', { name: 'User Monthly', exact: true }).count()) console.log('Membership page diagnostics:', page.url(), await page.locator('body').innerText(), errors);
         await page.getByRole('heading', { name: 'User Monthly', exact: true }).waitFor({ timeout: 5000 });
         await page.getByRole('heading', { name: 'User Yearly', exact: true }).waitFor();
-        await page.getByRole('heading', { name: 'Passenger Monthly', exact: true }).waitFor();
-        await page.getByRole('heading', { name: 'Passenger Yearly', exact: true }).waitFor();
-        assert.match(await page.locator('#plans').innerText(), /15%/);
+        await page.getByRole('heading', { name: 'Bike Owner Monthly', exact: true }).waitFor();
+        await page.getByRole('heading', { name: 'Bike Owner Yearly', exact: true }).waitFor();
         await page.screenshot({ path: path.join(os.tmpdir(), 'rbike-memberships-desktop.png'), fullPage: true });
         await page.setViewportSize({ width: 390, height: 844 });
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
-        const payButton = await page.getByRole('button', { name: 'Pay with Razorpay' }).first().boundingBox();
+        const payButton = await page.getByRole('button', { name: 'Subscribe Now' }).first().boundingBox();
         assert.ok(payButton.height >= 44);
         await page.screenshot({ path: path.join(os.tmpdir(), 'rbike-memberships-mobile.png'), fullPage: true });
         const form = page.locator('#admin-list form').first(); await form.locator('[name=price]').fill('349'); await form.getByRole('button', { name: 'Save plan' }).click();
         await page.getByRole('status').filter({ hasText: 'Plan saved' }).waitFor(); assert.equal(saves, 1); assert.equal(plans[0].price, 349);
-        await page.getByRole('button', { name: 'Pay with Razorpay' }).first().click();
+        await page.getByRole('button', { name: 'Subscribe Now' }).first().click();
         await page.getByRole('status').filter({ hasText: 'Payment verified' }).waitFor();
-        await page.getByRole('button', { name: 'Membership active' }).first().waitFor();
+        await page.getByRole('button', { name: 'Membership Active' }).first().waitFor();
         assert.equal(verifications, 1); assert.match(await page.locator('#my-memberships').innerText(), /30 of 30/);
         assert.deepEqual(errors, []);
         console.log('Browser checks passed: four plans, desktop/mobile layout, admin plan save, Razorpay order/verify endpoints and membership activation.');

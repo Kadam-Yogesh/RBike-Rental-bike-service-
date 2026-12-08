@@ -35,15 +35,7 @@
             <div><span class="workspace-kicker" id="dashboard-date"></span><h1>Good morning, <span id="user-name-display">User</span>.</h1><p>Where are you headed today?</p></div>
             <div class="header-actions"><a class="avatar" id="nav-user-indicator" href="account.html" aria-label="Open profile">R</a></div>
         </header>
-        <section class="dashboard-quick-actions" aria-label="Quick ride actions">
-            <a class="quick-action-card quick-action-card--primary" href="ride-sharing.html">
-                <div class="quick-action-copy">
-                    <span class="muted-label">SHARED MOBILITY</span>
-                    <strong>Join Bike</strong>
-                    <p>Find a shared bike ride going your way and request a seat.</p>
-                </div>
-                <span class="quick-action-cta">Join Bike <span aria-hidden="true">↗</span></span>
-            </a>
+        <section class="dashboard-top-hub" aria-label="Shared ride actions and joined rides">
             <a class="quick-action-card quick-action-card--secondary" href="ride-sharing.html?tab=offer">
                 <div class="quick-action-copy">
                     <span class="muted-label">SHARE YOUR ROUTE</span>
@@ -52,15 +44,9 @@
                 </div>
                 <span class="quick-action-cta">Publish Ride <span aria-hidden="true">↗</span></span>
             </a>
-        </section>
-        <section class="workspace-columns dashboard-top-rides" aria-label="Your shared rides">
-            <div>
+            <div class="top-joined-panel">
                 <div class="section-heading"><div><span class="muted-label">SHARED MOBILITY</span><h2>Rides you joined</h2></div><a href="ride-sharing.html" class="section-link">Find a ride <span aria-hidden="true">↗</span></a></div>
                 <div class="bookings-list workspace-list" id="my-joined-rides-container"><div class="loading-card">Loading shared rides...</div></div>
-            </div>
-            <div>
-                <div class="section-heading"><div><span class="muted-label">YOUR OFFERS</span><h2>Rides you published</h2></div><a href="ride-sharing.html?tab=offer" class="section-link">Publish a ride <span aria-hidden="true">↗</span></a></div>
-                <div class="bookings-list workspace-list" id="my-ride-offers-container"><div class="loading-card">Loading your offers...</div></div>
             </div>
         </section>
         <section class="workspace-section showcase-section">

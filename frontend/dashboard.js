@@ -316,13 +316,17 @@ async function fetchMyRides(token) {
         if (!responses[1].ok) throw new Error(payloads[1].message || 'Unable to load ride offers.');
         const requests = payloads[0].requests || [];
         requestedRideIds = new Set(requests.filter(request => ['pending', 'driver_approved', 'approved'].includes(request.status)).map(request => String(request.ride?._id)).filter(Boolean));
-        joinedContainer.innerHTML = requests.length ? requests.map(request => '<div class="booking-item"><div class="booking-details"><h4>' + escapeHtml(request.ride?.from || 'Ride unavailable') + ' to ' + escapeHtml(request.ride?.to || '') + '</h4><p>Driver: ' + escapeHtml(request.ride?.driver?.fullname || 'Driver') + '</p><p>' + (request.ride?.date ? new Date(request.ride.date).toLocaleDateString() : 'Date unavailable') + (request.ride?.time ? ' at ' + escapeHtml(request.ride.time) : '') + '</p></div><div class="booking-status status-' + escapeHtml(request.status) + '">' + escapeHtml(request.status) + '</div></div>').join('') : '<div class="empty-state">You have not joined any shared rides yet.</div>';
-        const offers = payloads[1].rides || [];
-        offeredContainer.innerHTML = offers.length ? offers.map(ride => '<div class="booking-item"><div class="booking-details"><h4>' + escapeHtml(ride.from) + ' to ' + escapeHtml(ride.to) + '</h4><p>' + new Date(ride.date).toLocaleDateString() + ' at ' + escapeHtml(ride.time) + ' · ' + (Number(ride.seatsAvailable) || 0) + ' seat(s) available</p><p>Passenger contribution: ' + money(ride.pricePerSeat) + ' per seat</p></div><div class="booking-status status-' + escapeHtml(ride.status) + '">' + escapeHtml(ride.status) + '</div></div>').join('') : '<div class="empty-state">You have not published a ride yet. <a href="ride-sharing.html?tab=offer">Publish a ride</a></div>';
+        if (joinedContainer) {
+            joinedContainer.innerHTML = requests.length ? requests.map(request => '<div class="booking-item"><div class="booking-details"><h4>' + escapeHtml(request.ride?.from || 'Ride unavailable') + ' to ' + escapeHtml(request.ride?.to || '') + '</h4><p>Driver: ' + escapeHtml(request.ride?.driver?.fullname || 'Driver') + '</p><p>' + (request.ride?.date ? new Date(request.ride.date).toLocaleDateString() : 'Date unavailable') + (request.ride?.time ? ' at ' + escapeHtml(request.ride.time) : '') + '</p></div><div class="booking-status status-' + escapeHtml(request.status) + '">' + escapeHtml(request.status) + '</div></div>').join('') : '<div class="empty-state">You have not joined any shared rides yet.</div>';
+        }
+        if (offeredContainer) {
+            const offers = payloads[1].rides || [];
+            offeredContainer.innerHTML = offers.length ? offers.map(ride => '<div class="booking-item"><div class="booking-details"><h4>' + escapeHtml(ride.from) + ' to ' + escapeHtml(ride.to) + '</h4><p>' + new Date(ride.date).toLocaleDateString() + ' at ' + escapeHtml(ride.time) + ' · ' + (Number(ride.seatsAvailable) || 0) + ' seat(s) available</p><p>Passenger contribution: ' + money(ride.pricePerSeat) + ' per seat</p></div><div class="booking-status status-' + escapeHtml(ride.status) + '">' + escapeHtml(ride.status) + '</div></div>').join('') : '<div class="empty-state">You have not published a ride yet. <a href="ride-sharing.html?tab=offer">Publish a ride</a></div>';
+        }
     } catch (error) {
         console.error('Fetch rides error:', error);
-        joinedContainer.innerHTML = '<div class="empty-state error-state">Failed to load shared rides.</div>';
-        offeredContainer.innerHTML = '<div class="empty-state error-state">Failed to load your ride offers.</div>';
+        if (joinedContainer) joinedContainer.innerHTML = '<div class="empty-state error-state">Failed to load shared rides.</div>';
+        if (offeredContainer) offeredContainer.innerHTML = '<div class="empty-state error-state">Failed to load your ride offers.</div>';
     }
 }
 

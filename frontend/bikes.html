@@ -40,13 +40,14 @@
     </header>
 
     <!-- Category Filters -->
-    <div class="filters-bar">
-        <button class="filter-btn active">All Bikes</button>
-        <button class="filter-btn">City Cruisers</button>
-        <button class="filter-btn">Mountain</button>
-        <button class="filter-btn">Electric (e-Bikes)</button>
-        <button class="filter-btn">Road</button>
+    <div class="filters-bar" role="group" aria-label="Filter bikes by category">
+        <button type="button" class="filter-btn active" data-category="all" aria-pressed="true">All Bikes</button>
+        <button type="button" class="filter-btn" data-category="City" aria-pressed="false">City Cruisers</button>
+        <button type="button" class="filter-btn" data-category="Mountain" aria-pressed="false">Mountain</button>
+        <button type="button" class="filter-btn" data-category="Electric" aria-pressed="false">Electric (e-Bikes)</button>
+        <button type="button" class="filter-btn" data-category="Road" aria-pressed="false">Road</button>
     </div>
+    <p id="bikes-count" class="bikes-count" aria-live="polite"></p>
 
     <!-- Bike Listing Grid -->
     <div class="bike-grid" id="bike-grid">
