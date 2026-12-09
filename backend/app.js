@@ -33,6 +33,24 @@ for (const dir of bikePhotoDirs) {
     app.use('/bike-photos', express.static(dir, bikePhotoStaticOpts));
     app.use('/uploads/bikes', express.static(dir, bikePhotoStaticOpts));
 }
+app.get('/bike-photos/:filename', async (req, res, next) => {
+    try {
+        const mongoose = require('mongoose');
+        if (!mongoose.connection.db) return next();
+        const filename = path.basename(req.params.filename);
+        const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: 'bikePhotos' });
+        const files = await bucket.find({ filename }).limit(1).toArray();
+        if (!files.length) return res.status(404).end();
+        res.setHeader('Content-Type', files[0].contentType || 'image/jpeg');
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+        res.setHeader('Cache-Control', 'public, max-age=604800');
+        const stream = bucket.openDownloadStreamByName(filename);
+        stream.on('error', () => res.status(404).end());
+        stream.pipe(res);
+    } catch (err) {
+        next(err);
+    }
+});
 app.use('/api/account', require('./routes/accountRoutes'));
 app.use('/api/bike-photos', require('./routes/photoRoutes'));
 // Identity uploads are not served as public static files.
