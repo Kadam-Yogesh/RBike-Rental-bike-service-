@@ -14,7 +14,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (editId) {
         const submitBtn = form.querySelector('button[type="submit"]');
-        if (submitBtn) submitBtn.textContent = 'Update & Submit for Approval';
+        if (submitBtn) {
+            submitBtn.textContent = 'Update & Submit for Approval';
+            const cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.textContent = 'Cancel Edit';
+            cancelBtn.className = 'btn-outline';
+            cancelBtn.style.marginLeft = '10px';
+            cancelBtn.addEventListener('click', () => {
+                window.location.href = user.portal === 'admin' ? 'admin.html' : 'partner.html';
+            });
+            submitBtn.insertAdjacentElement('afterend', cancelBtn);
+        }
         fetch(`${API_BASE_URL}/api/bikes/${encodeURIComponent(editId)}`, {
             headers: { Authorization: `Bearer ${user.token}` }
         })

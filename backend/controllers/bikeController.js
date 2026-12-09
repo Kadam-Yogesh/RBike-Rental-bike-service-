@@ -134,11 +134,18 @@ exports.updateBike = async (req, res) => {
             }
         }
 
-        // Every update requires admin approval before going live again
-        bike.status = 'pending';
+        // Bike Owner updates require admin approval; Admin updates stay approved
+        if (req.user.role !== 'admin') {
+            bike.status = 'pending';
+        }
         await bike.save();
 
-        res.json({ message: 'Bike updated and submitted for admin approval.', bike: serializeBike(bike) });
+        res.json({
+            message: req.user.role === 'admin'
+                ? 'Bike updated successfully.'
+                : 'Bike updated and submitted for admin approval.',
+            bike: serializeBike(bike)
+        });
     } catch (error) {
         console.error('Update bike error:', error);
         res.status(500).json({ message: 'Failed to update bike.' });

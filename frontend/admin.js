@@ -180,8 +180,13 @@ async function loadPendingBikes() {
             ` + pendingBikes.map(bike => `
                 <tr>
                     <td>
-                        <div style="font-weight:600">${bike.title}</div>
-                        <div style="font-size:0.75rem; color:#94a3b8">${bike.category} (${bike.model})</div>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            ${bike.imageUrl ? `<img src="${bike.imageUrl}" alt="${bike.title}" style="width:48px; height:36px; object-fit:cover; border-radius:6px; border:1px solid #e2e8f0; flex-shrink:0;">` : ''}
+                            <div>
+                                <div style="font-weight:600">${bike.title}</div>
+                                <div style="font-size:0.75rem; color:#94a3b8">${bike.category} (${bike.model})</div>
+                            </div>
+                        </div>
                     </td>
                     <td>
                         <div style="font-weight:600">${bike.owner ? bike.owner.fullname : 'N/A'}</div>
@@ -197,6 +202,7 @@ async function loadPendingBikes() {
                     </td>
                     <td>
                         <div style="display:flex; gap:5px;">
+                            <a class="btn-action" href="add-bike.html?edit=${bike._id}" style="text-decoration:none;">Edit</a>
                             <button class="btn-action btn-approve" onclick="handleBikeAction('${bike._id}', 'approve')">Approve</button>
                             <button class="btn-action btn-reject" onclick="handleBikeAction('${bike._id}', 'reject')">Reject</button>
                         </div>
@@ -237,8 +243,13 @@ async function loadInventory() {
             ` + inventoryBikes.map(bike => `
                 <tr>
                     <td>
-                        <div style="font-weight:600">${bike.title}</div>
-                        <div style="font-size:0.75rem; color:#94a3b8">${bike.category} (${bike.model})</div>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            ${bike.imageUrl ? `<img src="${bike.imageUrl}" alt="${bike.title}" style="width:48px; height:36px; object-fit:cover; border-radius:6px; border:1px solid #e2e8f0; flex-shrink:0;">` : ''}
+                            <div>
+                                <div style="font-weight:600">${bike.title}</div>
+                                <div style="font-size:0.75rem; color:#94a3b8">${bike.category} (${bike.model})</div>
+                            </div>
+                        </div>
                     </td>
                     <td>
                         <div style="font-weight:600">${bike.owner ? bike.owner.fullname : 'N/A'}</div>
@@ -252,7 +263,10 @@ async function loadInventory() {
                         <span class="status-pill status-${bike.status}">${bike.status}</span>
                     </td>
                     <td>
-                        <button class="btn-action btn-delete" onclick="handleDeleteBike('${bike._id}')">Delete</button>
+                        <div style="display:flex; gap:5px;">
+                            <a class="btn-action" href="add-bike.html?edit=${bike._id}" style="text-decoration:none;">Edit</a>
+                            <button class="btn-action btn-delete" onclick="handleDeleteBike('${bike._id}')">Delete</button>
+                        </div>
                     </td>
                 </tr>
             `).join('') + '</tbody>';
