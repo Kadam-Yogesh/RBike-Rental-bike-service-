@@ -232,8 +232,15 @@
                 transform: translateY(-7.5px) rotate(-45deg);
             }
 
-            .sidebar,
-            .admin-workspace .sidebar {
+            .admin-workspace .sidebar.rb-sidebar {
+                position: fixed !important;
+                left: 0 !important;
+                top: 0;
+                height: 100dvh;
+            }
+
+            .sidebar:not(.rb-sidebar),
+            .admin-workspace .sidebar:not(.rb-sidebar) {
                 position: fixed !important;
                 left: -260px;
                 top: 0;
@@ -244,8 +251,8 @@
             }
 
             .sidebar-toggle-check:checked ~ .sidebar,
-            .sidebar-toggle-check:checked ~ .admin-workspace .sidebar {
-                left: 0;
+            .admin-workspace .sidebar-toggle-check:checked ~ .sidebar {
+                left: 0 !important;
             }
 
             .main-content {
