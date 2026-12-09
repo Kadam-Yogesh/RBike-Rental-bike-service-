@@ -13,6 +13,11 @@
 
         }
 
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
         body {
             margin: 0;
             display: flex;
@@ -231,6 +236,11 @@
             .sidebar {
                 left: -260px;
                 transition: left 0.3s ease;
+                z-index: 1000;
+            }
+
+            .sidebar-toggle-btn {
+                z-index: 1100;
             }
 
             .sidebar-toggle-check:checked ~ .sidebar {
@@ -239,8 +249,11 @@
 
             .main-content {
                 margin-left: 0;
-                padding: 1.5rem;
-                padding-top: 5.5rem; /* Space for the floating button */
+                width: 100%;
+                min-width: 0;
+                box-sizing: border-box;
+                padding: 1rem;
+                padding-top: 4.75rem; /* Space for the floating button */
             }
 
             .top-stats {
