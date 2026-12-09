@@ -1,4 +1,21 @@
 const Bike = require('../models/Bike');
+const User = require('../models/User');
+const { notifyAdminBikeApproval } = require('../services/emailService');
+
+async function sendAdminBikeNotification(bike, owner, isUpdate = false) {
+    try {
+        const admins = await User.find({ role: 'admin' }).select('email').lean();
+        const emails = [...new Set([
+            ...admins.map(a => a.email).filter(Boolean),
+            process.env.ADMIN_EMAIL
+        ].filter(Boolean))];
+        if (emails.length) {
+            await notifyAdminBikeApproval({ adminEmails: emails, bike, owner, isUpdate });
+        }
+    } catch (err) {
+        console.error('Admin bike notification email error:', err.message);
+    }
+}
 
 function normalizeBikeImageUrl(rawUrl) {
     if (typeof rawUrl !== 'string') return '';
@@ -81,6 +98,7 @@ exports.addBike = async (req, res) => {
             message: 'Bike submitted successfully. Awaiting admin approval.',
             bike
         });
+        void sendAdminBikeNotification(bike, req.user, false);
     } catch (error) {
         console.error('Add bike error:', error);
         if (error.name === 'ValidationError') return res.status(400).json({ message: 'Check the bike details, prices and rental policy values.' });
@@ -139,6 +157,10 @@ exports.updateBike = async (req, res) => {
             bike.status = 'pending';
         }
         await bike.save();
+
+        if (req.user.role !== 'admin') {
+            void sendAdminBikeNotification(bike, req.user, true);
+        }
 
         res.json({
             message: req.user.role === 'admin'
