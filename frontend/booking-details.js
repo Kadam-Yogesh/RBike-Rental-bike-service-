@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
-            const message = `Hello, I just booked your bike ${booking.bikeTitle} via RBike!\n\n` +
+            const message = `Hello, I just booked your bike ${booking.bikeTitle} via RBikes!\n\n` +
                             `Booking Details:\n` +
                             `- ID: ${booking._id}\n` +
                             `- Duration: ${booking.duration} ${booking.pricingType}(s)\n` +

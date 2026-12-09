@@ -112,10 +112,10 @@
             <div class="bike-card">
                 <div class="bike-image">
                     <div class="bike-tag">${escapeHtml(bike.category || 'Bike')}</div>
-                    <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(bike.title || 'RBike')}" referrerpolicy="no-referrer">
+                    <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(bike.title || 'RBikes')}" referrerpolicy="no-referrer">
                 </div>
                 <div class="bike-info">
-                    <h3 class="bike-title">${escapeHtml(bike.title || bike.model || 'RBike')}</h3>
+                    <h3 class="bike-title">${escapeHtml(bike.title || bike.model || 'RBikes')}</h3>
                     <div class="bike-specs">
                         <span>${escapeHtml(feature1)}</span>
                         <span>${escapeHtml(feature2)}</span>
@@ -155,10 +155,10 @@
         modalImg.src = normalizeBikeImage(bike.imageUrl) || FALLBACK_SVG;
 
         document.getElementById('modal-bike-category').innerText = bike.category || 'Bike';
-        document.getElementById('modal-bike-title').innerText = bike.title || bike.model || 'RBike';
+        document.getElementById('modal-bike-title').innerText = bike.title || bike.model || 'RBikes';
         document.getElementById('modal-bike-location').innerText = `Location: ${bike.location || 'Pune City'}`;
         document.getElementById('modal-bike-specs').innerText = `${bike.specs?.feature1 || 'Verified condition'} | ${bike.specs?.feature2 || bike.details?.transmission || 'Ready to ride'}`;
-        document.getElementById('modal-owner-name').innerText = `Owner: ${bike.owner?.fullname || 'RBike Fleet'}`;
+        document.getElementById('modal-owner-name').innerText = `Owner: ${bike.owner?.fullname || 'RBikes Fleet'}`;
         document.getElementById('modal-owner-contact').innerText = 'Bike Owner contact';
         document.getElementById('modal-owner-address').style.display = 'none';
 

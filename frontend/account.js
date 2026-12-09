@@ -35,7 +35,7 @@ async function bookings() {
                 message.textContent = 'Payment is awaiting capture. Check the payment status shortly.';
                 return;
             }
-            const result = await window.RBikeCheckout.open({ key: order.keyId, amount: order.amount, currency: order.currency, order_id: order.orderId, name: 'RBiKe', prefill: { name: session.fullname, email: session.email, contact: session.phone || '' }, theme: { color: '#F15A29' } });
+            const result = await window.RBikeCheckout.open({ key: order.keyId, amount: order.amount, currency: order.currency, order_id: order.orderId, name: 'RBikes', prefill: { name: session.fullname, email: session.email, contact: session.phone || '' }, theme: { color: '#F15A29' } });
             const verified = await request('/api/payments/verify', 'POST', result);
             message.textContent = verified.status === 'captured' ? 'Payment confirmed.' : verified.status === 'failed' ? 'Payment failed. You can try again.' : 'Payment is awaiting capture. Check the payment status shortly.';
             await bookings();

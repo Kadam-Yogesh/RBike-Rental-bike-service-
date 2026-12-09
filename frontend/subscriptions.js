@@ -181,7 +181,7 @@
                 key: order.keyId,
                 amount: order.amount,
                 currency: order.currency,
-                name: 'RBiKe',
+                name: 'RBikes',
                 description: order.name,
                 order_id: order.orderId,
                 prefill: { name: memberUser.fullname, email: memberUser.email, contact: memberUser.phone },

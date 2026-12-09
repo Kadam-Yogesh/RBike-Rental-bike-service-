@@ -134,7 +134,7 @@ function createRideCard(r) {
         '<h3 style="margin:0;">' + escapeRideHtml(r.from) + ' &rarr; ' + escapeRideHtml(r.to) + '</h3>' +
         '<p style="color:var(--rs-text-muted); font-size:0.9rem; margin:10px 0;"><i class="fas fa-clock"></i> ' + escapeRideHtml(r.time) + ' | <i class="fas fa-motorcycle"></i> ' + escapeRideHtml(r.bikeDetails?.model || 'Bike') + '</p>' +
         '<div style="display:flex; justify-content:space-between; align-items:center; margin-top:1.5rem;">' +
-            '<div><p style="margin:0; font-size:0.8rem; color:var(--rs-text-muted);">Driver</p><p style="margin:0; font-weight:600;">' + escapeRideHtml(r.driver?.fullname || 'RBike user') + '</p></div>' +
+            '<div><p style="margin:0; font-size:0.8rem; color:var(--rs-text-muted);">Driver</p><p style="margin:0; font-weight:600;">' + escapeRideHtml(r.driver?.fullname || 'RBikes user') + '</p></div>' +
             '<div style="text-align:right;"><p style="margin:0; font-size:1.2rem; font-weight:700; color:var(--rs-primary);">₹' + (Number(r.pricePerSeat) || 0) + '</p><p style="margin:0; font-size:0.7rem; color:var(--rs-text-muted);">per seat</p></div>' +
         '</div>' +
         '<button class="btn-premium" type="button" style="margin-top:1.5rem;" data-ride-id="' + escapeRideHtml(r._id) + '">Request to Join</button>' +

@@ -48,7 +48,7 @@ function fallbackForCategory(category) {
         electric: '<path d="M79 151h146M106 151l24-57h42l28 57M130 94l-9-25h38l-15 25M195 94h21l16 57"/><circle cx="94" cy="153" r="24"/><circle cx="215" cy="153" r="24"/><path d="m161 78-17 28h16l-10 25 30-38h-17z" fill="#08733e" stroke="none"/>',
         bicycle: '<circle cx="94" cy="151" r="25"/><circle cx="215" cy="151" r="25"/><path d="m94 151 42-57 38 57m-38-57h42l37 57m-79-57h-25m25 0 11-20h19"/>'
     };
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" rx="16" fill="#EDF7F0"/><g fill="none" stroke="#0E7A45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${paths[type]}</g><text x="160" y="34" text-anchor="middle" fill="#0B2E22" font-family="Inter,sans-serif" font-size="16" font-weight="700">RBike</text></svg>`;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200"><rect width="320" height="200" rx="16" fill="#EDF7F0"/><g fill="none" stroke="#0E7A45" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${paths[type]}</g><text x="160" y="34" text-anchor="middle" fill="#0B2E22" font-family="Inter,sans-serif" font-size="16" font-weight="700">RBikes</text></svg>`;
     return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
@@ -89,10 +89,10 @@ function showcaseBikeCard(bike) {
     return `<article class="bike-card showcase-bike-card" data-bike-id="${id}">
         <span class="showcase-ribbon">${escapeHtml(badgeText)}</span>
         <div class="showcase-image-wrap">
-            <img data-category="${escapeHtml(bike.category)}" src="${imageSrc}" alt="${escapeHtml(bike.title || 'RBike')}" referrerpolicy="no-referrer" loading="eager">
+            <img data-category="${escapeHtml(bike.category)}" src="${imageSrc}" alt="${escapeHtml(bike.title || 'RBikes')}" referrerpolicy="no-referrer" loading="eager">
         </div>
         <div class="showcase-card-body">
-            <h3 class="showcase-bike-title">${escapeHtml(bike.title || bike.model || 'RBike bike')}</h3>
+            <h3 class="showcase-bike-title">${escapeHtml(bike.title || bike.model || 'RBikes bike')}</h3>
             <p class="showcase-bike-meta">${escapeHtml(subtitle)}</p>
             <div class="showcase-card-footer">
                 <div class="showcase-price-block">
@@ -352,7 +352,7 @@ async function fetchAvailableRides(token) {
         }
         container.innerHTML = rides.map(ride => {
             const alreadyRequested = requestedRideIds.has(String(ride._id));
-            return '<article class="booking-item shared-ride-item"><div class="booking-details"><h4>' + escapeHtml(ride.from) + ' to ' + escapeHtml(ride.to) + '</h4><p>Driver: ' + escapeHtml(ride.driver?.fullname || 'RBike user') + '</p><p>' + new Date(ride.date).toLocaleDateString() + ' at ' + escapeHtml(ride.time) + ' · ' + escapeHtml(ride.bikeDetails?.model || 'Bike') + '</p><p>' + (Number(ride.seatsAvailable) || 0) + ' seat available · ' + money(ride.pricePerSeat) + ' per passenger</p></div><div class="ride-action-area"><span class="booking-status status-open">Open</span><button type="button" class="primary-action ride-book-action" data-ride-id="' + escapeHtml(ride._id) + '" ' + (alreadyRequested ? 'disabled' : '') + '>' + (alreadyRequested ? 'Request sent' : 'Request to join') + '</button></div></article>';
+            return '<article class="booking-item shared-ride-item"><div class="booking-details"><h4>' + escapeHtml(ride.from) + ' to ' + escapeHtml(ride.to) + '</h4><p>Driver: ' + escapeHtml(ride.driver?.fullname || 'RBikes user') + '</p><p>' + new Date(ride.date).toLocaleDateString() + ' at ' + escapeHtml(ride.time) + ' · ' + escapeHtml(ride.bikeDetails?.model || 'Bike') + '</p><p>' + (Number(ride.seatsAvailable) || 0) + ' seat available · ' + money(ride.pricePerSeat) + ' per passenger</p></div><div class="ride-action-area"><span class="booking-status status-open">Open</span><button type="button" class="primary-action ride-book-action" data-ride-id="' + escapeHtml(ride._id) + '" ' + (alreadyRequested ? 'disabled' : '') + '>' + (alreadyRequested ? 'Request sent' : 'Request to join') + '</button></div></article>';
         }).join('');
         container.querySelectorAll('[data-ride-id]').forEach(button => button.addEventListener('click', () => requestDashboardRide(button, token)));
     } catch (error) {

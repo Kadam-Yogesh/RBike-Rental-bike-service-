@@ -40,7 +40,7 @@ function choosePortal(portal, mode = 'register') {
     el('portal-benefits').replaceChildren(...data.benefits.map(value => { const li = document.createElement('li'); li.textContent = value; return li; }));
     el('login-heading').textContent = `${data.name} login`;
     el('register-heading').textContent = portal === 'partner' ? 'Create a Bike Owner account' : 'Create your User account';
-    el('registration-description').textContent = portal === 'partner' ? 'Register first, then submit your Bike Owner application after login.' : 'Join RBike to book bikes and shared rides.';
+    el('registration-description').textContent = portal === 'partner' ? 'Register first, then submit your Bike Owner application after login.' : 'Join RBikes to book bikes and shared rides.';
     el('auth-tabs').hidden = portal === 'admin';
     el('admin-help').hidden = portal !== 'admin';
     el('registration-terms').href = portal === 'partner' ? 'terms-owner.html' : 'terms-user.html';
