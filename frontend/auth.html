@@ -14,29 +14,30 @@
     <link rel="icon" type="image/png" href="Rbikes_Logo.png">
     <style>
         @media (max-width: 768px) {
-            .auth-shell { padding: 12px 14px 24px !important; }
-            .auth-hero { margin-bottom: 10px !important; }
-            .auth-hero h1 { font-size: 1.45rem !important; margin: 4px 0 !important; }
-            .auth-hero p { display: none !important; }
-            .portal-grid {
+            .auth-main { padding: 12px 14px 24px !important; }
+            .auth-heading { margin-bottom: 10px !important; }
+            .auth-heading .eyebrow,
+            .auth-heading p { display: none !important; }
+            .auth-heading h1 { font-size: 1.35rem !important; margin: 0 !important; }
+            .portal-selector {
                 display: grid !important;
                 grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
                 gap: 8px !important;
                 margin-bottom: 12px !important;
             }
-            .portal-card {
-                padding: 10px 8px !important;
+            .portal-option {
+                padding: 10px 6px !important;
                 min-height: 0 !important;
                 justify-content: center !important;
                 text-align: center !important;
             }
-            .portal-card .portal-icon,
-            .portal-card p,
-            .portal-card .portal-check { display: none !important; }
-            .portal-card strong { font-size: 0.88rem !important; }
-            .auth-aside { display: none !important; }
-            .auth-card { grid-template-columns: 1fr !important; }
-            .auth-panel { padding: 16px !important; }
+            .portal-option .role-icon,
+            .portal-option .option-check { display: none !important; }
+            .portal-option strong { display: block !important; font-size: 0.85rem !important; }
+            .portal-option small { display: block !important; font-size: 0.68rem !important; line-height: 1.2 !important; margin-top: 2px !important; opacity: 0.85; }
+            .portal-story { display: none !important; }
+            .portal-workspace { grid-template-columns: 1fr !important; }
+            .portal-form-panel { padding: 16px !important; }
             .auth-tabs { margin-bottom: 12px !important; }
             .auth-form h2 { font-size: 1.25rem !important; margin-bottom: 4px !important; }
             .auth-form > p { margin-bottom: 12px !important; font-size: 0.85rem !important; }

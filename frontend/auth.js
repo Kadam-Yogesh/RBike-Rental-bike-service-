@@ -196,4 +196,4 @@ el('login-form').addEventListener('submit', event => {
 
 const params = new URLSearchParams(location.search);
 const requestedPortal = params.get('role');
-if (portals[requestedPortal]) choosePortal(requestedPortal, params.get('mode') === 'login' ? 'login' : 'register');
+if (portals[requestedPortal]) choosePortal(requestedPortal, params.get('mode') === 'register' ? 'register' : 'login');
