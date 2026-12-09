@@ -84,12 +84,97 @@ document.querySelectorAll('.password-toggle').forEach(button => button.addEventL
     button.setAttribute('aria-label', `${visible ? 'Show' : 'Hide'} password`);
 }));
 
+let emailVerified = false;
+let verifiedEmail = '';
+
+const setOtpStatus = (text, ok = false) => {
+    const statusEl = el('otp-status');
+    if (!statusEl) return;
+    statusEl.textContent = text;
+    statusEl.style.color = ok ? '#15803d' : '#b91c1c';
+};
+
+el('reg-email').addEventListener('input', () => {
+    const current = el('reg-email').value.trim().toLowerCase();
+    if (current !== verifiedEmail) {
+        emailVerified = false;
+        verifiedEmail = '';
+        setOtpStatus('');
+    }
+});
+
+el('send-otp-btn').addEventListener('click', async () => {
+    const email = el('reg-email').value.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setOtpStatus('Enter a valid email address first.');
+        return;
+    }
+    const btn = el('send-otp-btn');
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+    try {
+        const res = await fetch('/api/auth/send-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Failed to send OTP');
+        el('otp-group').style.display = 'block';
+        setOtpStatus(data.message || 'OTP sent to your email.', true);
+        el('reg-otp').focus();
+    } catch (err) {
+        setOtpStatus(err.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Resend OTP';
+    }
+});
+
+el('verify-otp-btn').addEventListener('click', async () => {
+    const email = el('reg-email').value.trim().toLowerCase();
+    const otp = el('reg-otp').value.trim();
+    if (!/^\d{6}$/.test(otp)) {
+        setOtpStatus('Enter the 6-digit OTP.');
+        return;
+    }
+    const btn = el('verify-otp-btn');
+    btn.disabled = true;
+    btn.textContent = 'Verifying...';
+    try {
+        const res = await fetch('/api/auth/verify-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, otp })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Invalid OTP');
+        emailVerified = true;
+        verifiedEmail = email;
+        el('otp-group').style.display = 'none';
+        setOtpStatus('Email verified ✓', true);
+    } catch (err) {
+        setOtpStatus(err.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify OTP';
+    }
+});
+
 el('register-form').addEventListener('submit', event => {
     event.preventDefault();
     if (!selectedPortal || selectedPortal === 'admin') return;
     const email = el('reg-email').value.trim().toLowerCase();
+    if (!emailVerified || verifiedEmail !== email) {
+        message('Please verify your email with the OTP before creating an account.', true);
+        return;
+    }
     void submit(event.currentTarget, 'register', { fullname: el('reg-name').value.trim(), email, phone: el('reg-phone').value.trim(), address: el('reg-address').value.trim(), password: el('reg-password').value, accountType: portals[selectedPortal].accountType, termsAccepted: el('terms-checkbox').checked }, () => {
         el('register-form').reset();
+        emailVerified = false;
+        verifiedEmail = '';
+        setOtpStatus('');
+        el('otp-group').style.display = 'none';
         el('login-identifier').value = email;
         switchAuthTab('login');
         message(selectedPortal === 'partner' ? 'Bike Owner account created. Log in to submit your application.' : 'Account created. Log in to book your first ride.');

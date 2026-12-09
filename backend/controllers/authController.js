@@ -1,5 +1,69 @@
 const User = require('../models/User');
+const EmailOtp = require('../models/EmailOtp');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
+const nodemailer = require('nodemailer');
+
+const hashOtp = (otp) => crypto.createHash('sha256').update(String(otp)).digest('hex');
+
+const sendOtpEmail = async (email, otp) => {
+    const subject = 'RBike Email Verification OTP';
+    const text = `Your RBike verification code is ${otp}. It expires in 10 minutes.`;
+    const html = `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:20px;">
+        <h2 style="color:#166534;">RBike Email Verification</h2>
+        <p>Use the following OTP to verify your email address:</p>
+        <div style="font-size:28px;font-weight:bold;letter-spacing:6px;padding:14px 20px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;display:inline-block;color:#14532d;">${otp}</div>
+        <p style="color:#52525b;font-size:13px;margin-top:16px;">This code expires in 10 minutes. If you did not request this, please ignore this email.</p>
+    </div>`;
+
+    if (process.env.RESEND_API_KEY) {
+        const res = await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                from: process.env.RESEND_FROM || 'RBike <onboarding@resend.dev>',
+                to: [email],
+                subject,
+                text,
+                html
+            })
+        });
+        if (!res.ok) {
+            const errBody = await res.text();
+            throw new Error(`Resend API error (${res.status}): ${errBody}`);
+        }
+        return { sentViaSmtp: true };
+    }
+
+    const host = process.env.SMTP_HOST;
+    const port = Number(process.env.SMTP_PORT || 587);
+    const user = process.env.SMTP_USER;
+    const pass = process.env.SMTP_PASS;
+
+    if (!host || !user || !pass) {
+        console.log(`[RBike OTP] Email provider not configured. OTP for ${email}: ${otp}`);
+        return { sentViaSmtp: false };
+    }
+
+    const transporter = nodemailer.createTransport({
+        host,
+        port,
+        secure: port === 465,
+        auth: { user, pass }
+    });
+
+    await transporter.sendMail({
+        from: process.env.SMTP_FROM || `"RBike" <${user}>`,
+        to: email,
+        subject,
+        text,
+        html
+    });
+    return { sentViaSmtp: true };
+};
 
 // Generate JWT Token
 const generateToken = (id) => {
@@ -42,6 +106,16 @@ exports.register = async (req, res) => {
             return res.status(400).json({ message: 'User with this email or phone already exists' });
         }
 
+        // Verify email OTP
+        const verifiedOtp = await EmailOtp.findOne({
+            email,
+            verified: true,
+            expiresAt: { $gt: new Date() }
+        });
+        if (!verifiedOtp) {
+            return res.status(400).json({ message: 'Please verify your email with the OTP before registering.' });
+        }
+
         // Create user
         const user = await User.create({
             fullname,
@@ -53,6 +127,8 @@ exports.register = async (req, res) => {
             termsAccepted: true,
             acceptedAt: new Date()
         });
+
+        await EmailOtp.deleteMany({ email });
 
         if (user) {
             res.status(201).json({
@@ -119,5 +195,80 @@ exports.login = async (req, res) => {
     } catch (error) {
         console.error('Login Error:', error);
         res.status(500).json({ message: error.message });
+    }
+};
+
+// @desc    Send email OTP for registration
+// @route   POST /api/auth/send-otp
+// @access  Public
+exports.sendOtp = async (req, res) => {
+    try {
+        const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({ message: 'Enter a valid email address.' });
+        }
+
+        const existingUser = await User.findOne({ email });
+        if (existingUser) {
+            return res.status(400).json({ message: 'An account with this email already exists.' });
+        }
+
+        const otp = String(crypto.randomInt(100000, 1000000));
+        await EmailOtp.deleteMany({ email });
+        await EmailOtp.create({
+            email,
+            otpHash: hashOtp(otp),
+            verified: false,
+            attempts: 0,
+            expiresAt: new Date(Date.now() + 10 * 60 * 1000)
+        });
+
+        const { sentViaSmtp } = await sendOtpEmail(email, otp);
+        res.json({
+            message: sentViaSmtp
+                ? 'OTP sent to your email address.'
+                : 'OTP generated (check server logs — SMTP is not configured).'
+        });
+    } catch (error) {
+        console.error('Send OTP Error:', error);
+        res.status(500).json({ message: 'Failed to send OTP. Please try again.' });
+    }
+};
+
+// @desc    Verify email OTP for registration
+// @route   POST /api/auth/verify-otp
+// @access  Public
+exports.verifyOtp = async (req, res) => {
+    try {
+        const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+        const otp = typeof req.body.otp === 'string' ? req.body.otp.trim() : '';
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(otp)) {
+            return res.status(400).json({ message: 'Enter a valid email and 6-digit OTP.' });
+        }
+
+        const record = await EmailOtp.findOne({ email }).sort({ _id: -1 });
+        if (!record || record.expiresAt <= new Date()) {
+            return res.status(400).json({ message: 'OTP expired or not found. Please request a new one.' });
+        }
+
+        if (record.attempts >= 5) {
+            return res.status(429).json({ message: 'Too many invalid attempts. Please request a new OTP.' });
+        }
+
+        if (record.otpHash !== hashOtp(otp)) {
+            record.attempts += 1;
+            await record.save();
+            return res.status(400).json({ message: 'Invalid OTP. Please try again.' });
+        }
+
+        record.verified = true;
+        record.expiresAt = new Date(Date.now() + 15 * 60 * 1000);
+        await record.save();
+
+        res.json({ verified: true, message: 'Email verified successfully.' });
+    } catch (error) {
+        console.error('Verify OTP Error:', error);
+        res.status(500).json({ message: 'Failed to verify OTP.' });
     }
 };
