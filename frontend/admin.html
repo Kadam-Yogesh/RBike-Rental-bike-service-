@@ -232,17 +232,19 @@
                 transform: translateY(-7.5px) rotate(-45deg);
             }
 
-            .sidebar {
+            .sidebar,
+            .admin-workspace .sidebar {
+                position: fixed !important;
                 left: -260px;
+                top: 0;
+                height: 100vh;
+                width: var(--admin-sidebar-width);
                 transition: left 0.3s ease;
                 z-index: 1000;
             }
 
-            .sidebar-toggle-btn {
-                z-index: 1100;
-            }
-
-            .sidebar-toggle-check:checked ~ .sidebar {
+            .sidebar-toggle-check:checked ~ .sidebar,
+            .sidebar-toggle-check:checked ~ .admin-workspace .sidebar {
                 left: 0;
             }
 
