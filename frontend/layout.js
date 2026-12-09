@@ -75,7 +75,7 @@
     nav.id = 'navbar';
     nav.setAttribute('aria-label', 'Main navigation');
     nav.innerHTML = `
-      <a class="rb-brand" href="index.html" aria-label="RBike home"><img src="Rbikes_Logo.png" alt="RBike" class="rb-brand-logo" style="width:32px;height:32px;border-radius:8px;object-fit:contain;"><span>RB<span class="rb-brand-accent">ike</span></span></a>
+      <a class="rb-brand" href="index.html" aria-label="RBike home"><img src="Rbikes_Logo.png" alt="RBike" class="rb-brand-logo" style="width:44px;height:44px;border-radius:8px;object-fit:contain;"><span>RB<span class="rb-brand-accent">ike</span></span></a>
       <div class="rb-public-links">
         <a href="index.html">Home</a><a href="bikes.html">Find a bike</a><a href="ride-sharing.html">Ride sharing</a><a href="subscriptions.html">Memberships</a>
       </div>
@@ -120,7 +120,7 @@
       return `<a href="${href}"${current ? ' class="active" aria-current="page"' : ''}>${icon(iconName)}<span>${label}</span></a>`;
     }).join('');
     sidebar.innerHTML = `
-      <a class="rb-brand" href="${roleHome}"><img src="Rbikes_Logo.png" alt="RBike" class="rb-brand-logo" style="width:32px;height:32px;border-radius:8px;object-fit:contain;"><span>RB<span class="rb-brand-accent">ike</span></span></a>
+      <a class="rb-brand" href="${roleHome}"><img src="Rbikes_Logo.png" alt="RBike" class="rb-brand-logo" style="width:44px;height:44px;border-radius:8px;object-fit:contain;"><span>RB<span class="rb-brand-accent">ike</span></span></a>
       <span class="rb-sidebar-label">${role === 'admin' ? 'Platform' : role === 'partner' ? 'Bike Owner space' : 'User space'}</span>
       <nav class="rb-sidebar-nav sidebar-menu" aria-label="Workspace">${navItems}</nav>
       <div class="rb-sidebar-bottom">
@@ -172,7 +172,7 @@
     nodes.forEach(node => content.append(node));
     body.append(content);
     const footer = element('footer', 'rb-public-footer');
-    footer.innerHTML = `<div class="rb-footer-inner"><div><a class="rb-brand" href="index.html"><img src="Rbikes_Logo.png" alt="RBike" class="rb-brand-logo" style="width:32px;height:32px;border-radius:8px;object-fit:contain;"><span>RB<span class="rb-brand-accent">ike</span></span></a><p>Simple rides. A more connected city.</p></div><div class="rb-footer-links"><a href="bikes.html">Find a bike</a><a href="ride-sharing.html">Ride sharing</a><a href="terms-user.html">User terms</a><a href="terms-owner.html">Bike Owner terms</a></div><small>© ${new Date().getFullYear()} RBike</small></div>`;
+    footer.innerHTML = `<div class="rb-footer-inner"><div><a class="rb-brand" href="index.html"><img src="Rbikes_Logo.png" alt="RBike" class="rb-brand-logo" style="width:44px;height:44px;border-radius:8px;object-fit:contain;"><span>RB<span class="rb-brand-accent">ike</span></span></a><p>Simple rides. A more connected city.</p></div><div class="rb-footer-links"><a href="bikes.html">Find a bike</a><a href="ride-sharing.html">Ride sharing</a><a href="terms-user.html">User terms</a><a href="terms-owner.html">Bike Owner terms</a></div><small>© ${new Date().getFullYear()} RBike</small></div>`;
     body.append(footer);
   }
 
