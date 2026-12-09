@@ -175,7 +175,9 @@ exports.login = async (req, res) => {
         if (user && (await user.comparePassword(password))) {
             const accountPortal = getPortal(user);
             if (requestedPortal !== undefined && requestedPortal !== accountPortal) {
-                return res.status(403).json({ message: `This account belongs to the ${accountPortal} portal. Please choose that option to sign in.`, portal: accountPortal });
+                const portalLabels = { rider: 'User', partner: 'Bike Owner', admin: 'Admin' };
+                const label = portalLabels[accountPortal] || accountPortal;
+                return res.status(403).json({ message: `This account is registered as a ${label}. Please use the ${label} portal to sign in.`, portal: accountPortal });
             }
             res.json({
                 _id: user._id,
