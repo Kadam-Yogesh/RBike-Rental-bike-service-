@@ -28,7 +28,7 @@ exports.getBikes = async (req, res) => {
         const bikes = await Bike.find({ 
             isAvailable: true, 
             status: 'approved' 
-        }).populate('owner', 'fullname email phone address');
+        }).sort({ createdAt: -1, _id: -1 }).populate('owner', 'fullname email phone address');
         res.json(bikes.map(serializeBike));
     } catch (error) {
         console.error('Fetch bikes error:', error);
@@ -113,6 +113,35 @@ exports.getBikeById = async (req, res) => {
     } catch (error) {
         console.error('Fetch bike detail error:', error);
         res.status(500).json({ message: 'Server Error' });
+    }
+};
+
+// @desc    Update bike details (resubmits for admin approval)
+// @route   PUT /api/bikes/:id
+// @access  Private/Partner
+exports.updateBike = async (req, res) => {
+    try {
+        const bike = await Bike.findById(req.params.id);
+        if (!bike) return res.status(404).json({ message: 'Bike not found' });
+        if (String(bike.owner) !== String(req.user._id) && req.user.role !== 'admin') {
+            return res.status(403).json({ message: 'You can only edit your own bikes.' });
+        }
+
+        const editableFields = ['title', 'bikeNumber', 'model', 'category', 'location', 'pricing', 'imageUrl', 'specs', 'details', 'rentalPolicy', 'pickup'];
+        for (const field of editableFields) {
+            if (req.body[field] !== undefined) {
+                bike[field] = req.body[field];
+            }
+        }
+
+        // Every update requires admin approval before going live again
+        bike.status = 'pending';
+        await bike.save();
+
+        res.json({ message: 'Bike updated and submitted for admin approval.', bike: serializeBike(bike) });
+    } catch (error) {
+        console.error('Update bike error:', error);
+        res.status(500).json({ message: 'Failed to update bike.' });
     }
 };
 

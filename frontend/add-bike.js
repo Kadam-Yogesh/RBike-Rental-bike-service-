@@ -10,6 +10,33 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('add-bike-form');
 
     const API_BASE_URL = window.location.origin;
+    const editId = new URLSearchParams(window.location.search).get('edit');
+
+    if (editId) {
+        const submitBtn = form.querySelector('button[type="submit"]');
+        if (submitBtn) submitBtn.textContent = 'Update & Submit for Approval';
+        fetch(`${API_BASE_URL}/api/bikes/${encodeURIComponent(editId)}`, {
+            headers: { Authorization: `Bearer ${user.token}` }
+        })
+            .then(r => r.json())
+            .then(bike => {
+                if (!bike || !bike._id) return;
+                document.getElementById('title').value = bike.title || '';
+                document.getElementById('bikeNumber').value = bike.bikeNumber || '';
+                document.getElementById('model').value = bike.model || '';
+                document.getElementById('category').value = bike.category || '';
+                document.getElementById('transmission').value = bike.details?.transmission || '';
+                document.getElementById('imageUrl').value = bike.imageUrl || '';
+                document.getElementById('location').value = bike.location || '';
+                document.getElementById('h-price').value = bike.pricing?.hourly ?? '';
+                document.getElementById('d-price').value = bike.pricing?.daily ?? '';
+                document.getElementById('w-price').value = bike.pricing?.weekly ?? '';
+                document.getElementById('m-price').value = bike.pricing?.monthly ?? '';
+                document.getElementById('spec1').value = bike.specs?.feature1 || '';
+                document.getElementById('spec2').value = bike.specs?.feature2 || '';
+            })
+            .catch(err => console.error('Failed to load bike for edit:', err));
+    }
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -43,8 +70,10 @@ document.addEventListener('DOMContentLoaded', () => {
         };
 
         try {
-            const photo = document.getElementById("bikePhoto").files[0]; if (photo) { const data = new FormData(); data.append("photo", photo); const uploaded = await fetch("/api/bike-photos", { method: "POST", headers: { Authorization: `Bearer ${user.token}` }, body: data }); const result = await uploaded.json(); if (!uploaded.ok) throw Error(result.message); bikeData.imageUrl = result.imageUrl; } if (!bikeData.imageUrl) throw Error("Upload a bike photo or provide an HTTPS image URL."); const response = await fetch(`${API_BASE_URL}/api/bikes/add`, {
-                method: 'POST',
+            const photo = document.getElementById("bikePhoto").files[0]; if (photo) { const data = new FormData(); data.append("photo", photo); const uploaded = await fetch("/api/bike-photos", { method: "POST", headers: { Authorization: `Bearer ${user.token}` }, body: data }); const result = await uploaded.json(); if (!uploaded.ok) throw Error(result.message); bikeData.imageUrl = result.imageUrl; } if (!bikeData.imageUrl) throw Error("Upload a bike photo or provide an HTTPS image URL.");
+            const endpoint = editId ? `${API_BASE_URL}/api/bikes/${encodeURIComponent(editId)}` : `${API_BASE_URL}/api/bikes/add`;
+            const response = await fetch(endpoint, {
+                method: editId ? 'PUT' : 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${user.token}`
@@ -55,8 +84,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const result = await response.json();
 
             if (response.ok) {
-                alert('Success! Your bike has been submitted for approval.');
-                window.location.href = `listing-receipt.html?id=${result.bike._id}`;
+                if (editId) {
+                    alert('Bike updated and submitted for admin approval.');
+                    window.location.href = user.portal === 'admin' ? 'admin.html' : 'partner.html';
+                } else {
+                    alert('Success! Your bike has been submitted for approval.');
+                    window.location.href = `listing-receipt.html?id=${result.bike._id}`;
+                }
             } else {
                 alert(result.message || 'Error submitting bike');
             }

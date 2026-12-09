@@ -59,6 +59,7 @@ async function owner() {
         const row = item(root); text(row, 'h3', bike.title); text(row, 'p', `${bike.status} · ${bike.location} · ₹${bike.pricing.daily}/day`);
         if (/^https:\/\//.test(bike.imageUrl) || /^\/bike-photos\//.test(bike.imageUrl)) { const image = document.createElement('img'); image.src = bike.imageUrl; image.alt = bike.title; row.append(image); }
         action(row, bike.isAvailable ? 'Pause availability' : 'Make available', async () => { await request(`/api/account/bikes/${bike._id}/availability`, 'PATCH', { isAvailable: !bike.isAvailable }); await owner(); });
+        action(row, 'Edit details', () => { window.location.href = `add-bike.html?edit=${encodeURIComponent(bike._id)}`; });
     }
     const list = document.getElementById('owner-bookings'); list.replaceChildren();
     if (!overview.bookings.length) text(list, 'p', 'Rental requests will appear here.');
