@@ -42,6 +42,29 @@
             .auth-form h2 { font-size: 1.25rem !important; margin-bottom: 4px !important; }
             .auth-form > p { margin-bottom: 12px !important; font-size: 0.85rem !important; }
         }
+        .password-wrap { position: relative; display: flex; align-items: center; }
+        .password-wrap input { width: 100%; padding-right: 42px !important; }
+        .password-toggle {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent !important;
+            border: none !important;
+            padding: 6px !important;
+            margin: 0 !important;
+            border-radius: 6px;
+            color: #64748b !important;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: auto !important;
+            min-height: 0 !important;
+            box-shadow: none !important;
+        }
+        .password-toggle:hover { background: rgba(22, 101, 52, 0.08) !important; color: #166534 !important; }
+        .password-toggle svg { width: 18px; height: 18px; display: block; }
     </style>
 </head>
 <body class="auth-page">
@@ -68,7 +91,7 @@
                 <form id="login-form" class="auth-form">
                     <h2 id="login-heading">Welcome back</h2><p id="login-description">Sign in to continue your journey.</p>
                     <div class="input-group"><label for="login-identifier">Email or phone number</label><input id="login-identifier" autocomplete="username" required placeholder="you@example.com"></div>
-                    <div class="input-group"><label for="login-password">Password</label><div class="password-wrap"><input type="password" id="login-password" autocomplete="current-password" required placeholder="Enter your password"><button type="button" class="password-toggle" data-target="login-password" aria-label="Show password">Show</button></div></div>
+                    <div class="input-group"><label for="login-password">Password</label><div class="password-wrap"><input type="password" id="login-password" autocomplete="current-password" required placeholder="Enter your password"><button type="button" class="password-toggle" data-target="login-password" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
                     <button type="submit" class="btn auth-btn">Login</button>
                     <p id="admin-help" class="portal-note" hidden>Use your assigned administrator account. Public admin registration is disabled.</p>
                 </form>
@@ -92,7 +115,7 @@
                     </div>
                     <div class="input-group"><label for="reg-phone">Phone number</label><input type="tel" id="reg-phone" autocomplete="tel" pattern="[+]?[0-9]{10,15}" required placeholder="Your mobile number"></div>
                     <div class="input-group"><label for="reg-address">Address <small>(optional)</small></label><input id="reg-address" autocomplete="street-address" placeholder="Street, city and state"></div>
-                    <div class="input-group"><label for="reg-password">Password</label><div class="password-wrap"><input type="password" id="reg-password" autocomplete="new-password" minlength="6" maxlength="128" required placeholder="At least 6 characters"><button type="button" class="password-toggle" data-target="reg-password" aria-label="Show password">Show</button></div></div>
+                    <div class="input-group"><label for="reg-password">Password</label><div class="password-wrap"><input type="password" id="reg-password" autocomplete="new-password" minlength="6" maxlength="128" required placeholder="At least 6 characters"><button type="button" class="password-toggle" data-target="reg-password" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
                     <div class="checkbox-group"><input type="checkbox" id="terms-checkbox" required><label for="terms-checkbox">I agree to the <a id="registration-terms" href="terms-user.html" target="_blank" rel="noopener">Terms &amp; Conditions</a></label></div>
                     <button type="submit" class="btn auth-btn">Create account</button>
                 </form>
