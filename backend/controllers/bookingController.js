@@ -1,6 +1,8 @@
 const Booking = require('../models/Booking');
 const Bike = require('../models/Bike');
+const User = require('../models/User');
 const { passengerPrice } = require('../services/subscriptions');
+const { getAdminEmails, notifyAdminNewBooking } = require('../services/emailService');
 
 // @desc    Create a new booking
 // @route   POST /api/bookings
@@ -64,6 +66,9 @@ exports.createBooking = async (req, res) => {
         bookingResponse.bikeTitle = bike.title;
 
         res.status(201).json(bookingResponse);
+        getAdminEmails(User)
+            .then(adminEmails => adminEmails.length && notifyAdminNewBooking({ adminEmails, booking, user: req.user, bike }))
+            .catch(err => console.error('Admin booking notification error:', err.message));
     } catch (error) {
         console.error('Booking Error:', error);
         res.status(500).json({ message: error.message || 'Server Error' });
