@@ -80,7 +80,7 @@ exports.createBooking = async (req, res) => {
 // @access  Private
 exports.getUserBookings = async (req, res) => {
     try {
-        const bookings = await Booking.find({ user: req.user._id }).populate('bike');
+        const bookings = await Booking.find({ user: req.user._id }).sort({ createdAt: -1 }).populate('bike');
         res.json(bookings);
     } catch (error) {
         console.error('Fetch Bookings Error:', error);
@@ -106,11 +106,11 @@ exports.getBookingById = async (req, res) => {
             return res.status(404).json({ message: 'Booking not found' });
         }
 
-        // Security check: Only the user who booked or the owner can see the details
+        // Security check: Only the user who booked, the bike owner, or an admin can see the details
         if (booking.user?._id.toString() !== req.user._id.toString() && 
             booking.bike?.owner?._id.toString() !== req.user._id.toString() &&
             req.user.role !== 'admin') {
-            return res.status(401).json({ message: 'Not authorized' });
+            return res.status(403).json({ message: 'Forbidden: you do not have access to this booking agreement.' });
         }
 
         res.json(booking);
