@@ -44,27 +44,32 @@
         }
         .password-wrap { position: relative; display: flex; align-items: center; }
         .password-wrap input { width: 100%; padding-right: 42px !important; }
-        .password-toggle {
-            position: absolute;
-            right: 8px;
-            top: 50%;
-            transform: translateY(-50%);
+        .password-toggle,
+        .password-toggle:hover,
+        .password-toggle:active,
+        .password-toggle:focus {
+            position: absolute !important;
+            right: 8px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            transition: none !important;
             background: transparent !important;
             border: none !important;
-            padding: 6px !important;
+            padding: 0 !important;
             margin: 0 !important;
-            border-radius: 6px;
+            width: 32px !important;
+            height: 32px !important;
+            min-height: 0 !important;
             color: #64748b !important;
             cursor: pointer;
-            display: inline-flex;
+            display: inline-flex !important;
             align-items: center;
             justify-content: center;
-            width: auto !important;
-            min-height: 0 !important;
             box-shadow: none !important;
+            outline: none;
         }
-        .password-toggle:hover { background: rgba(22, 101, 52, 0.08) !important; color: #166534 !important; }
-        .password-toggle svg { width: 18px; height: 18px; display: block; }
+        .password-toggle:hover { color: #166534 !important; }
+        .password-toggle svg { width: 18px; height: 18px; display: block; flex-shrink: 0; }
     </style>
 </head>
 <body class="auth-page">
