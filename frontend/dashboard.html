@@ -17,6 +17,43 @@
     <link rel="stylesheet" href="css/base.css" data-rb-system="base">
     <link rel="stylesheet" href="css/components.css" data-rb-system="components">
     <link rel="icon" type="image/png" href="Rbikes_Logo.png">
+    <style>
+        .compact-rides-section { margin-bottom: 20px !important; }
+        .compact-rides-section .section-heading { margin-bottom: 10px !important; }
+        .compact-rides-section .section-heading h2 { font-size: 1.15rem !important; margin: 2px 0 0 !important; }
+        #my-joined-rides-container .booking-item,
+        #available-shared-rides-container .booking-item {
+            padding: 10px 14px !important;
+            border-radius: 12px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            gap: 12px !important;
+            flex-wrap: wrap !important;
+        }
+        #my-joined-rides-container .booking-details h4,
+        #available-shared-rides-container .booking-details h4 {
+            margin: 0 0 3px !important;
+            font-size: 0.95rem !important;
+        }
+        #my-joined-rides-container .booking-details p,
+        #available-shared-rides-container .booking-details p {
+            margin: 0 10px 0 0 !important;
+            font-size: 0.78rem !important;
+            line-height: 1.35 !important;
+            display: inline-block !important;
+        }
+        #my-joined-rides-container .booking-status,
+        #available-shared-rides-container .booking-status {
+            padding: 4px 10px !important;
+            font-size: 0.75rem !important;
+        }
+        #available-shared-rides-container .btn,
+        #my-joined-rides-container .btn {
+            padding: 7px 14px !important;
+            font-size: 0.82rem !important;
+        }
+    </style>
 </head>
 
 <body class="workspace rider-workspace dashboard-page">
@@ -82,7 +119,7 @@
                 <span class="quick-action-cta">Find Ride <span aria-hidden="true">↗</span></span>
             </a>
         </section>
-        <section class="workspace-section" aria-label="Rides you joined">
+        <section class="workspace-section compact-rides-section" aria-label="Rides you joined">
             <div class="section-heading">
                 <div><span class="muted-label">SHARED MOBILITY</span>
                     <h2>Rides you joined</h2>
@@ -93,7 +130,7 @@
                 <div class="loading-card">Loading shared rides...</div>
             </div>
         </section>
-        <section class="workspace-section">
+        <section class="workspace-section compact-rides-section">
             <div class="section-heading">
                 <div><span class="muted-label">SHARED MOBILITY</span>
                     <h2>Rides you can book</h2>
