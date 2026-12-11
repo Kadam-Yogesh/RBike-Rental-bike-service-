@@ -64,7 +64,7 @@
             <div class="header-actions"><a class="avatar" id="nav-user-indicator" href="account.html"
                     aria-label="Open profile">R</a></div>
         </header>
-        <section class="dashboard-top-hub" aria-label="Shared ride actions and joined rides">
+        <section class="dashboard-top-hub" aria-label="Quick actions" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:28px;">
             <a class="quick-action-card quick-action-card--secondary" href="ride-sharing.html?tab=offer">
                 <div class="quick-action-copy">
                     <span class="muted-label">SHARE YOUR ROUTE</span>
@@ -73,16 +73,32 @@
                 </div>
                 <span class="quick-action-cta">Publish Ride <span aria-hidden="true">↗</span></span>
             </a>
-            <div class="top-joined-panel">
-                <div class="section-heading">
-                    <div><span class="muted-label">SHARED MOBILITY</span>
-                        <h2>Rides you joined</h2>
-                    </div><a href="ride-sharing.html" class="section-link">Find a ride <span
-                            aria-hidden="true">↗</span></a>
+            <a class="quick-action-card quick-action-card--secondary" href="ride-sharing.html">
+                <div class="quick-action-copy">
+                    <span class="muted-label">SHARED MOBILITY</span>
+                    <strong>Find Ride</strong>
+                    <p>Browse shared rides heading your way and request a seat.</p>
                 </div>
-                <div class="bookings-list workspace-list" id="my-joined-rides-container">
-                    <div class="loading-card">Loading shared rides...</div>
+                <span class="quick-action-cta">Find Ride <span aria-hidden="true">↗</span></span>
+            </a>
+            <a class="quick-action-card quick-action-card--secondary" href="bikes.html">
+                <div class="quick-action-copy">
+                    <span class="muted-label">RENTAL FLEET</span>
+                    <strong>See All Bikes</strong>
+                    <p>Explore all available bikes and scooters ready for your next trip.</p>
                 </div>
+                <span class="quick-action-cta">See All Bikes <span aria-hidden="true">↗</span></span>
+            </a>
+        </section>
+        <section class="workspace-section" aria-label="Rides you joined">
+            <div class="section-heading">
+                <div><span class="muted-label">SHARED MOBILITY</span>
+                    <h2>Rides you joined</h2>
+                </div><a href="ride-sharing.html" class="section-link">Find a ride <span
+                        aria-hidden="true">↗</span></a>
+            </div>
+            <div class="bookings-list workspace-list" id="my-joined-rides-container">
+                <div class="loading-card">Loading shared rides...</div>
             </div>
         </section>
         <section class="workspace-section showcase-section">
