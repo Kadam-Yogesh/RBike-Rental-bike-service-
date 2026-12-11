@@ -9,13 +9,37 @@ const { getAdminEmails, notifyAdminNewBooking } = require('../services/emailServ
 // @access  Private
 exports.createBooking = async (req, res) => {
     try {
-        const { bikeId, pricingType, duration, licenseNumber, phoneNumber } = req.body;
+        const { bikeId, pricingType, duration, licenseNumber, phoneNumber, startDate, endDate } = req.body;
         
         // 1. Validation
         if (!['hourly', 'daily', 'weekly', 'monthly'].includes(pricingType)) {
             return res.status(400).json({ message: 'Invalid pricing type' });
         }
-        if (!Number.isSafeInteger(Number(duration)) || Number(duration) < 1 || Number(duration) > 365) {
+
+        let parsedStart = null;
+        let parsedEnd = null;
+        let effectiveDuration = Number(duration);
+
+        if (startDate || endDate) {
+            parsedStart = new Date(startDate);
+            parsedEnd = new Date(endDate);
+            if (isNaN(parsedStart.getTime()) || isNaN(parsedEnd.getTime())) {
+                return res.status(400).json({ message: 'Invalid pickup or return date/time.' });
+            }
+            if (parsedStart.getTime() < Date.now() - 5 * 60 * 1000) {
+                return res.status(400).json({ message: 'Pickup date and time cannot be in the past.' });
+            }
+            if (parsedEnd <= parsedStart) {
+                return res.status(400).json({ message: 'Return date and time must be after pickup.' });
+            }
+            const diffMs = parsedEnd.getTime() - parsedStart.getTime();
+            if (pricingType === 'hourly') effectiveDuration = Math.max(1, Math.ceil(diffMs / 3600000));
+            else if (pricingType === 'daily') effectiveDuration = Math.max(1, Math.ceil(diffMs / 86400000));
+            else if (pricingType === 'weekly') effectiveDuration = Math.max(1, Math.ceil(diffMs / (7 * 86400000)));
+            else if (pricingType === 'monthly') effectiveDuration = Math.max(1, Math.round(diffMs / (30 * 86400000)) || 1);
+        }
+
+        if (!Number.isSafeInteger(effectiveDuration) || effectiveDuration < 1 || effectiveDuration > 365) {
             return res.status(400).json({ message: 'Duration must be at least 1' });
         }
 
@@ -33,9 +57,22 @@ exports.createBooking = async (req, res) => {
             return res.status(409).json({ message: 'This bike is not available for booking.' });
         }
 
+        // Prevent overlapping bookings
+        if (parsedStart && parsedEnd) {
+            const overlapping = await Booking.findOne({
+                bike: bikeId,
+                status: { $in: ['pending', 'approved'] },
+                startDate: { $lt: parsedEnd },
+                endDate: { $gt: parsedStart }
+            });
+            if (overlapping) {
+                return res.status(409).json({ message: 'This bike is already booked for the selected date and time.' });
+            }
+        }
+
         // 3. SECURE PRICE CALCULATION
         const basePrice = bike.pricing[pricingType];
-        const calculatedTotalPrice = basePrice * duration;
+        const calculatedTotalPrice = basePrice * effectiveDuration;
         const price = await passengerPrice(req.user._id, calculatedTotalPrice);
 
         // 4. Create the booking
@@ -43,7 +80,8 @@ exports.createBooking = async (req, res) => {
             user: req.user._id,
             bike: bikeId,
             pricingType,
-            duration,
+            duration: effectiveDuration,
+            ...(parsedStart && parsedEnd ? { startDate: parsedStart, endDate: parsedEnd } : {}),
             ...price,
             licenseNumber,
             phoneNumber,

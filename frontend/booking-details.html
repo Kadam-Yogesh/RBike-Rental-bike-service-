@@ -142,11 +142,49 @@
                     <option value="hourly">Hourly</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option>
                 </select>
             </div>
-            <div class="input-group">
-                <label for="booking-duration">Duration</label>
-                <input type="number" id="booking-duration" min="1" max="365" required>
+            <div id="schedule-fields" style="display:grid;gap:12px;margin-bottom:12px;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div class="input-group" style="margin:0;">
+                        <label for="pickup-date">Pickup Date</label>
+                        <input type="date" id="pickup-date" required>
+                    </div>
+                    <div class="input-group" style="margin:0;">
+                        <label>Pickup Time (IST)</label>
+                        <div style="display:flex;gap:4px;">
+                            <select id="pickup-hour" style="flex:1;"></select>
+                            <select id="pickup-minute" style="flex:1;"></select>
+                            <select id="pickup-ampm" style="flex:1;"><option value="AM">AM</option><option value="PM">PM</option></select>
+                        </div>
+                    </div>
+                </div>
+                <div id="hourly-duration-group" class="input-group" style="margin:0;">
+                    <label for="hourly-duration">Rental Duration (Hours)</label>
+                    <select id="hourly-duration">
+                        <option value="1">1 hour</option>
+                        <option value="2">2 hours</option>
+                        <option value="3">3 hours</option>
+                        <option value="4">4 hours</option>
+                        <option value="6">6 hours</option>
+                        <option value="8">8 hours</option>
+                        <option value="12">12 hours</option>
+                    </select>
+                </div>
+                <div id="return-datetime-group" style="display:none;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div class="input-group" style="margin:0;">
+                        <label for="return-date">Return Date</label>
+                        <input type="date" id="return-date">
+                    </div>
+                    <div class="input-group" style="margin:0;">
+                        <label>Return Time (IST)</label>
+                        <div style="display:flex;gap:4px;">
+                            <select id="return-hour" style="flex:1;"></select>
+                            <select id="return-minute" style="flex:1;"></select>
+                            <select id="return-ampm" style="flex:1;"><option value="AM">AM</option><option value="PM">PM</option></select>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <p id="booking-price-preview" role="status"></p>
+            <div id="booking-price-preview" role="status" style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:0.9rem;line-height:1.5;color:#14532d;"></div>
             <div class="input-group">
                 <label>Driving License Number</label>
                 <input type="text" id="licenseNumber" placeholder="ABC123456789" required>
