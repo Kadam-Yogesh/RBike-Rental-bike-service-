@@ -225,6 +225,7 @@ el('register-form').addEventListener('submit', event => {
     const fullname = el('reg-name').value.trim();
     const email = el('reg-email').value.trim().toLowerCase();
     const phone = el('reg-phone').value.trim();
+    const address = el('reg-address').value.trim();
     const password = el('reg-password').value;
     const confirmPassword = el('reg-confirm-password').value;
     const termsAccepted = el('terms-checkbox').checked;
@@ -240,6 +241,10 @@ el('register-form').addEventListener('submit', event => {
     }
     if (!/^[0-9]{10}$/.test(phone)) {
         setFieldError('reg-phone', 'Please enter a valid 10-digit mobile number.');
+        hasError = true;
+    }
+    if (!address) {
+        setFieldError('reg-address', 'Please enter your address.');
         hasError = true;
     }
     if (password.length < 6 || password.length > 128) {

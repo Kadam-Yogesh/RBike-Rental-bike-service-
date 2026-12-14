@@ -106,8 +106,8 @@ exports.register = async (req, res) => {
         if (confirmPassword !== undefined && password !== confirmPassword) {
             return res.status(400).json({ field: 'confirmPassword', message: 'Passwords do not match.' });
         }
-        if (address !== undefined && typeof address !== 'string') {
-            return res.status(400).json({ field: 'address', message: 'Please enter a valid address.' });
+        if (typeof address !== 'string' || !address.trim()) {
+            return res.status(400).json({ field: 'address', message: 'Please enter your address.' });
         }
 
         // --- BEST PRACTICE: Server-side validation ---
