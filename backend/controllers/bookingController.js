@@ -75,6 +75,21 @@ exports.createBooking = async (req, res) => {
         const calculatedTotalPrice = basePrice * effectiveDuration;
         const price = await passengerPrice(req.user._id, calculatedTotalPrice);
 
+        // Save booking documents to MongoDB GridFS for persistent access across deploys
+        const mongoose = require('mongoose');
+        const fs = require('node:fs');
+        const path = require('node:path');
+        const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: 'bookingDocs' });
+        for (const file of [req.files.licenseImage[0], req.files.aadhaarImage[0]]) {
+            const filename = path.basename(file.path);
+            await new Promise((resolve, reject) => {
+                const uploadStream = bucket.openUploadStream(filename, { contentType: file.mimetype || 'image/jpeg' });
+                uploadStream.on('finish', resolve);
+                uploadStream.on('error', reject);
+                fs.createReadStream(file.path).pipe(uploadStream);
+            });
+        }
+
         // 4. Create the booking
         const booking = await Booking.create({
             user: req.user._id,

@@ -254,11 +254,24 @@ exports.getBookingDocumentImage = async (req, res) => {
         if (!resolved.startsWith(uploadsRoot + path.sep) && resolved !== uploadsRoot) {
             return res.status(403).json({ message: 'Access denied.' });
         }
-        if (!fs.existsSync(resolved)) {
+        if (fs.existsSync(resolved)) {
+            res.set('Cache-Control', 'private, no-store');
+            return res.sendFile(resolved);
+        }
+
+        // Fallback to MongoDB GridFS (bookingDocs bucket)
+        const mongoose = require('mongoose');
+        const filename = path.basename(cleanRel);
+        const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: 'bookingDocs' });
+        const files = await bucket.find({ filename }).limit(1).toArray();
+        if (!files.length) {
             return res.status(404).json({ message: 'Document file missing on server.' });
         }
+        res.set('Content-Type', files[0].contentType || 'image/jpeg');
         res.set('Cache-Control', 'private, no-store');
-        res.sendFile(resolved);
+        const stream = bucket.openDownloadStreamByName(filename);
+        stream.on('error', () => res.status(404).end());
+        stream.pipe(res);
     } catch (error) {
         res.status(500).json({ message: error.message });
     }
