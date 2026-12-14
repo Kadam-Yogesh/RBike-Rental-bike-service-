@@ -83,27 +83,47 @@ const getPortal = user => user.role === 'admin'
 // @access  Public
 exports.register = async (req, res) => {
     try {
-        const { fullname, phone, password, termsAccepted, address, accountType = 'user' } = req.body;
+        const { fullname, phone, password, confirmPassword, termsAccepted, address, accountType = 'user' } = req.body;
         if (!['user', 'owner'].includes(accountType)) {
             return res.status(400).json({ message: 'Choose to register as a user or bike owner.' });
         }
+
         const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-        if (typeof fullname !== 'string' || fullname.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof phone !== 'string' || !/^\+?[0-9]{10,15}$/.test(phone.trim()) || typeof password !== 'string' || password.length < 6 || password.length > 128 || (address !== undefined && typeof address !== 'string')) {
-            return res.status(400).json({ message: 'Enter a valid name, email, phone number and password (6–128 characters).' });
+        const cleanPhone = typeof phone === 'string' ? phone.trim() : '';
+
+        if (typeof fullname !== 'string' || fullname.trim().length < 2) {
+            return res.status(400).json({ field: 'fullname', message: 'Please enter your full name (at least 2 characters).' });
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            return res.status(400).json({ field: 'email', message: 'Please enter a valid email address.' });
+        }
+        if (!/^[0-9]{10}$/.test(cleanPhone)) {
+            return res.status(400).json({ field: 'phone', message: 'Please enter a valid 10-digit mobile number.' });
+        }
+        if (typeof password !== 'string' || password.length < 8 || password.length > 128 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+            return res.status(400).json({ field: 'password', message: 'Password does not meet security requirements.' });
+        }
+        if (confirmPassword !== undefined && password !== confirmPassword) {
+            return res.status(400).json({ field: 'confirmPassword', message: 'Passwords do not match.' });
+        }
+        if (address !== undefined && typeof address !== 'string') {
+            return res.status(400).json({ field: 'address', message: 'Please enter a valid address.' });
         }
 
         // --- BEST PRACTICE: Server-side validation ---
         if (termsAccepted !== true) {
-            return res.status(400).json({ message: 'Terms and Conditions must be accepted' });
+            return res.status(400).json({ field: 'terms', message: 'Terms and Conditions must be accepted' });
         }
 
-        // Check if user exists
-        const userExists = await User.findOne({ 
-            $or: [{ email }, { phone: phone.trim() }]
-        });
-        
-        if (userExists) {
-            return res.status(400).json({ message: 'User with this email or phone already exists' });
+        // Separate duplicate account checks
+        const emailExists = await User.findOne({ email });
+        if (emailExists) {
+            return res.status(409).json({ field: 'email', message: 'Email address already exists.' });
+        }
+
+        const phoneExists = await User.findOne({ phone: cleanPhone });
+        if (phoneExists) {
+            return res.status(409).json({ field: 'phone', message: 'Mobile number already exists.' });
         }
 
         // Verify email OTP
@@ -160,15 +180,31 @@ exports.login = async (req, res) => {
         const requestedPortal = req.body.portal === 'user' ? 'rider' : req.body.portal === 'owner' ? 'partner' : req.body.portal;
         const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
         const phone = typeof req.body.phone === 'string' ? req.body.phone.trim() : '';
-        if ((requestedPortal !== undefined && !['rider', 'partner', 'admin'].includes(requestedPortal)) || typeof password !== 'string') {
+
+        if (requestedPortal !== undefined && !['rider', 'partner', 'admin'].includes(requestedPortal)) {
             return res.status(400).json({ message: 'Choose a valid portal and enter your password.' });
+        }
+
+        if ((!email && !phone) || typeof password !== 'string' || !password) {
+            return res.status(400).json({
+                field: (!email && !phone) ? 'identifier' : 'password',
+                message: 'Please enter all required fields.'
+            });
+        }
+
+        const isEmailValid = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        const isPhoneValid = phone && /^[0-9]{10}$/.test(phone);
+        if ((email && !isEmailValid) || (phone && !isPhoneValid)) {
+            return res.status(400).json({
+                field: 'identifier',
+                message: 'Please enter a valid email address or mobile number.'
+            });
         }
 
         // Find user by email or phone
         let query = {};
         if (email) query.email = email;
-        else if (phone) query.phone = phone;
-        else return res.status(400).json({ message: 'Please provide email or phone' });
+        else query.phone = phone;
 
         const user = await User.findOne(query);
 
@@ -192,7 +228,7 @@ exports.login = async (req, res) => {
                 token: generateToken(user._id)
             });
         } else {
-            res.status(401).json({ message: 'Invalid credentials' });
+            res.status(401).json({ message: 'Incorrect email/mobile number or password.' });
         }
     } catch (error) {
         console.error('Login Error:', error);

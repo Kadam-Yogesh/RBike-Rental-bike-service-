@@ -52,7 +52,7 @@ function choosePortal(portal, mode = 'register') {
     switchAuthTab(portal === 'admin' ? 'login' : mode);
 }
 
-async function submit(form, path, payload, success) {
+async function submit(form, path, payload, success, onError) {
     if (busy) return;
     busy = true;
     const button = form.querySelector('[type="submit"]');
@@ -63,7 +63,13 @@ async function submit(form, path, payload, success) {
     try {
         const response = await fetch(`/api/auth/${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.message || 'Unable to continue. Please try again.');
+        if (!response.ok) {
+            if (typeof onError === 'function') {
+                onError(data);
+                return;
+            }
+            throw new Error(data.message || 'Unable to continue. Please try again.');
+        }
         success(data);
     } catch (error) {
         message(error.message || 'Cannot connect. Please try again.', true);
@@ -165,15 +171,97 @@ el('verify-otp-btn').addEventListener('click', async () => {
     }
 });
 
+const fieldErrorMap = {
+    identifier: 'login-identifier',
+    fullname: 'reg-name',
+    email: 'reg-email',
+    phone: 'reg-phone',
+    password: 'reg-password',
+    confirmPassword: 'reg-confirm-password',
+    address: 'reg-address',
+    terms: 'terms-checkbox'
+};
+
+const setFieldError = (inputId, text) => {
+    const input = el(inputId);
+    if (!input) return;
+    const group = input.closest('.input-group, .checkbox-group') || input.parentElement;
+    if (!group) return;
+    let errEl = group.querySelector('.field-error');
+    if (!errEl) {
+        errEl = document.createElement('small');
+        errEl.className = 'field-error';
+        errEl.style.cssText = 'color:#dc2626;font-size:0.8125rem;margin-top:4px;display:block;';
+        group.appendChild(errEl);
+    }
+    errEl.textContent = text;
+};
+
+const clearFieldError = (inputId) => {
+    const input = el(inputId);
+    if (!input) return;
+    const group = input.closest('.input-group, .checkbox-group') || input.parentElement;
+    const errEl = group?.querySelector('.field-error');
+    if (errEl) errEl.remove();
+};
+
+const clearAllFieldErrors = (formEl) => {
+    formEl?.querySelectorAll('.field-error').forEach(node => node.remove());
+};
+
+['login-identifier', 'login-password', 'reg-name', 'reg-email', 'reg-phone', 'reg-address', 'reg-password', 'reg-confirm-password', 'terms-checkbox'].forEach(id => {
+    const node = el(id);
+    if (!node) return;
+    const evt = node.type === 'checkbox' ? 'change' : 'input';
+    node.addEventListener(evt, () => clearFieldError(id));
+});
+
 el('register-form').addEventListener('submit', event => {
     event.preventDefault();
     if (!selectedPortal || selectedPortal === 'admin') return;
+    clearAllFieldErrors(event.currentTarget);
+    message('');
+
+    const fullname = el('reg-name').value.trim();
     const email = el('reg-email').value.trim().toLowerCase();
+    const phone = el('reg-phone').value.trim();
+    const password = el('reg-password').value;
+    const confirmPassword = el('reg-confirm-password').value;
+    const termsAccepted = el('terms-checkbox').checked;
+
+    let hasError = false;
+    if (fullname.length < 2) {
+        setFieldError('reg-name', 'Please enter your full name (at least 2 characters).');
+        hasError = true;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setFieldError('reg-email', 'Please enter a valid email address.');
+        hasError = true;
+    }
+    if (!/^[0-9]{10}$/.test(phone)) {
+        setFieldError('reg-phone', 'Please enter a valid 10-digit mobile number.');
+        hasError = true;
+    }
+    if (password.length < 8 || password.length > 128 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+        setFieldError('reg-password', 'Password does not meet security requirements.');
+        hasError = true;
+    }
+    if (password !== confirmPassword) {
+        setFieldError('reg-confirm-password', 'Passwords do not match.');
+        hasError = true;
+    }
+    if (!termsAccepted) {
+        setFieldError('terms-checkbox', 'Terms and Conditions must be accepted.');
+        hasError = true;
+    }
+    if (hasError) return;
+
     if (!emailVerified || verifiedEmail !== email) {
-        message('Please verify your email with the OTP before creating an account.', true);
+        setFieldError('reg-email', 'Please verify your email with the OTP before creating an account.');
         return;
     }
-    void submit(event.currentTarget, 'register', { fullname: el('reg-name').value.trim(), email, phone: el('reg-phone').value.trim(), address: el('reg-address').value.trim(), password: el('reg-password').value, accountType: portals[selectedPortal].accountType, termsAccepted: el('terms-checkbox').checked }, () => {
+
+    void submit(event.currentTarget, 'register', { fullname, email, phone, address: el('reg-address').value.trim(), password, confirmPassword, accountType: portals[selectedPortal].accountType, termsAccepted }, () => {
         el('register-form').reset();
         emailVerified = false;
         verifiedEmail = '';
@@ -183,18 +271,44 @@ el('register-form').addEventListener('submit', event => {
         switchAuthTab('login');
         message(selectedPortal === 'partner' ? 'Bike Owner account created. Log in to submit your application.' : 'Account created. Log in to book your first ride.');
         el('login-password').focus();
+    }, data => {
+        const targetId = data?.field && fieldErrorMap[data.field];
+        if (targetId) setFieldError(targetId, data.message);
+        else message(data?.message || 'Registration failed.', true);
     });
 });
 
 el('login-form').addEventListener('submit', event => {
     event.preventDefault();
     if (!selectedPortal) return;
+    clearAllFieldErrors(event.currentTarget);
+    message('');
+
     const identifier = el('login-identifier').value.trim().toLowerCase();
-    void submit(event.currentTarget, 'login', { ...(identifier.includes('@') ? { email: identifier } : { phone: identifier }), password: el('login-password').value, portal: selectedPortal }, data => {
+    const password = el('login-password').value;
+
+    if (!identifier || !password) {
+        if (!identifier) setFieldError('login-identifier', 'Please enter all required fields.');
+        if (!password) setFieldError('login-password', 'Please enter all required fields.');
+        return;
+    }
+
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier);
+    const isPhone = /^[0-9]{10}$/.test(identifier);
+    if (!isEmail && !isPhone) {
+        setFieldError('login-identifier', 'Please enter a valid email address or mobile number.');
+        return;
+    }
+
+    void submit(event.currentTarget, 'login', { ...(isEmail ? { email: identifier } : { phone: identifier }), password, portal: selectedPortal }, data => {
         localStorage.setItem('user', JSON.stringify(data));
         const returnUrl = new URLSearchParams(location.search).get('return');
         const home = data.portal === 'admin' ? 'admin.html' : data.portal === 'partner' ? 'partner.html' : 'dashboard.html';
         location.replace(returnUrl && data.portal === 'rider' ? returnUrl : home);
+    }, data => {
+        const targetId = data?.field && fieldErrorMap[data.field];
+        if (targetId) setFieldError(targetId, data.message);
+        else message(data?.message || 'Incorrect email/mobile number or password.', true);
     });
 });
 
