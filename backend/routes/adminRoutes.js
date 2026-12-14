@@ -11,6 +11,8 @@ const {
     getBookings,
     approveBooking,
     rejectBooking,
+    verifyBookingDocument,
+    getBookingDocumentImage,
     getBikesAdmin,
     approveBike,
     rejectBike,
@@ -33,6 +35,8 @@ router.put('/rides/:id/reject', (req, res) => reviewOwnerRide(req, res, 'reject'
 router.get('/bookings', getBookings);
 router.put('/bookings/:id/approve', approveBooking);
 router.put('/bookings/:id/reject', rejectBooking);
+router.put('/bookings/:id/documents', verifyBookingDocument);
+router.get('/bookings/:id/documents/:docType', getBookingDocumentImage);
 
 // Bike Management
 router.get('/bikes', getBikesAdmin);

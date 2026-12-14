@@ -163,16 +163,102 @@ exports.getBookings = async (req, res) => {
 
 exports.approveBooking = async (req, res) => {
     try {
-        const booking = await Booking.findOneAndUpdate(
-            { _id: req.params.id, status: 'pending' },
-            { $set: { status: 'approved' } },
-            { new: true, runValidators: true }
-        );
-        if (!booking) {
-            const exists = await Booking.exists({ _id: req.params.id });
-            return res.status(exists ? 409 : 404).json({ message: exists ? 'Only pending bookings can be reviewed.' : 'Booking not found.' });
+        const existing = await Booking.findById(req.params.id);
+        if (!existing) {
+            return res.status(404).json({ message: 'Booking not found.' });
         }
-        res.json({ success: true, message: 'Booking approved successfully', booking });
+        if (existing.status !== 'pending') {
+            return res.status(409).json({ message: 'Only pending bookings can be reviewed.' });
+        }
+        const docVerif = existing.documentVerification || {};
+        if (docVerif.licenseStatus !== 'verified' || docVerif.aadhaarStatus !== 'verified') {
+            return res.status(400).json({ message: 'Both Driving Licence and Aadhaar Card must be verified before approving this booking.' });
+        }
+
+        existing.status = 'approved';
+        await existing.save();
+        res.json({ success: true, message: 'Booking approved successfully', booking: existing });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+exports.verifyBookingDocument = async (req, res) => {
+    try {
+        const { documentType, status, reason = '' } = req.body;
+        if (!['license', 'aadhaar'].includes(documentType)) {
+            return res.status(400).json({ message: 'Invalid documentType. Must be license or aadhaar.' });
+        }
+        if (!['pending', 'verified', 'rejected'].includes(status)) {
+            return res.status(400).json({ message: 'Invalid status. Must be pending, verified, or rejected.' });
+        }
+        const cleanReason = typeof reason === 'string' ? reason.trim() : '';
+        if (status === 'rejected' && !cleanReason) {
+            return res.status(400).json({ message: 'Please provide a rejection reason.' });
+        }
+
+        const booking = await Booking.findById(req.params.id);
+        if (!booking) {
+            return res.status(404).json({ message: 'Booking not found.' });
+        }
+
+        if (!booking.documentVerification) {
+            booking.documentVerification = {
+                licenseStatus: 'pending',
+                aadhaarStatus: 'pending',
+                licenseRejectionReason: '',
+                aadhaarRejectionReason: ''
+            };
+        }
+
+        if (documentType === 'license') {
+            booking.documentVerification.licenseStatus = status;
+            booking.documentVerification.licenseRejectionReason = status === 'rejected' ? cleanReason : '';
+        } else {
+            booking.documentVerification.aadhaarStatus = status;
+            booking.documentVerification.aadhaarRejectionReason = status === 'rejected' ? cleanReason : '';
+        }
+        booking.documentVerification.reviewedBy = req.user._id;
+        booking.documentVerification.reviewedAt = new Date();
+
+        await booking.save();
+        res.json({
+            success: true,
+            message: `${documentType === 'license' ? 'Driving Licence' : 'Aadhaar Card'} marked as ${status}.`,
+            documentVerification: booking.documentVerification
+        });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+exports.getBookingDocumentImage = async (req, res) => {
+    try {
+        const path = require('path');
+        const fs = require('fs');
+        const { id, docType } = req.params;
+        if (!['license', 'aadhaar'].includes(docType)) {
+            return res.status(400).json({ message: 'Invalid document type.' });
+        }
+        const booking = await Booking.findById(id).select('licenseImage aadhaarImage');
+        if (!booking) {
+            return res.status(404).json({ message: 'Booking not found.' });
+        }
+        const rawPath = docType === 'license' ? booking.licenseImage : booking.aadhaarImage;
+        if (!rawPath) {
+            return res.status(404).json({ message: 'Document image not found.' });
+        }
+        const uploadsRoot = path.resolve(__dirname, '../../uploads');
+        const cleanRel = rawPath.replace(/^[/\\]+/, '').replace(/^uploads[/\\]/, '');
+        const resolved = path.resolve(uploadsRoot, cleanRel);
+        if (!resolved.startsWith(uploadsRoot + path.sep) && resolved !== uploadsRoot) {
+            return res.status(403).json({ message: 'Access denied.' });
+        }
+        if (!fs.existsSync(resolved)) {
+            return res.status(404).json({ message: 'Document file missing on server.' });
+        }
+        res.set('Cache-Control', 'private, no-store');
+        res.sendFile(resolved);
     } catch (error) {
         res.status(500).json({ message: error.message });
     }

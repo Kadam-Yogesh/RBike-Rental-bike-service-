@@ -285,7 +285,49 @@ async function fetchBookings(token) {
         const bookings = await res.json();
         if (!res.ok) throw new Error(bookings.message);
         if (!bookings.length) return void (container.innerHTML = '<div class="empty-state">You have no active bookings right now. Time to rent a bike!</div>');
-        container.innerHTML = bookings.map(b => `<div class="booking-item"><div class="booking-details"><h4>${escapeHtml(b.bike?.title || 'Deleted Bike')}</h4><p>Booked on: ${new Date(b.bookingDate).toLocaleString()}</p><p>Plan: ${escapeHtml(b.pricingType || 'Legacy')} · ${b.duration || 1} unit(s)</p><p><strong>Total Price: ${money(b.totalPrice)}</strong></p><a class="btn" href="receipt.html?id=${encodeURIComponent(b._id)}">View agreement</a></div><div class="booking-status status-${escapeHtml(b.status)}">${escapeHtml(b.status)}</div></div>`).join('');
+        container.innerHTML = bookings.map(b => {
+            const dv = b.documentVerification || {};
+            const licRejected = dv.licenseStatus === 'rejected';
+            const aadRejected = dv.aadhaarStatus === 'rejected';
+            const docAlert = (licRejected || aadRejected) ? `
+                <div style="margin-top:10px; padding:10px 12px; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; color:#991b1b; font-size:0.85rem;">
+                    <strong>Document Verification Rejected:</strong>
+                    ${licRejected ? `<div>Driving Licence: ${escapeHtml(dv.licenseRejectionReason || 'Invalid or unclear document.')}</div>` : ''}
+                    ${aadRejected ? `<div>Aadhaar Card: ${escapeHtml(dv.aadhaarRejectionReason || 'Invalid or unclear document.')}</div>` : ''}
+                    <form class="reupload-docs-form" data-booking-id="${escapeHtml(b._id)}" style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
+                        ${licRejected ? `<label style="font-size:0.8rem;">Re-upload Driving Licence: <input type="file" name="licenseImage" accept="image/jpeg,image/png,image/webp" required></label>` : ''}
+                        ${aadRejected ? `<label style="font-size:0.8rem;">Re-upload Aadhaar Card: <input type="file" name="aadhaarImage" accept="image/jpeg,image/png,image/webp" required></label>` : ''}
+                        <button type="submit" class="btn" style="align-self:flex-start; padding:6px 12px; font-size:0.8rem;">Re-upload Documents</button>
+                    </form>
+                </div>` : '';
+            return `<div class="booking-item"><div class="booking-details"><h4>${escapeHtml(b.bike?.title || 'Deleted Bike')}</h4><p>Booked on: ${new Date(b.bookingDate).toLocaleString()}</p><p>Plan: ${escapeHtml(b.pricingType || 'Legacy')} · ${b.duration || 1} unit(s)</p><p><strong>Total Price: ${money(b.totalPrice)}</strong></p><a class="btn" href="receipt.html?id=${encodeURIComponent(b._id)}">View agreement</a>${docAlert}</div><div class="booking-status status-${escapeHtml(b.status)}">${escapeHtml(b.status)}</div></div>`;
+        }).join('');
+
+        container.querySelectorAll('.reupload-docs-form').forEach(form => {
+            form.addEventListener('submit', async e => {
+                e.preventDefault();
+                const bookingId = form.dataset.bookingId;
+                const fd = new FormData(form);
+                const btn = form.querySelector('button[type="submit"]');
+                btn.disabled = true;
+                btn.textContent = 'Uploading...';
+                try {
+                    const upRes = await fetch(`/api/bookings/${encodeURIComponent(bookingId)}/documents`, {
+                        method: 'PUT',
+                        headers: { Authorization: `Bearer ${token}` },
+                        body: fd
+                    });
+                    const upData = await upRes.json();
+                    if (!upRes.ok) throw new Error(upData.message || 'Failed to re-upload documents.');
+                    alert(upData.message || 'Documents re-uploaded!');
+                    void fetchMyBookings(token);
+                } catch (err) {
+                    alert(err.message || 'Unable to re-upload documents.');
+                    btn.disabled = false;
+                    btn.textContent = 'Re-upload Documents';
+                }
+            });
+        });
     } catch (error) { console.error('Fetch bookings error:', error); container.innerHTML = '<div class="empty-state error-state">Failed to load bookings.</div>'; }
 }
 

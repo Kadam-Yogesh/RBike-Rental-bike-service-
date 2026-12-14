@@ -97,6 +97,8 @@ async function loadBookings() {
             return;
         }
 
+        window._adminBookingsById = {};
+        bookings.forEach(b => { window._adminBookingsById[b._id] = b; });
         list.innerHTML = bookings.map(b => `
             <tr>
                 <td>
@@ -115,12 +117,13 @@ async function loadBookings() {
                     <span class="status-pill status-${b.status}">${b.status}</span>
                 </td>
                 <td>
-                    ${b.status === 'pending' ? `
-                        <div style="display:flex; gap:5px;">
+                    <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                        <button class="btn-action" style="background:#fff; color:#2563eb; border:1px solid #cbd5e1;" onclick="openDocumentModal('${b._id}')">View Documents</button>
+                        ${b.status === 'pending' ? `
                             <button class="btn-action btn-approve" onclick="handleBookingAction('${b._id}', 'approve')">Approve</button>
                             <button class="btn-action btn-reject" onclick="handleBookingAction('${b._id}', 'reject')">Reject</button>
-                        </div>
-                    ` : '<span style="font-size:0.85rem; color:#94a3b8;">No Action</span>'}
+                        ` : ''}
+                    </div>
                 </td>
             </tr>
         `).join('');
@@ -494,3 +497,148 @@ async function reviewOwnerRide(id, decision) {
 }
 
 function logout() { window.RBikeLogout ? window.RBikeLogout() : (localStorage.removeItem('user'), location.replace('index.html')); }
+
+// --- Booking Document Verification Modal ---
+let _activeDocBookingId = null;
+const _docZoomState = { license: 1, aadhaar: 1 };
+const _docBlobUrls = { license: null, aadhaar: null };
+
+async function fetchProtectedDocUrl(bookingId, docType) {
+    const user = JSON.parse(localStorage.getItem('user'));
+    const res = await fetch(`/api/admin/bookings/${bookingId}/documents/${docType}`, {
+        headers: { 'Authorization': `Bearer ${user.token}` }
+    });
+    if (!res.ok) throw new Error('Unable to load document');
+    const blob = await res.blob();
+    return URL.createObjectURL(blob);
+}
+
+function renderDocVerificationState(booking) {
+    const dv = booking.documentVerification || {};
+    const licStatus = dv.licenseStatus || 'pending';
+    const aadStatus = dv.aadhaarStatus || 'pending';
+
+    const setBadge = (id, status) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+        el.className = `status-pill status-${status === 'verified' ? 'approved' : status}`;
+    };
+
+    setBadge('doc-license-status', licStatus);
+    setBadge('doc-aadhaar-status', aadStatus);
+
+    const overall = (licStatus === 'verified' && aadStatus === 'verified')
+        ? 'Verified'
+        : (licStatus === 'rejected' || aadStatus === 'rejected')
+            ? 'Rejected'
+            : 'Pending';
+    setBadge('doc-overall-status', overall.toLowerCase());
+
+    const licReason = document.getElementById('doc-license-reason');
+    const aadReason = document.getElementById('doc-aadhaar-reason');
+    if (licReason) licReason.value = dv.licenseRejectionReason || '';
+    if (aadReason) aadReason.value = dv.aadhaarRejectionReason || '';
+
+    const approveBtn = document.getElementById('doc-modal-approve-btn');
+    if (approveBtn) {
+        const canApprove = booking.status === 'pending' && licStatus === 'verified' && aadStatus === 'verified';
+        approveBtn.disabled = !canApprove;
+        approveBtn.style.opacity = canApprove ? '1' : '0.5';
+        approveBtn.title = canApprove ? 'Approve this booking' : 'Verify both Driving Licence and Aadhaar Card first';
+    }
+}
+
+async function openDocumentModal(bookingId) {
+    const booking = window._adminBookingsById?.[bookingId];
+    if (!booking) return;
+    _activeDocBookingId = bookingId;
+    _docZoomState.license = 1;
+    _docZoomState.aadhaar = 1;
+
+    document.getElementById('doc-modal-user').textContent = booking.userId?.fullname || booking.userId?.email || 'User';
+    document.getElementById('doc-modal-booking-id').textContent = booking._id;
+    renderDocVerificationState(booking);
+
+    const modal = document.getElementById('doc-verification-modal');
+    modal.style.display = 'flex';
+
+    for (const docType of ['license', 'aadhaar']) {
+        const img = document.getElementById(`doc-${docType}-img`);
+        img.style.transform = 'scale(1)';
+        img.alt = 'Loading...';
+        img.src = '';
+        if (_docBlobUrls[docType]) {
+            URL.revokeObjectURL(_docBlobUrls[docType]);
+            _docBlobUrls[docType] = null;
+        }
+        try {
+            const url = await fetchProtectedDocUrl(bookingId, docType);
+            _docBlobUrls[docType] = url;
+            img.src = url;
+            img.alt = docType === 'license' ? 'Driving Licence' : 'Aadhaar Card';
+        } catch {
+            img.alt = 'Document image unavailable';
+        }
+    }
+}
+
+function closeDocumentModal() {
+    document.getElementById('doc-verification-modal').style.display = 'none';
+    _activeDocBookingId = null;
+}
+
+function zoomDocument(docType, delta) {
+    _docZoomState[docType] = Math.min(3, Math.max(0.5, _docZoomState[docType] + delta));
+    const img = document.getElementById(`doc-${docType}-img`);
+    if (img) img.style.transform = `scale(${_docZoomState[docType]})`;
+}
+
+function enlargeDocument(docType) {
+    const url = _docBlobUrls[docType];
+    if (!url) return;
+    const overlay = document.getElementById('doc-enlarge-overlay');
+    document.getElementById('doc-enlarge-img').src = url;
+    overlay.style.display = 'flex';
+}
+
+async function updateDocumentStatus(docType, status) {
+    if (!_activeDocBookingId) return;
+    const reasonInput = document.getElementById(`doc-${docType}-reason`);
+    const reason = reasonInput ? reasonInput.value.trim() : '';
+    if (status === 'rejected' && !reason) {
+        alert('Please enter a rejection reason before rejecting this document.');
+        reasonInput?.focus();
+        return;
+    }
+
+    const user = JSON.parse(localStorage.getItem('user'));
+    try {
+        const res = await fetch(`/api/admin/bookings/${_activeDocBookingId}/documents`, {
+            method: 'PUT',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${user.token}`
+            },
+            body: JSON.stringify({ documentType: docType, status, reason })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+            alert(data.message || 'Failed to update document status.');
+            return;
+        }
+        if (window._adminBookingsById[_activeDocBookingId]) {
+            window._adminBookingsById[_activeDocBookingId].documentVerification = data.documentVerification;
+            renderDocVerificationState(window._adminBookingsById[_activeDocBookingId]);
+        }
+    } catch (err) {
+        console.error(err);
+        alert('Network error updating document status.');
+    }
+}
+
+async function approveFromDocumentModal() {
+    if (!_activeDocBookingId) return;
+    await handleBookingAction(_activeDocBookingId, 'approve');
+    closeDocumentModal();
+}

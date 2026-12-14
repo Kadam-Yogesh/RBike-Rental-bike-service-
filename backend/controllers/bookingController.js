@@ -157,3 +157,42 @@ exports.getBookingById = async (req, res) => {
         res.status(500).json({ message: 'Server Error' });
     }
 };
+
+exports.reuploadBookingDocuments = async (req, res) => {
+    try {
+        const booking = await Booking.findById(req.params.id);
+        if (!booking) {
+            return res.status(404).json({ message: 'Booking not found.' });
+        }
+        if (String(booking.userId) !== String(req.user._id)) {
+            return res.status(403).json({ message: 'Not authorized to update documents for this booking.' });
+        }
+        const licenseFile = req.files?.licenseImage?.[0];
+        const aadhaarFile = req.files?.aadhaarImage?.[0];
+        if (!licenseFile && !aadhaarFile) {
+            return res.status(400).json({ message: 'Please upload at least one document image.' });
+        }
+        if (!booking.documentVerification) {
+            booking.documentVerification = {
+                licenseStatus: 'pending',
+                aadhaarStatus: 'pending',
+                licenseRejectionReason: '',
+                aadhaarRejectionReason: ''
+            };
+        }
+        if (licenseFile) {
+            booking.licenseImage = licenseFile.path.replace(/\\/g, '/');
+            booking.documentVerification.licenseStatus = 'pending';
+            booking.documentVerification.licenseRejectionReason = '';
+        }
+        if (aadhaarFile) {
+            booking.aadhaarImage = aadhaarFile.path.replace(/\\/g, '/');
+            booking.documentVerification.aadhaarStatus = 'pending';
+            booking.documentVerification.aadhaarRejectionReason = '';
+        }
+        await booking.save();
+        res.json({ success: true, message: 'Documents re-uploaded and sent for verification.', booking });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};

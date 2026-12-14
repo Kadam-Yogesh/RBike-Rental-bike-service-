@@ -57,6 +57,33 @@ const bookingSchema = new mongoose.Schema({
         type: String, // Path to the uploaded image
         required: [true, 'Aadhaar image is required']
     },
+    documentVerification: {
+        licenseStatus: {
+            type: String,
+            enum: ['pending', 'verified', 'rejected'],
+            default: 'pending'
+        },
+        aadhaarStatus: {
+            type: String,
+            enum: ['pending', 'verified', 'rejected'],
+            default: 'pending'
+        },
+        licenseRejectionReason: {
+            type: String,
+            default: ''
+        },
+        aadhaarRejectionReason: {
+            type: String,
+            default: ''
+        },
+        reviewedBy: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User'
+        },
+        reviewedAt: {
+            type: Date
+        }
+    },
     phoneNumber: {
         type: String,
         required: [true, 'Phone number is required']

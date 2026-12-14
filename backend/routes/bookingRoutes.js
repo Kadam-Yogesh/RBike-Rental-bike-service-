@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { createBooking, getUserBookings, getBookingById } = require('../controllers/bookingController');
+const { createBooking, getUserBookings, getBookingById, reuploadBookingDocuments } = require('../controllers/bookingController');
 const { protect, authorize } = require('../middleware/authMiddleware');
 const multer = require('multer');
 const path = require('path');
@@ -39,6 +39,10 @@ router.post('/', protect, authorize('rider'), upload.fields([
     { name: 'aadhaarImage', maxCount: 1 }
 ]), validateBookingImages, createBooking);
 router.get('/my-bookings', protect, authorize('rider'), getUserBookings);
+router.put('/:id/documents', protect, authorize('rider'), upload.fields([
+    { name: 'licenseImage', maxCount: 1 },
+    { name: 'aadhaarImage', maxCount: 1 }
+]), reuploadBookingDocuments);
 router.get('/:id', protect, authorize('rider', 'partner', 'admin'), getBookingById);
 
 module.exports = router;
