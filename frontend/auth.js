@@ -242,8 +242,8 @@ el('register-form').addEventListener('submit', event => {
         setFieldError('reg-phone', 'Please enter a valid 10-digit mobile number.');
         hasError = true;
     }
-    if (password.length < 8 || password.length > 128 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
-        setFieldError('reg-password', 'Password does not meet security requirements.');
+    if (password.length < 6 || password.length > 128) {
+        setFieldError('reg-password', 'Password must contain at least 6 characters');
         hasError = true;
     }
     if (password !== confirmPassword) {

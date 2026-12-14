@@ -100,8 +100,8 @@ exports.register = async (req, res) => {
         if (!/^[0-9]{10}$/.test(cleanPhone)) {
             return res.status(400).json({ field: 'phone', message: 'Please enter a valid 10-digit mobile number.' });
         }
-        if (typeof password !== 'string' || password.length < 8 || password.length > 128 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
-            return res.status(400).json({ field: 'password', message: 'Password does not meet security requirements.' });
+        if (typeof password !== 'string' || password.length < 6 || password.length > 128) {
+            return res.status(400).json({ field: 'password', message: 'Password must contain at least 6 characters' });
         }
         if (confirmPassword !== undefined && password !== confirmPassword) {
             return res.status(400).json({ field: 'confirmPassword', message: 'Passwords do not match.' });
