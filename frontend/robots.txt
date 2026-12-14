@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /account.html
+Disallow: /dashboard.html
+Disallow: /auth.html
+
+Sitemap: https://rbikes.in/sitemap.xml
