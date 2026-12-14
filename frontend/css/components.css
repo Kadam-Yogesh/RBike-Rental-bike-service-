@@ -333,10 +333,3 @@ body[data-rb-page="index"] .rb-reveal.is-visible { opacity:1; transform:none; }
   .rb-app-shell { display:block; }
   .rb-page-content { max-width:none; padding:0; }
 }
-
-/* --- User Portal Consistency Polish --- */
-body[data-rb-layout] .rb-main { padding: 24px clamp(16px, 3vw, 36px) 48px; }
-body[data-rb-layout] :where(.quick-action-card, .booking-item, .bike-card, .ride-card, .plan-card, .account-card, .profile-strip) { border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04); }
-body[data-rb-layout] .bike-card .bike-image img { object-fit: contain; box-shadow: none; border-radius: 10px; }
-body[data-rb-layout] :where(.btn, .btn-primary, .primary-action) { border-radius: 10px; font-weight: 600; transition: background-color 0.2s ease, transform 0.15s ease; }
-
