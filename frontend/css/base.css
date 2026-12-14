@@ -17,8 +17,11 @@ html {
 html.rb-menu-open { overflow: hidden; }
 
 body[data-rb-layout] {
+  display: block !important;
+  width: 100%;
   min-height: 100vh;
   margin: 0;
+  overflow-x: clip;
   background: var(--rb-surface) !important;
   color: var(--rb-ink) !important;
   font-family: var(--rb-font) !important;

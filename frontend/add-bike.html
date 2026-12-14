@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add My Bike - RBike</title>
+    <title>Add My Bike - RBikes</title>
     <link rel="stylesheet" href="style.css?v=1.1">
     <style>
         .form-container {
@@ -105,6 +105,11 @@
             .bike-form { grid-template-columns: 1fr; }
             .pricing-inputs { grid-template-columns: 1fr 1fr; }
         }
+        @media (max-width: 480px) {
+            .form-container { padding: 1.25rem; border-radius: 16px; }
+            .pricing-section { padding: 1.25rem; }
+            .pricing-inputs { grid-template-columns: 1fr; }
+        }
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -112,6 +117,7 @@
     <link rel="stylesheet" href="css/tokens.css" data-rb-system="tokens">
     <link rel="stylesheet" href="css/base.css" data-rb-system="base">
     <link rel="stylesheet" href="css/components.css" data-rb-system="components">
+    <link rel="icon" type="image/png" href="Rbikes_Logo.png">
 </head>
 <body>
 
@@ -134,7 +140,7 @@
     <div class="form-container">
         <div class="form-header">
             <h1>Contribute Your Bike</h1>
-            <p>Fill out the details below to list your bike on RBike. Our team will review your submission within 24 hours.</p>
+            <p>Fill out the details below to list your bike on RBikes. Our team will review your submission within 24 hours.</p>
         </div>
 
         <form id="add-bike-form" class="bike-form">
@@ -176,7 +182,7 @@
 
             <div class="input-group full-width">
                 <label>Image URL (Direct link to bike photo)</label>
-                <input type="url" id="imageUrl" placeholder="https://example.com/bike.jpg"><label for="bikePhoto">Or upload a bike photo (JPEG, PNG, WebP, up to 5 MB)</label><input type="file" id="bikePhoto" accept="image/jpeg,image/png,image/webp">
+                <input type="text" id="imageUrl" placeholder="https://example.com/bike.jpg or /bike-photos/..."><label for="bikePhoto">Or upload a bike photo (JPEG, PNG, WebP, up to 5 MB)</label><input type="file" id="bikePhoto" accept="image/jpeg,image/png,image/webp">
             </div>
 
             <!-- Pricing Tier -->

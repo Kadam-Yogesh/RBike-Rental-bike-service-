@@ -35,7 +35,7 @@ async function bookings() {
                 message.textContent = 'Payment is awaiting capture. Check the payment status shortly.';
                 return;
             }
-            const result = await window.RBikeCheckout.open({ key: order.keyId, amount: order.amount, currency: order.currency, order_id: order.orderId, name: 'RBiKe', prefill: { name: session.fullname, email: session.email, contact: session.phone || '' }, theme: { color: '#F15A29' } });
+            const result = await window.RBikeCheckout.open({ key: order.keyId, amount: order.amount, currency: order.currency, order_id: order.orderId, name: 'RBikes', prefill: { name: session.fullname, email: session.email, contact: session.phone || '' }, theme: { color: '#F15A29' } });
             const verified = await request('/api/payments/verify', 'POST', result);
             message.textContent = verified.status === 'captured' ? 'Payment confirmed.' : verified.status === 'failed' ? 'Payment failed. You can try again.' : 'Payment is awaiting capture. Check the payment status shortly.';
             await bookings();
@@ -59,6 +59,7 @@ async function owner() {
         const row = item(root); text(row, 'h3', bike.title); text(row, 'p', `${bike.status} · ${bike.location} · ₹${bike.pricing.daily}/day`);
         if (/^https:\/\//.test(bike.imageUrl) || /^\/bike-photos\//.test(bike.imageUrl)) { const image = document.createElement('img'); image.src = bike.imageUrl; image.alt = bike.title; row.append(image); }
         action(row, bike.isAvailable ? 'Pause availability' : 'Make available', async () => { await request(`/api/account/bikes/${bike._id}/availability`, 'PATCH', { isAvailable: !bike.isAvailable }); await owner(); });
+        action(row, 'Edit details', () => { window.location.href = `add-bike.html?edit=${encodeURIComponent(bike._id)}`; });
     }
     const list = document.getElementById('owner-bookings'); list.replaceChildren();
     if (!overview.bookings.length) text(list, 'p', 'Rental requests will appear here.');

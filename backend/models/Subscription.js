@@ -3,7 +3,7 @@ const schema = new mongoose.Schema({
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     planId: { type: String, required: true },
     name: String,
-    audience: { type: String, enum: ['rider', 'passenger'], required: true },
+    audience: { type: String, enum: ['rider', 'owner', 'passenger'], required: true },
     period: { type: String, enum: ['monthly', 'yearly'], required: true },
     price: Number,
     rideLimit: { type: Number, default: 0 },

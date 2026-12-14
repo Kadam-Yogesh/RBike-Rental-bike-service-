@@ -3,6 +3,7 @@ const User = require('../models/User');
 const Bike = require('../models/Bike');
 const Booking = require('../models/Booking');
 const { protect, authorize, approvedOwner } = require('../middleware/authMiddleware');
+const { getAdminEmails, notifyAdminBikeAvailabilityPaused } = require('../services/emailService');
 const router = express.Router();
 router.use(protect);
 router.patch('/profile', async (req, res) => {
@@ -35,6 +36,11 @@ router.patch('/bikes/:id/availability', approvedOwner, async (req, res) => {
     if (typeof req.body.isAvailable !== 'boolean') return res.status(400).json({ message: 'Choose an availability status.' });
     const bike = await Bike.findOneAndUpdate({ _id: req.params.id, owner: req.user._id }, { $set: { isAvailable: req.body.isAvailable } }, { returnDocument: 'after' });
     if (!bike) return res.status(404).json({ message: 'Your bike listing was not found.' });
+    if (req.body.isAvailable === false) {
+        getAdminEmails(User)
+            .then(adminEmails => adminEmails.length && notifyAdminBikeAvailabilityPaused({ adminEmails, bike, owner: req.user, pausedAt: new Date() }))
+            .catch(err => console.error('Admin pause notification error:', err.message));
+    }
     res.json(bike);
 });
 module.exports = router;

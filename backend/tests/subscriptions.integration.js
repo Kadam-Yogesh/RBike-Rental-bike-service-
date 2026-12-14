@@ -68,8 +68,8 @@ test('membership checkout, verification, webhooks, discounts and concurrent publ
         });
         await t.test('provider order failures can retry without a second payment record', async () => {
             failNextOrder = true;
-            assert.equal((await request('/api/subscriptions/checkout', 'POST', { planId: 'passenger-monthly' }, adminToken)).status, 502);
-            const retry = await request('/api/subscriptions/checkout', 'POST', { planId: 'passenger-monthly' }, adminToken);
+            assert.equal((await request('/api/subscriptions/checkout', 'POST', { planId: 'owner-monthly' }, adminToken)).status, 502);
+            const retry = await request('/api/subscriptions/checkout', 'POST', { planId: 'owner-monthly' }, adminToken);
             assert.equal(retry.status, 201);
             assert.equal(await Payment.countDocuments({ subscription: retry.data.subscriptionId }), 1);
         });

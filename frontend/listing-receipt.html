@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bike Listing Agreement - RBike</title>
+    <title>Bike Listing Agreement - RBikes</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
@@ -26,7 +26,8 @@
         }
 
         .receipt-container {
-            width: 790px; /* Optimal for A4 with margins */
+            width: 100%;
+            max-width: 790px; /* Optimal for A4 with margins */
             margin: 0 auto;
 
             padding: 50px;
@@ -154,6 +155,11 @@
 
         .btn:hover { transform: translateY(-2px); }
 
+        .pricing-info-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+        }
         @media (max-width: 800px) {
             body {
                 padding: 10px;
@@ -175,6 +181,13 @@
                 grid-template-columns: 1fr !important;
                 gap: 15px;
             }
+            .info-item {
+                grid-column: auto !important;
+            }
+            .pricing-info-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
             .signature-area {
                 flex-direction: column;
                 align-items: center;
@@ -190,6 +203,12 @@
                 right: auto;
                 margin-top: 30px;
                 justify-content: center;
+                flex-wrap: wrap;
+            }
+        }
+        @media (max-width: 420px) {
+            .pricing-info-grid {
+                grid-template-columns: 1fr;
             }
         }
 
@@ -205,6 +224,7 @@
     <link rel="stylesheet" href="css/tokens.css" data-rb-system="tokens">
     <link rel="stylesheet" href="css/base.css" data-rb-system="base">
     <link rel="stylesheet" href="css/components.css" data-rb-system="components">
+    <link rel="icon" type="image/png" href="Rbikes_Logo.png">
 </head>
 <body>
 
@@ -267,7 +287,7 @@
 
         <div class="section-block">
             <h3 class="section-title">Agreed Pricing (in ₹)</h3>
-            <div class="info-grid" style="grid-template-columns: repeat(4, 1fr);">
+            <div class="pricing-info-grid">
                 <div class="info-item">
                     <div class="label">Hourly</div>
                     <div class="value" id="price-h">0</div>
@@ -293,8 +313,8 @@
                 <li>The owner certifies that the vehicle information provided is accurate and they are the legal owner.</li>
                 <li>The vehicle must have valid insurance and registration documents at all times.</li>
                 <li>The owner is responsible for regular maintenance and ensuring roadworthy condition.</li>
-                <li>RBike platform takes a commission as per the agreed service level agreement.</li>
-                <li>Final approval is subject to manual verification by the RBike Admin team.</li>
+                <li>RBikes platform takes a commission as per the agreed service level agreement.</li>
+                <li>Final approval is subject to manual verification by the RBikes Admin team.</li>
             </ul>
         </div>
 
@@ -305,7 +325,7 @@
             </div>
             <div class="sig-box">
                 <div class="sig-line"></div>
-                <p>RBike Representative</p>
+                <p>RBikes Representative</p>
             </div>
         </div>
     </div>

@@ -31,6 +31,12 @@ const bookingSchema = new mongoose.Schema({
         required: true,
         min: 1
     },
+    startDate: {
+        type: Date
+    },
+    endDate: {
+        type: Date
+    },
     subtotal: Number,
     discountAmount: { type: Number, default: 0 },
     discountPercent: { type: Number, default: 0 },

@@ -1,5 +1,5 @@
-MONGO_URI=mongodb://127.0.0.1:27017/rbike
+MONGO_URI=mongodb+srv://yskadam02_db_user:badabb08bc193ac5ee231db9043399d3dee36cc2f9d05e2ddda8a5b4162ca484@cluster0.se3zxng.mongodb.net/
 JWT_SECRET=e79d0c78083bb3295e181ca45c2dbd9c89005b7c2fa8b60c4e1398e6595578ffaa8d202c2853dc51721626de688c3715
 PORT=5000
-SEED_ADMIN=false
+SEED_ADMIN=true
  

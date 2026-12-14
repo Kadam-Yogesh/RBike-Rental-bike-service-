@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Booking Agreement - RBike</title>
+    <title>Booking Agreement - RBikes</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
         :root {
@@ -26,7 +26,8 @@
         }
 
         .receipt-container {
-            width: 800px;
+            width: 100%;
+            max-width: 800px;
             margin: 0 auto;
 
             padding: 50px;
@@ -211,6 +212,16 @@
             cursor: not-allowed;
         }
 
+        .vehicle-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+        }
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
         @media (max-width: 800px) {
             body {
                 padding: 10px;
@@ -220,6 +231,7 @@
                 padding: 20px;
                 border-radius: 8px;
             }
+            .receipt-header,
             .header {
                 flex-direction: column;
                 align-items: flex-start;
@@ -231,6 +243,12 @@
             .grid {
                 grid-template-columns: 1fr;
                 gap: 15px;
+            }
+            .vehicle-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .invoice-table {
+                min-width: 520px;
             }
             .signature-section {
                 flex-direction: column;
@@ -247,6 +265,12 @@
                 right: auto;
                 margin-top: 30px;
                 justify-content: center;
+                flex-wrap: wrap;
+            }
+        }
+        @media (max-width: 480px) {
+            .vehicle-grid {
+                grid-template-columns: 1fr;
             }
         }
 
@@ -262,6 +286,7 @@
     <link rel="stylesheet" href="css/tokens.css" data-rb-system="tokens">
     <link rel="stylesheet" href="css/base.css" data-rb-system="base">
     <link rel="stylesheet" href="css/components.css" data-rb-system="components">
+    <link rel="icon" type="image/png" href="Rbikes_Logo.png">
 </head>
 <body>
 
@@ -321,7 +346,7 @@
         <!-- Bike Details -->
         <div class="section-block">
             <h3 class="section-title">Vehicle Information</h3>
-            <div class="grid" style="grid-template-columns: repeat(3, 1fr); gap: 15px;">
+            <div class="vehicle-grid">
                 <div class="info-group">
                     <div class="info-label">Vehicle Name</div>
                     <div class="info-value" id="r-bike-title">---</div>
@@ -344,6 +369,7 @@
         <!-- Invoice Table -->
         <div class="section-block">
             <h3 class="section-title">Payment Summary</h3>
+            <div class="table-scroll">
             <table class="invoice-table">
                 <thead>
                     <tr>
@@ -368,6 +394,7 @@
                     </tr>
                 </tbody>
             </table>
+            </div>
         </div>
 
         <!-- Terms -->
@@ -380,7 +407,7 @@
                     <li>The vehicle must be operated only by the registered user with a valid license.</li>
                     <li>Users must upload high-quality photos of the bike before and after the ride to document condition.</li>
                     <li>Owners must ensure the bike is in roadworthy condition and has valid insurance.</li>
-                    <li>RBike platform acts as a marketplace and is not liable for personal disputes between parties.</li>
+                    <li>RBikes platform acts as a marketplace and is not liable for personal disputes between parties.</li>
                 </ul>
                 <p style="margin-top: 15px; font-weight: 500;">
                     This document serves as a legal rental agreement between the bike owner and the user. Both parties agree to follow the terms and conditions mentioned above.

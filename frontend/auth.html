@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Choose Your Portal — RBike</title>
+    <title>Choose Your Portal — RBikes</title>
     <link rel="stylesheet" href="theme.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,6 +11,66 @@
     <link rel="stylesheet" href="css/tokens.css" data-rb-system="tokens">
     <link rel="stylesheet" href="css/base.css" data-rb-system="base">
     <link rel="stylesheet" href="css/components.css" data-rb-system="components">
+    <link rel="icon" type="image/png" href="Rbikes_Logo.png">
+    <style>
+        @media (max-width: 768px) {
+            .auth-main { padding: 12px 14px 24px !important; }
+            .auth-heading { margin-bottom: 10px !important; }
+            .auth-heading .eyebrow,
+            .auth-heading p { display: none !important; }
+            .auth-heading h1 { font-size: 1.35rem !important; margin: 0 !important; }
+            .portal-selector {
+                display: grid !important;
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                gap: 8px !important;
+                margin-bottom: 12px !important;
+            }
+            .portal-option {
+                padding: 10px 6px !important;
+                min-height: 0 !important;
+                justify-content: center !important;
+                text-align: center !important;
+            }
+            .portal-option .role-icon,
+            .portal-option .option-check { display: none !important; }
+            .portal-option strong { display: block !important; font-size: 0.85rem !important; }
+            .portal-option small { display: block !important; font-size: 0.68rem !important; line-height: 1.2 !important; margin-top: 2px !important; opacity: 0.85; }
+            .portal-story { display: none !important; }
+            .portal-workspace { grid-template-columns: 1fr !important; }
+            .portal-form-panel { padding: 16px !important; }
+            .auth-tabs { margin-bottom: 12px !important; }
+            .auth-form h2 { font-size: 1.25rem !important; margin-bottom: 4px !important; }
+            .auth-form > p { margin-bottom: 12px !important; font-size: 0.85rem !important; }
+        }
+        .password-wrap { position: relative; display: flex; align-items: center; }
+        .password-wrap input { width: 100%; padding-right: 42px !important; }
+        .password-toggle,
+        .password-toggle:hover,
+        .password-toggle:active,
+        .password-toggle:focus {
+            position: absolute !important;
+            right: 8px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            transition: none !important;
+            background: transparent !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            width: 32px !important;
+            height: 32px !important;
+            min-height: 0 !important;
+            color: #64748b !important;
+            cursor: pointer;
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            box-shadow: none !important;
+            outline: none;
+        }
+        .password-toggle:hover { color: #166534 !important; }
+        .password-toggle svg { width: 18px; height: 18px; display: block; flex-shrink: 0; }
+    </style>
 </head>
 <body class="auth-page">
     <nav class="public-navbar">
@@ -21,12 +81,12 @@
         <header class="auth-heading">
             <span class="eyebrow">WELCOME TO RBIKE</span>
             <h1>A space for every journey.</h1>
-            <p>Choose your RBike portal to continue.</p>
+            <p>Choose your RBikes portal to continue.</p>
         </header>
         <div class="portal-selector" role="group" aria-label="Choose your portal">
             <button class="portal-option" type="button" data-portal="rider" aria-pressed="false"><span class="role-icon" aria-hidden="true">U</span><span><strong>User</strong><small>Find and book your next ride</small></span><span class="option-check" aria-hidden="true">✓</span></button>
             <button class="portal-option" type="button" data-portal="partner" aria-pressed="false"><span class="role-icon" aria-hidden="true">B</span><span><strong>Bike Owner</strong><small>List bikes and manage rentals</small></span><span class="option-check" aria-hidden="true">✓</span></button>
-            <button class="portal-option" type="button" data-portal="admin" aria-pressed="false"><span class="role-icon" aria-hidden="true">A</span><span><strong>Admin</strong><small>Manage and review RBike</small></span><span class="option-check" aria-hidden="true">✓</span></button>
+            <button class="portal-option" type="button" data-portal="admin" aria-pressed="false"><span class="role-icon" aria-hidden="true">A</span><span><strong>Admin</strong><small>Manage and review RBikes</small></span><span class="option-check" aria-hidden="true">✓</span></button>
         </div>
         <section id="auth-workspace" class="portal-workspace" hidden aria-label="Account access">
             <aside class="portal-story"><span id="portal-label" class="eyebrow"></span><h2 id="portal-headline"></h2><p id="portal-description"></p><div class="journey-lines" aria-hidden="true"><span></span><span></span><span></span><b>R</b></div><ul id="portal-benefits"></ul><a href="auth.html" class="change-portal">← Choose a different portal</a></aside>
@@ -36,17 +96,31 @@
                 <form id="login-form" class="auth-form">
                     <h2 id="login-heading">Welcome back</h2><p id="login-description">Sign in to continue your journey.</p>
                     <div class="input-group"><label for="login-identifier">Email or phone number</label><input id="login-identifier" autocomplete="username" required placeholder="you@example.com"></div>
-                    <div class="input-group"><label for="login-password">Password</label><div class="password-wrap"><input type="password" id="login-password" autocomplete="current-password" required placeholder="Enter your password"><button type="button" class="password-toggle" data-target="login-password" aria-label="Show password">Show</button></div></div>
+                    <div class="input-group"><label for="login-password">Password</label><div class="password-wrap"><input type="password" id="login-password" autocomplete="current-password" required placeholder="Enter your password"><button type="button" class="password-toggle" data-target="login-password" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
                     <button type="submit" class="btn auth-btn">Login</button>
                     <p id="admin-help" class="portal-note" hidden>Use your assigned administrator account. Public admin registration is disabled.</p>
                 </form>
                 <form id="register-form" class="auth-form">
                     <h2 id="register-heading">Create an account</h2><p id="registration-description"></p>
                     <div class="input-group"><label for="reg-name">Full name</label><input id="reg-name" autocomplete="name" minlength="2" maxlength="100" required placeholder="Your full name"></div>
-                    <div class="input-group"><label for="reg-email">Email address</label><input type="email" id="reg-email" autocomplete="email" required placeholder="you@example.com"></div>
+                    <div class="input-group">
+                        <label for="reg-email">Email address</label>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <input type="email" id="reg-email" autocomplete="email" required placeholder="you@example.com" style="flex:1;">
+                            <button type="button" id="send-otp-btn" class="btn" style="padding:10px 14px;white-space:nowrap;">Send OTP</button>
+                        </div>
+                        <small id="otp-status" style="display:block;margin-top:4px;"></small>
+                    </div>
+                    <div class="input-group" id="otp-group" style="display:none;">
+                        <label for="reg-otp">Email OTP</label>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <input type="text" id="reg-otp" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Enter 6-digit OTP" style="flex:1;">
+                            <button type="button" id="verify-otp-btn" class="btn" style="padding:10px 14px;white-space:nowrap;">Verify OTP</button>
+                        </div>
+                    </div>
                     <div class="input-group"><label for="reg-phone">Phone number</label><input type="tel" id="reg-phone" autocomplete="tel" pattern="[+]?[0-9]{10,15}" required placeholder="Your mobile number"></div>
                     <div class="input-group"><label for="reg-address">Address <small>(optional)</small></label><input id="reg-address" autocomplete="street-address" placeholder="Street, city and state"></div>
-                    <div class="input-group"><label for="reg-password">Password</label><div class="password-wrap"><input type="password" id="reg-password" autocomplete="new-password" minlength="6" maxlength="128" required placeholder="At least 6 characters"><button type="button" class="password-toggle" data-target="reg-password" aria-label="Show password">Show</button></div></div>
+                    <div class="input-group"><label for="reg-password">Password</label><div class="password-wrap"><input type="password" id="reg-password" autocomplete="new-password" minlength="6" maxlength="128" required placeholder="At least 6 characters"><button type="button" class="password-toggle" data-target="reg-password" aria-label="Show password" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
                     <div class="checkbox-group"><input type="checkbox" id="terms-checkbox" required><label for="terms-checkbox">I agree to the <a id="registration-terms" href="terms-user.html" target="_blank" rel="noopener">Terms &amp; Conditions</a></label></div>
                     <button type="submit" class="btn auth-btn">Create account</button>
                 </form>
