@@ -5,7 +5,7 @@ const { protect, authorize, approvedOwner } = require('../middleware/authMiddlew
 
 router.get('/', getBikes);
 router.get('/:id', protect, authorize('rider', 'partner', 'admin'), getBikeById);
-router.post('/add', protect, authorize('partner', 'admin'), approvedOwner, addBike);
+router.post('/add', protect, authorize('rider', 'partner', 'admin'), addBike);
 router.put('/:id', protect, authorize('partner', 'admin'), approvedOwner, updateBike);
 
 module.exports = router;
