@@ -122,6 +122,7 @@ el('send-otp-btn').addEventListener('click', async () => {
     const btn = el('send-otp-btn');
     btn.disabled = true;
     btn.textContent = 'Sending...';
+    let sentOk = false;
     try {
         const res = await fetch('/api/auth/send-otp', {
             method: 'POST',
@@ -130,14 +131,30 @@ el('send-otp-btn').addEventListener('click', async () => {
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.message || 'Failed to send OTP');
+        sentOk = true;
         el('otp-group').style.display = 'block';
         setOtpStatus(data.message || 'OTP sent to your email.', true);
         el('reg-otp').focus();
     } catch (err) {
         setOtpStatus(err.message);
     } finally {
-        btn.disabled = false;
-        btn.textContent = 'Resend OTP';
+        if (sentOk) {
+            let remaining = 30;
+            btn.textContent = `Resend (${remaining}s)`;
+            const timer = setInterval(() => {
+                remaining -= 1;
+                if (remaining <= 0) {
+                    clearInterval(timer);
+                    btn.disabled = false;
+                    btn.textContent = 'Resend OTP';
+                } else {
+                    btn.textContent = `Resend (${remaining}s)`;
+                }
+            }, 1000);
+        } else {
+            btn.disabled = false;
+            btn.textContent = 'Resend OTP';
+        }
     }
 });
 

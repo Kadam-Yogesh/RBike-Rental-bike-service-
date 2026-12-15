@@ -17,25 +17,35 @@ const sendOtpEmail = async (email, otp) => {
     </div>`;
 
     if (process.env.RESEND_API_KEY) {
-        const res = await fetch('https://api.resend.com/emails', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                from: process.env.RESEND_FROM || 'RBike <onboarding@resend.dev>',
-                to: [email],
-                subject,
-                text,
-                html
-            })
-        });
-        if (!res.ok) {
+        try {
+            const res = await fetch('https://api.resend.com/emails', {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    from: process.env.RESEND_FROM || 'RBike <onboarding@resend.dev>',
+                    to: [email],
+                    subject,
+                    text,
+                    html
+                })
+            });
+            if (res.ok) {
+                return { sentViaSmtp: true };
+            }
             const errBody = await res.text();
-            throw new Error(`Resend API error (${res.status}): ${errBody}`);
+            console.error(`Resend API error (${res.status}): ${errBody}`);
+            if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+                throw new Error(`Resend API error (${res.status}): ${errBody}`);
+            }
+        } catch (resendErr) {
+            if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+                throw resendErr;
+            }
+            console.warn('Resend failed, falling back to SMTP:', resendErr.message);
         }
-        return { sentViaSmtp: true };
     }
 
     const host = process.env.SMTP_HOST;
@@ -52,6 +62,8 @@ const sendOtpEmail = async (email, otp) => {
         host,
         port,
         secure: port === 465,
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
         auth: { user, pass }
     });
 
