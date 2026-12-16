@@ -57,62 +57,73 @@
 
     <!-- Bike Detail Modal -->
     <div id="bike-modal" class="modal-overlay">
-        <div class="modal-content">
+        <div class="modal-content" style="max-width:560px;padding:20px 22px;">
             <button class="modal-close" onclick="closeModal()">&times;</button>
-            <div class="modal-body">
-                <div class="modal-image-side">
-                    <img id="modal-bike-image" src="" alt="Bike Image">
-                </div>
-                <div class="modal-info-side">
-                    <div id="modal-bike-category" class="bike-tag">Category</div>
-                    <h2 id="modal-bike-title">Bike Title</h2>
-                    <p id="modal-bike-location" class="bike-location-tag" style=" font-size: 0.9rem; margin-bottom: 0.5rem; font-weight: 600;">Location: ---</p>
-                    <p id="modal-bike-specs" class="modal-specs">Specs go here</p>
-                    
-                    <div class="owner-card">
-                        <h4>Owner Information</h4>
-                        <p id="modal-owner-name">Name</p>
-                        <p id="modal-owner-contact">Contact</p>
-                        <p id="modal-owner-address" style="font-size: 0.85rem; margin-top: 0.3rem; display: none;"></p>
+            <div class="modal-body" style="display:block;">
+                <div style="display:flex;align-items:center;gap:14px;padding-bottom:14px;border-bottom:1px solid #e2e8f0;margin-bottom:14px;">
+                    <img id="modal-bike-image" src="" alt="Bike Image" style="width:76px;height:56px;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;flex-shrink:0;">
+                    <div style="min-width:0;">
+                        <h2 id="modal-bike-title" style="margin:0;font-size:1.15rem;line-height:1.25;">Bike Title</h2>
+                        <p id="modal-owner-name" style="margin:3px 0 2px;font-size:0.85rem;color:#64748b;">Owner: ---</p>
+                        <p id="modal-availability" style="margin:0;font-size:0.82rem;font-weight:600;color:#15803d;">Available for booking</p>
                     </div>
-
-                    <div class="pricing-selector">
-                        <h4>Select Rental Plan</h4>
-                        <div class="pricing-grid">
-                            <label class="pricing-item">
-                                <input type="radio" name="pricingType" value="hourly" checked>
-                                <div class="pricing-box">
+                </div>
+                <div class="modal-info-side" style="padding:0;width:100%;">
+                    <div class="pricing-selector" style="margin-bottom:14px;">
+                        <h4 style="margin:0 0 10px;font-size:0.95rem;">Select Rental Plan</h4>
+                        <div class="pricing-grid" style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;">
+                            <label class="pricing-item" style="margin:0;">
+                                <input type="radio" name="pricingType" value="hourly">
+                                <div class="pricing-box" style="border-radius:10px;padding:12px 10px;text-align:center;">
                                     <span class="p-label">Hourly</span>
-                                    <span class="p-price" id="p-hourly">₹0.00</span>
+                                    <span class="p-price" id="p-hourly">₹0</span>
                                 </div>
                             </label>
-                            <label class="pricing-item">
-                                <input type="radio" name="pricingType" value="daily">
-                                <div class="pricing-box">
+                            <label class="pricing-item" style="margin:0;">
+                                <input type="radio" name="pricingType" value="daily" checked>
+                                <div class="pricing-box" style="border-radius:10px;padding:12px 10px;text-align:center;">
                                     <span class="p-label">Daily</span>
-                                    <span class="p-price" id="p-daily">₹0.00</span>
+                                    <span class="p-price" id="p-daily">₹0</span>
                                 </div>
                             </label>
-                            <label class="pricing-item">
+                            <label class="pricing-item" style="margin:0;">
                                 <input type="radio" name="pricingType" value="weekly">
-                                <div class="pricing-box">
+                                <div class="pricing-box" style="border-radius:10px;padding:12px 10px;text-align:center;">
                                     <span class="p-label">Weekly</span>
-                                    <span class="p-price" id="p-weekly">₹0.00</span>
+                                    <span class="p-price" id="p-weekly">₹0</span>
                                 </div>
                             </label>
-                            <label class="pricing-item">
+                            <label class="pricing-item" style="margin:0;">
                                 <input type="radio" name="pricingType" value="monthly">
-                                <div class="pricing-box">
+                                <div class="pricing-box" style="border-radius:10px;padding:12px 10px;text-align:center;">
                                     <span class="p-label">Monthly</span>
-                                    <span class="p-price" id="p-monthly">₹0.00</span>
+                                    <span class="p-price" id="p-monthly">₹0</span>
                                 </div>
                             </label>
                         </div>
                     </div>
 
-                    <div class="duration-input">
-                        <label>Enter Duration</label>
-                        <input type="number" id="modal-duration" value="1" min="1">
+                    <div class="modal-schedule-grid" style="display:grid;gap:10px;margin-bottom:14px;">
+                        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+                            <div>
+                                <label for="modal-pickup-date" style="display:block;font-size:0.82rem;font-weight:600;color:#475569;margin-bottom:4px;">Pickup Date</label>
+                                <input type="date" id="modal-pickup-date" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:0.9rem;box-sizing:border-box;">
+                            </div>
+                            <div>
+                                <label for="modal-pickup-time" style="display:block;font-size:0.82rem;font-weight:600;color:#475569;margin-bottom:4px;">Pickup Time (IST)</label>
+                                <select id="modal-pickup-time" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:0.9rem;background:#fff;box-sizing:border-box;"></select>
+                            </div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+                            <div>
+                                <label for="modal-return-date" style="display:block;font-size:0.82rem;font-weight:600;color:#475569;margin-bottom:4px;">Return Date</label>
+                                <input type="date" id="modal-return-date" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:0.9rem;box-sizing:border-box;">
+                            </div>
+                            <div>
+                                <label for="modal-return-time" style="display:block;font-size:0.82rem;font-weight:600;color:#475569;margin-bottom:4px;">Return Time (IST)</label>
+                                <select id="modal-return-time" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:0.9rem;background:#fff;box-sizing:border-box;"></select>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Policy Summary Box -->
