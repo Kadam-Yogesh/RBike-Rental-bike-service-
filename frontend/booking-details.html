@@ -101,6 +101,18 @@
             .file-input-group {
                 padding: 1rem;
             }
+            .schedule-row {
+                grid-template-columns: 1fr !important;
+                gap: 12px !important;
+            }
+            .time-select-group {
+                gap: 8px !important;
+            }
+            .time-select-group select {
+                min-width: 0;
+                padding: 0.65rem 0.5rem;
+                font-size: 0.95rem;
+            }
         }
     </style>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -143,14 +155,14 @@
                 </select>
             </div>
             <div id="schedule-fields" style="display:grid;gap:12px;margin-bottom:12px;">
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div class="schedule-row" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                     <div class="input-group" style="margin:0;">
                         <label for="pickup-date">Pickup Date</label>
                         <input type="date" id="pickup-date" required>
                     </div>
                     <div class="input-group" style="margin:0;">
                         <label>Pickup Time (IST)</label>
-                        <div style="display:flex;gap:4px;">
+                        <div class="time-select-group" style="display:flex;gap:4px;">
                             <select id="pickup-hour" style="flex:1;"></select>
                             <select id="pickup-minute" style="flex:1;"></select>
                             <select id="pickup-ampm" style="flex:1;"><option value="AM">AM</option><option value="PM">PM</option></select>
@@ -169,14 +181,14 @@
                         <option value="12">12 hours</option>
                     </select>
                 </div>
-                <div id="return-datetime-group" style="display:none;grid-template-columns:1fr 1fr;gap:10px;">
+                <div id="return-datetime-group" class="schedule-row" style="display:none;grid-template-columns:1fr 1fr;gap:10px;">
                     <div class="input-group" style="margin:0;">
                         <label for="return-date">Return Date</label>
                         <input type="date" id="return-date">
                     </div>
                     <div class="input-group" style="margin:0;">
                         <label>Return Time (IST)</label>
-                        <div style="display:flex;gap:4px;">
+                        <div class="time-select-group" style="display:flex;gap:4px;">
                             <select id="return-hour" style="flex:1;"></select>
                             <select id="return-minute" style="flex:1;"></select>
                             <select id="return-ampm" style="flex:1;"><option value="AM">AM</option><option value="PM">PM</option></select>
