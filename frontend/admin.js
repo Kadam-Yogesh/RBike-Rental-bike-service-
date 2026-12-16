@@ -97,9 +97,22 @@ async function loadBookings() {
             return;
         }
 
+        const buildAdminWaUrl = (rawPhone, msg) => {
+            const digits = String(rawPhone || '').replace(/\D/g, '');
+            if (!digits) return '';
+            const normalized = digits.length === 10 ? `91${digits}` : digits;
+            return `https://wa.me/${normalized}?text=${encodeURIComponent(msg)}`;
+        };
+
         window._adminBookingsById = {};
         bookings.forEach(b => { window._adminBookingsById[b._id] = b; });
-        list.innerHTML = bookings.map(b => `
+        list.innerHTML = bookings.map(b => {
+            const userPhone = b.userId?.phone || b.phoneNumber || '';
+            const ownerPhone = b.bikeId?.owner?.phone || b.ownerSnapshot?.phone || '';
+            const bikeTitle = b.bikeId?.title || b.bikeTitle || 'Bike';
+            const userWaUrl = buildAdminWaUrl(userPhone, `Hi ${b.userId?.fullname || 'User'}, this is RBike Admin regarding your booking (${b._id}) for ${bikeTitle}.`);
+            const ownerWaUrl = buildAdminWaUrl(ownerPhone, `Hi ${b.bikeId?.owner?.name || b.ownerSnapshot?.name || 'Bike Owner'}, this is RBike Admin regarding booking (${b._id}) for ${bikeTitle}.`);
+            return `
             <tr>
                 <td>
                     <div style="font-weight:600">${b.user ? b.user.fullname : 'Deleted User'}</div>
@@ -119,6 +132,8 @@ async function loadBookings() {
                 <td>
                     <div style="display:flex; gap:5px; flex-wrap:wrap;">
                         <button class="btn-action" style="background:#fff; color:#2563eb; border:1px solid #cbd5e1;" onclick="openDocumentModal('${b._id}')">View Documents</button>
+                        ${userWaUrl ? `<a class="btn-action" style="background:#16a34a; color:#fff; text-decoration:none;" href="${userWaUrl}" target="_blank" rel="noopener noreferrer">Contact User on WhatsApp</a>` : ''}
+                        ${ownerWaUrl ? `<a class="btn-action" style="background:#0f766e; color:#fff; text-decoration:none;" href="${ownerWaUrl}" target="_blank" rel="noopener noreferrer">Contact Bike Owner on WhatsApp</a>` : ''}
                         ${b.status === 'pending' ? `
                             <button class="btn-action btn-approve" onclick="handleBookingAction('${b._id}', 'approve')">Approve</button>
                             <button class="btn-action btn-reject" onclick="handleBookingAction('${b._id}', 'reject')">Reject</button>
@@ -126,7 +141,8 @@ async function loadBookings() {
                     </div>
                 </td>
             </tr>
-        `).join('');
+        `;
+        }).join('');
     } catch (err) { console.error(err); showAdminState('bookings-list', 'Unable to load bookings. Please try again.', true); }
 }
 

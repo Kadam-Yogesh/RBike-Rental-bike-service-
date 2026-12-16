@@ -66,6 +66,15 @@ async function owner() {
     for (const b of overview.bookings) {
         const row = item(list); text(row, 'h3', b.bike?.title || b.bikeTitle || 'Rental'); text(row, 'p', `${b.user?.fullname || 'User'} · ${b.status} · ₹${b.totalPrice}`);
         if (b.user?.phone) text(row, 'p', `User contact: ${b.user.phone}`);
+        if (b.status === 'approved' && b.user?.phone) {
+            const digits = String(b.user.phone).replace(/\D/g, '');
+            const normalized = digits.length === 10 ? `91${digits}` : digits;
+            const bikeName = b.bike?.title || b.bikeTitle || 'your bike';
+            const waText = `Hi ${b.user.fullname || 'there'}, your RBike booking (${b._id}) for ${bikeName} is approved! Let's coordinate pickup and direct rental payment (Cash, UPI, or Bank Transfer).`;
+            action(row, 'Contact User on WhatsApp', () => {
+                window.open(`https://wa.me/${normalized}?text=${encodeURIComponent(waText)}`, '_blank', 'noopener,noreferrer');
+            });
+        }
         if (b.status === 'pending') {
             action(row, 'Accept booking', async () => { await request(`/api/account/bookings/${b._id}/status`, 'PATCH', { status: 'approved' }); message.textContent = 'Booking accepted.'; await owner(); });
             action(row, 'Reject booking', async () => { if (!confirm('Reject this booking request?')) return; await request(`/api/account/bookings/${b._id}/status`, 'PATCH', { status: 'rejected' }); message.textContent = 'Booking rejected.'; await owner(); });

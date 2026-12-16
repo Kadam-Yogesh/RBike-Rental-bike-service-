@@ -285,10 +285,29 @@ async function fetchBookings(token) {
         const bookings = await res.json();
         if (!res.ok) throw new Error(bookings.message);
         if (!bookings.length) return void (container.innerHTML = '<div class="empty-state">You have no active bookings right now. Time to rent a bike!</div>');
+        const buildWhatsAppUrl = (rawPhone, msg) => {
+            const digits = String(rawPhone || '').replace(/\D/g, '');
+            if (!digits) return '';
+            const normalized = digits.length === 10 ? `91${digits}` : digits;
+            return `https://wa.me/${normalized}?text=${encodeURIComponent(msg)}`;
+        };
+
         container.innerHTML = bookings.map(b => {
             const dv = b.documentVerification || {};
             const licRejected = dv.licenseStatus === 'rejected';
             const aadRejected = dv.aadhaarStatus === 'rejected';
+            const ownerPhone = b.bike?.owner?.phone || b.ownerSnapshot?.phone || '';
+            const ownerName = b.bike?.owner?.name || b.ownerSnapshot?.name || 'Bike Owner';
+            const bikeTitle = b.bike?.title || 'Deleted Bike';
+            const ownerWaUrl = (b.status === 'approved' && ownerPhone)
+                ? buildWhatsAppUrl(ownerPhone, `Hi ${ownerName}, my RBike booking (${b._id}) for ${bikeTitle} is approved. I'd like to coordinate pickup, rental details, and direct payment.`)
+                : '';
+            const supportWaUrl = buildWhatsAppUrl('919699572390', `Hi RBike Support, I need help with my booking (${b._id}) for ${bikeTitle}.`);
+            const waButtons = `
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                    ${ownerWaUrl ? `<a class="btn" href="${ownerWaUrl}" target="_blank" rel="noopener noreferrer" style="background:#16a34a; color:#fff; border-color:#16a34a;">Contact Bike Owner on WhatsApp</a>` : ''}
+                    <a class="btn" href="${supportWaUrl}" target="_blank" rel="noopener noreferrer" style="background:#0f766e; color:#fff; border-color:#0f766e;">Contact RBike Support on WhatsApp</a>
+                </div>`;
             const docAlert = (licRejected || aadRejected) ? `
                 <div style="margin-top:10px; padding:10px 12px; background:#fef2f2; border:1px solid #fecaca; border-radius:8px; color:#991b1b; font-size:0.85rem;">
                     <strong>Document Verification Rejected:</strong>
@@ -300,7 +319,7 @@ async function fetchBookings(token) {
                         <button type="submit" class="btn" style="align-self:flex-start; padding:6px 12px; font-size:0.8rem;">Re-upload Documents</button>
                     </form>
                 </div>` : '';
-            return `<div class="booking-item"><div class="booking-details"><h4>${escapeHtml(b.bike?.title || 'Deleted Bike')}</h4><p>Booked on: ${new Date(b.bookingDate).toLocaleString()}</p><p>Plan: ${escapeHtml(b.pricingType || 'Legacy')} · ${b.duration || 1} unit(s)</p><p><strong>Total Price: ${money(b.totalPrice)}</strong></p><a class="btn" href="receipt.html?id=${encodeURIComponent(b._id)}">View agreement</a>${docAlert}</div><div class="booking-status status-${escapeHtml(b.status)}">${escapeHtml(b.status)}</div></div>`;
+            return `<div class="booking-item"><div class="booking-details"><h4>${escapeHtml(bikeTitle)}</h4><p>Booked on: ${new Date(b.bookingDate).toLocaleString()}</p><p>Plan: ${escapeHtml(b.pricingType || 'Legacy')} · ${b.duration || 1} unit(s)</p><p><strong>Total Price: ${money(b.totalPrice)}</strong></p><a class="btn" href="receipt.html?id=${encodeURIComponent(b._id)}">View agreement</a>${waButtons}${docAlert}</div><div class="booking-status status-${escapeHtml(b.status)}">${escapeHtml(b.status)}</div></div>`;
         }).join('');
 
         container.querySelectorAll('.reupload-docs-form').forEach(form => {
